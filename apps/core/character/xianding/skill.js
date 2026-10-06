@@ -313,7 +313,7 @@ const skills = {
 			if (player.hasSkill("dcranlv") && player.storage["dcranlv"]?.length) {
 				player.storage["dcranlv"] = [true, true, true];
 			}
-			const { bool } = await player
+			const result = await player
 				.chooseBool({
 					prompt: "是否对自己造成一点火焰伤害？",
 					ai() {
@@ -322,7 +322,7 @@ const skills = {
 					},
 				})
 				.forResult();
-			if (bool) {
+			if (result?.bool) {
 				await player.damage("fire");
 				if (player.isMinHp()) {
 					const targets = game.filterPlayer(current => current !== player && current.isLinked());
@@ -340,6 +340,7 @@ const skills = {
 				forced: true,
 				charlotte: true,
 				popup: false,
+				onremove: true,
 				trigger: {
 					player: "damageBegin3",
 				},
@@ -352,7 +353,6 @@ const skills = {
 				},
 				mark: true,
 				intro: {
-					onremove: true,
 					content: "下次受到的火焰伤害+#",
 				},
 			},
