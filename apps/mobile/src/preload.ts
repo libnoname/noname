@@ -33,7 +33,15 @@ export default async function preload({ lib, game }) {
 	};
 
 	game.exit = function () {
-		App.exitApp();
+		// iOS 的 Capacitor 不支持退出，重载时直接显示模式选择界面。
+		if (platform === "ios") {
+			sessionStorage.setItem("noname_return_to_mode_select", "true");
+			game.reload();
+			return;
+		}
+		App.exitApp().catch(error => {
+			console.warn("退出应用失败", error);
+		});
 	};
 
 	game.open = function (url: string) {

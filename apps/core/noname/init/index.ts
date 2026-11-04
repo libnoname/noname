@@ -329,10 +329,12 @@ export async function boot() {
 			break;
 	}
 	localStorage.removeItem("show_splash_off");
+	const returnToModeSelect = sessionStorage.getItem("noname_return_to_mode_select") === "true";
+	sessionStorage.removeItem("noname_return_to_mode_select");
 
-	if (localStorage.getItem(`${lib.configprefix}playback`)) {
+	if (!returnToModeSelect && localStorage.getItem(`${lib.configprefix}playback`)) {
 		toLoad.push(importMode(config.get("mode")));
-	} else if ((localStorage.getItem(`${lib.configprefix}directstart`) || !show_splash) && config.get("all").mode.includes(config.get("mode"))) {
+	} else if (!returnToModeSelect && (localStorage.getItem(`${lib.configprefix}directstart`) || !show_splash) && config.get("all").mode.includes(config.get("mode"))) {
 		toLoad.push(importMode(config.get("mode")));
 	}
 
@@ -474,7 +476,7 @@ export async function boot() {
 	});
 
 	localStorage.removeItem(lib.configprefix + "directstart");
-	if (!lib.imported.mode?.[lib.config.mode]) {
+	if (returnToModeSelect || !lib.imported.mode?.[lib.config.mode]) {
 		window.inSplash = true;
 		clearTimeout(window.resetGameTimeout);
 
