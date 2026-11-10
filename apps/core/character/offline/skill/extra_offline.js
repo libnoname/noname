@@ -2458,8 +2458,8 @@ const skills = {
 			if (!event) {
 				return true;
 			}
-			if (event.ai) {
-				const ai = event.ai;
+			const ai = event.ai1 || event.ai;
+			if (ai) {
 				const tmp = _status.event;
 				_status.event = event;
 				const result = ai({ name: "shan" }, _status.event.player, event);
