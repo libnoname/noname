@@ -15195,7 +15195,7 @@ const skills = {
 
 			result = await player
 				.chooseTarget({
-					selectTarget(card, player, target) {
+					filterTarget(card, player, target) {
 						card = get.event().card;
 						const type = get.type(card);
 						switch (type) {
@@ -15236,7 +15236,7 @@ const skills = {
 			const card = cards[0];
 			const target = targets[0];
 
-			switch (type) {
+			switch (get.type(card)) {
 				case "basic":
 				case "trick":
 					await player.give(card, target, "give");

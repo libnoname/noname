@@ -5913,13 +5913,9 @@ const skills = {
 				await player.removeSkills(toRemove);
 			}
 			await player.recoverTo(1);
-			player.addTempSkill(`${event.name}_effect`, { player: "dieAfter" });
-			player
-				.when({ player: "phaseAfter" })
-				.filter(evt => evt !== trigger.getParent("phase", true))
-				.then(async (event, trigger, player) => {
-					player.removeSkill("dcmingding_effect");
-				});
+			player.addTempSkill([`${event.name}_effect`, `${event.name}_clear1`], { player: "dieAfter" });
+			player.setStorage(`${event.name}_clear1`, trigger.getParent("phase", true));
+			player.removeSkill(`${event.name}_clear2`);
 			const toAdd = [];
 			game.checkAllGlobalHistory("everything", evt => {
 				if (evt.name !== "changeSkills" || evt.player !== player || evt.getParent()?.name !== "dcxiangchen") {
@@ -5930,8 +5926,6 @@ const skills = {
 			});
 			await player.draw({ num: Math.min(5, toAdd.length) });
 			await player.addSkills(toAdd.randomGets(3));
-			player.addTempSkill(`${event.name}_die`, { player: "dieAfter" });
-			player.setStorage(`${event.name}_die`, trigger.getParent("phase", true));
 		},
 		subSkill: {
 			effect: {
@@ -5962,7 +5956,6 @@ const skills = {
 			die: {
 				audio: "dcmingding",
 				charlotte: true,
-				onremove: true,
 				forced: true,
 				intro: {
 					content: "回合结束时失去所有体力",
@@ -5972,12 +5965,30 @@ const skills = {
 				trigger: {
 					player: "phaseEnd",
 				},
-				filter(event, player) {
-					return event !== player.storage.dcmingding_die;
-				},
 				async content(event, trigger, player) {
 					player.removeSkill(event.name);
 					await player.loseHp(player.getHp());
+				},
+			},
+			clear1: {
+				charlotte: true,
+				onremove: true,
+				trigger: { player: "phaseBegin" },
+				silent: true,
+				filter(event, player) {
+					return event !== player.storage.dcmingding_clear1;
+				},
+				async content(event, trigger, player) {
+					player.removeSkill(event.name);
+					player.addTempSkill(["dcmingding_die", "dcmingding_clear2"], { player: "dieAfter" });
+				},
+			},
+			clear2: {
+				charlotte: true,
+				trigger: { player: "phaseAfter" },
+				silent: true,
+				async content(event, trigger, player) {
+					player.removeSkill([event.name, "dcmingding_effect", "dcmingding_die"]);
 				},
 			},
 		},
