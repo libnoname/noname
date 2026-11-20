@@ -4023,6 +4023,9 @@ const skills = {
 		async content(event, trigger, player) {
 			let skill = event.indexedData;
 			let list = get.skillCategoriesOf(skill, player);
+			if (list.includes("觉醒技")) {
+				list.remove("锁定技");
+			}
 			for (const item of list) {
 				if (item in lib.skill.gouzhu.effectMap) {
 					const next = game.createEvent("gouzhu_effect", false);

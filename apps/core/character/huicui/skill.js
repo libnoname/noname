@@ -8525,7 +8525,7 @@ const skills = {
 				})
 				.forResult();
 			// step 2
-			if (result.bool) {
+			if (result?.bool) {
 				if (
 					player.hasHistory("damage", evt => {
 						return evt.card && evt.card.name == "sha" && evt.getParent(4) == event;

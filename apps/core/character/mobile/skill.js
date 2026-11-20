@@ -26514,9 +26514,11 @@ const skills = {
 			if (cards.length) {
 				while (cards.length) {
 					const card = cards.randomRemove(1)[0];
-					const useEvent = target.useCard(player, false, card);
-					useEvent.card.beizhu = true;
-					await useEvent;
+					if (target.canUse(card, player, false)) {
+						const useEvent = target.useCard(player, false, card);
+						useEvent.card.beizhu = true;
+						await useEvent;
+					}
 					const hs = target.getCards("h");
 					cards = cards.filter(function (card) {
 						return (

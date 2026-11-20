@@ -746,7 +746,7 @@ const skills = {
 					})
 					.set("judge2", result => (result.bool ? true : false))
 					.forResult();
-				switch (result.suit) {
+				switch (result?.suit) {
 					case "diamond":
 						await target.damage({ num: 1, source: player, nature: "fire" });
 						break;
@@ -2299,7 +2299,7 @@ const skills = {
 			global: ["damageBegin1", "damageBegin3"],
 		},
 		init(player, skill) {
-			player.storage[skill] = {
+			player.storage[skill] ??= {
 				awaken1: false,
 				awaken2: false,
 			};
@@ -2336,7 +2336,7 @@ const skills = {
 					prompt: "逐波：请选择一项",
 					choiceList: [`令${get.translation(target)}${triggername === "damageBegin1" ? "造成" : "受到"}的伤害+1`, `与${get.translation(target)}各摸2张牌`],
 					ai: () => {
-						const { target, triggername } = get.event;
+						const { target, triggername } = get.event();
 						const player = get.player();
 						if (get.attitude(player, target) > 0) {
 							return 1;
@@ -2390,13 +2390,9 @@ const skills = {
 			if (!player.hasSkill("dcsbzhubo")) {
 				return;
 			}
-			if (!player.storage["dcsbzhubo"]) {
-				player.storage["dcsbzhubo"] = {
-					awaken1: false,
-					awaken2: false,
-				};
-			}
-			player.storage["dcsbzhubo"][player === target ? "awaken2" : "awaken1"] = true;
+			const storage = player.getStorage("dcsbzhubo", { awaken1: false, awaken2: false });
+			storage[player === target ? "awaken2" : "awaken1"] = true;
+			player.setStorage("dcsbzhubo", storage, true);
 		},
 	},
 	//威关银屏
