@@ -83,7 +83,7 @@ const skills = {
 							.filter(evt => evt.getParent() == event.getParent())
 							.step(async (event, trigger, player) => {
 								const pos = player == target ? "e" : "he";
-								if (target?.isIn() && [player, target].some(current => current.hp == current.countCards("h")) && target.hasCards(pos)) {
+							if (target?.isIn() && [player, target].some(current => current.getHp() == current.countCards("h")) && target.hasCards(pos)) {
 									await player.gainPlayerCard({ forced: true, target, position: "he" });
 								}
 							});
