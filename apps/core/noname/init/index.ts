@@ -613,7 +613,7 @@ async function readExtensionInfoName(infoFile: URL): Promise<string> {
 	const relativePath = get.relativePath(infoFile);
 	try {
 		if ((await game.promises.checkFile(relativePath)) != 1) return "";
-		const info = JSON.parse(await game.promises.readFileAsText(relativePath));
+		const info = JSON.parse((await game.promises.readFileAsText(relativePath)).replace(/^\uFEFF/, ""));
 		return typeof info?.name == "string" ? info.name : "";
 	} catch (error) {
 		console.warn(`扩展 info.json 读取失败：${relativePath}`, error);
