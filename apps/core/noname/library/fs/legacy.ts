@@ -1,8 +1,13 @@
-import { FileSystemError, FileSystemErrorCode } from "./errors";
-import type { FileSystem } from "./index";
+import { FileSystemError, FileSystemErrorCode } from "./errors.js";
+import type { FileSystem } from "./file-system.js";
 
 export type LegacyWriteData = string | Blob | ArrayBuffer | ArrayBufferView;
 
+/**
+ * 安装完成后 `game.*` 文件回调的类型定义。
+ *
+ * 实际实现比 `Game` 的既有声明更宽：写入接受字符串与字节视图，目录回调可省略。
+ */
 export interface LegacyFileSystemGame {
 	checkFile?: (fileName: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
 	checkDir?: (directory: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
@@ -17,11 +22,28 @@ export interface LegacyFileSystemGame {
 }
 
 /**
+ * `installLegacyFileSystemAPI` 的入参类型：为兼容 `Game` 的既有声明，在写入数据、读取回调与目录回调上
+ * 比 `LegacyFileSystemGame` 更窄。挂载后的实际能力以 `LegacyFileSystemGame` 为准。
+ */
+export interface LegacyFileSystemGameTarget {
+	checkFile?: (fileName: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
+	checkDir?: (directory: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
+	readFile?: (fileName: string, callback?: (data: ArrayBuffer | ArrayBufferView) => unknown, onerror?: (error: Error) => void) => void;
+	readFileAsText?: (fileName: string, callback?: (data: string) => unknown, onerror?: (error: Error) => void) => void;
+	writeFile?: (data: ArrayBuffer | File, path: string, name: string, callback?: (error?: unknown) => void) => void;
+	removeFile?: (fileName: string, callback?: (error?: unknown) => void, onerror?: (error: Error) => void) => void;
+	getFileList?: (directory: string, callback: (folders: string[], files: string[]) => unknown, onerror?: (error: Error) => void) => void;
+	ensureDirectory?: (paths: string | string[], callback: () => void, file?: boolean) => void;
+	createDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
+	removeDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
+}
+
+/**
  * 基于统一文件系统接口安装历史 `game.*` 文件 API。
  *
  * 平台初始化代码只负责提供 FileSystemAdapter；这里不得依赖任何平台适配器的私有能力。
  */
-export function installLegacyFileSystemAPI(game: LegacyFileSystemGame, fileSystem: FileSystem) {
+export function installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fileSystem: FileSystem) {
 	game.checkFile = function checkFile(fileName, callback, onerror) {
 		checkPathType(fileSystem, fileName, "file", callback, onerror);
 	};
@@ -88,7 +110,12 @@ export function installLegacyFileSystemAPI(game: LegacyFileSystemGame, fileSyste
 		if (file) {
 			pathArray = pathArray.slice(0, -1);
 		}
-		fileSystem.createDir(pathArray.join("/"), { recursive: true }).then(callback, console.error);
+		fileSystem.createDir(pathArray.join("/"), { recursive: true }).then(() => {
+			// 旧调用方可以传 null 省略回调
+			if (typeof callback === "function") {
+				callback();
+			}
+		}, console.error);
 	};
 
 	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = () => {}) {
