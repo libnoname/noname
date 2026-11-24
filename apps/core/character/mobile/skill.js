@@ -105,6 +105,7 @@ const skills = {
 		subSkill: {
 			targeted: {
 				charlotte: true,
+				onremove: true,
 				init(player, skill) {
 					player.addTip(skill, `${get.translation(skill)} 防具失效`);
 				},
