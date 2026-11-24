@@ -6,6 +6,7 @@ import remote from "@electron/remote/main/index.js";
 import { LOCAL_HOST, registerLocalProtocol } from "./local-protocol";
 remote.initialize();
 const dirname = path.join(import.meta.dirname, "../");
+const isDev = !app.isPackaged && (import.meta.env.DEV || Boolean(process.env.VITE_DEV_SERVER_URL));
 
 // 获取单实例锁
 const gotTheLock = app.requestSingleInstanceLock();
@@ -90,8 +91,8 @@ function createMainWindow() {
 			experimentalFeatures: true, //启用Chromium的实验功能
 		},
 	});
-	if (import.meta.env.DEV) {
-		win.loadURL(`http://localhost:8080`);
+	if (isDev) {
+		win.loadURL(`http://127.0.0.1:8080`);
 	} else {
 		win.loadURL(`http://${LOCAL_HOST}/index.html`);
 	}
@@ -164,7 +165,7 @@ function createMainWindow() {
 }
 
 app.whenReady().then(() => {
-	if (!import.meta.env.DEV) registerLocalProtocol(dirname);
+	if (!isDev) registerLocalProtocol(dirname);
 	createWindow();
 	app.on("activate", () => {
 		if (BrowserWindow.getAllWindows().length === 0) {
