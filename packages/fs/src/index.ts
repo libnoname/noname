@@ -5,6 +5,9 @@ import fs from "fs/promises";
 import path from "path";
 import { cwd } from "process";
 import { exec } from "child_process";
+import { registerBrowserFileService } from "./fs-routes";
+
+const WRITE_BODY_LIMIT = 10 * 1024 * 1024 * 1024;
 
 interface JsonResult<T = any> {
 	success: boolean;
@@ -83,6 +86,8 @@ export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 	// index.html
 	app.get("/", async (req, reply) => reply.redirect("/index.html"));
 
+	registerBrowserFileService(app, cfg.dirname, WRITE_BODY_LIMIT);
+
 	app.get(
 		"/createDir",
 		wrap(async ({ dir }: { dir: string }) => {
@@ -123,7 +128,7 @@ export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 	app.post(
 		"/writeFile",
 		{
-			bodyLimit: 10 * 1024 * 1024 * 1024,
+			bodyLimit: WRITE_BODY_LIMIT,
 		},
 		wrap(async ({ path: p, data }: { path: string; data: number[] }) => {
 			const full = ensureSafe(p);
@@ -199,11 +204,14 @@ export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 		reply.code(404).send("Sorry can't find that!");
 	});
 
-	app.setErrorHandler((err, req, reply) => {
-		reply.send(failedJson(400, String(err)));
-	});
+	app.setErrorHandler((err, _req, reply) => reply.send(failedJson(400, String(err))));
 
-	const callback = () => {
+	const callback = (error: Error | null) => {
+		if (error) {
+			console.error(error);
+			process.exitCode = 1;
+			return;
+		}
 		console.log(`Server listening on port ${cfg.port}`);
 		if (!cfg.server && !cfg.debug) exec(`start http://localhost:${cfg.port}/`);
 	};

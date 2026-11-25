@@ -24,6 +24,8 @@ export default defineConfig({
 			allow: ["../.."],
 		},
 		proxy: {
+			"/preload.js": "http://127.0.0.1:" + port.server,
+			"/fs": "http://127.0.0.1:" + port.server,
 			"/checkFile": "http://127.0.0.1:" + port.server,
 			"/checkDir": "http://127.0.0.1:" + port.server,
 			"/readFile": "http://127.0.0.1:" + port.server,
