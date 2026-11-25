@@ -30,39 +30,85 @@ class NonameRouter: NSObject, Router {
 
     func route(for path: String) -> String {
         let fallback = path.isEmpty || path == "/" ? basePath + "/index.html" : basePath + path
-        guard let normalized = Self.normalize(path) else { return fallback }
-        if let overlayURL = overlayFileURL(for: normalized) {
+        guard let segments = Self.normalizeSegments(path), !segments.isEmpty else { return fallback }
+        if let overlayURL = overlayRouteURL(for: segments) {
             return overlayURL.path
         }
         return fallback
     }
 
-    private func overlayFileURL(for normalized: String) -> URL? {
+    private func overlayRouteURL(for segments: [String]) -> URL? {
         guard let documentsURL else { return nil }
 
-        let candidate = documentsURL.appendingPathComponent(normalized)
+        var current = documentsURL
+        for (index, segment) in segments.enumerated() {
+            current = current.appendingPathComponent(segment, isDirectory: false)
+            let fileType: FileAttributeType?
+            do {
+                let attrs = try FileManager.default.attributesOfItem(atPath: current.path)
+                fileType = attrs[.type] as? FileAttributeType
+            } catch {
+                if Self.isNotFoundError(error) {
+                    return nil
+                }
+                // 无法确认可写层状态时，不回退到可能被遮蔽的内置资源。
+                return blockedURL(in: documentsURL)
+            }
 
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue else {
-            return nil
+            let isLast = index == segments.count - 1
+            if fileType == .typeDirectory {
+                if isLast {
+                    // 可写层同名目录遮蔽内置文件，返回不存在路径阻止 WebView 回退或拼 index.html。
+                    return blockedURL(in: documentsURL)
+                }
+                continue
+            }
+            if fileType == .typeRegular && isLast {
+                return current
+            }
+            // 可写层非目录项遮蔽内置目录及子路径，符号链接也不跟随。
+            return blockedURL(in: documentsURL)
         }
 
-        return candidate
+        return nil
+    }
+
+    private func blockedURL(in documentsURL: URL) -> URL {
+        documentsURL.appendingPathComponent(".noname-overlay-blocked-\(UUID().uuidString)", isDirectory: false)
+    }
+
+    private static func isNotFoundError(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain &&
+            (nsError.code == NSFileReadNoSuchFileError || nsError.code == NSFileNoSuchFileError) {
+            return true
+        }
+        if nsError.domain == NSPOSIXErrorDomain && Int32(nsError.code) == ENOENT {
+            return true
+        }
+        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError,
+           underlying.domain == NSPOSIXErrorDomain && Int32(underlying.code) == ENOENT {
+            return true
+        }
+        return false
     }
 
     static func normalize(_ path: String) -> String? {
-        let unified = path.replacingOccurrences(of: "\\", with: "/")
-        let rawSegments = unified.split(separator: "/", omittingEmptySubsequences: true)
+        normalizeSegments(path)?.joined(separator: "/")
+    }
+
+    static func normalizeSegments(_ path: String) -> [String]? {
+        let scalars = path.unicodeScalars
+        guard !scalars.contains("\0") else { return nil }
 
         var segments: [String] = []
-        for raw in rawSegments {
-            let segment = String(raw)
-            if segment.isEmpty || segment == "." { continue }
+        for scalarSlice in scalars.split(omittingEmptySubsequences: true, whereSeparator: { $0 == "/" || $0 == "\\" }) {
+            let segment = String(scalarSlice)
+            if segment == "." { continue }
             if segment == ".." { return nil }
             segments.append(segment)
         }
 
-        return segments.joined(separator: "/")
+        return segments
     }
 }

@@ -1,6 +1,7 @@
 import { registerPlugin } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
-import { joinFilePath, dataToBase64, base64ToArrayBuffer, toTriState, callbackError, type EntryType, type MinimalFileSystem } from "./general";
+import type { DirEntry, FileSystemAdapter, FileSystemBootstrap, FileType } from "../../../core/noname/library/fs/index.js";
+import { joinFilePath, dataToBase64, base64ToArrayBuffer, bytesToBase64, toTriState, callbackError, type EntryType, type MinimalFileSystem } from "./general";
 
 interface BundledFileSystem {
 	stat(options: { path: string }): Promise<{ type: EntryType }>;
@@ -8,12 +9,19 @@ interface BundledFileSystem {
 		folders: string[];
 		files: string[];
 	}>;
+	fsStat(options: { path: string }): Promise<{ type: FileType | "none" }>;
+	fsList(options: { path: string }): Promise<{ entries: DirEntry[] }>;
+	fsReadFile(options: { path: string }): Promise<{ data: string }>;
+	fsWriteFile(options: { path: string; data: string }): Promise<void>;
+	fsCreateDir(options: { path: string; recursive?: boolean }): Promise<void>;
+	fsRemoveEntry(options: { path: string; recursive?: boolean }): Promise<void>;
 }
 
 let fs: IosFileSystem;
 
-export function initializeIos(): { fs: MinimalFileSystem } {
-	fs = new IosFileSystem(registerPlugin<BundledFileSystem>("BundledFileSystem"));
+export function initializeIos(fsBootstrap: FileSystemBootstrap): { fs: MinimalFileSystem; adapter: FileSystemAdapter } {
+	const bundleFs = registerPlugin<BundledFileSystem>("BundledFileSystem");
+	fs = new IosFileSystem(bundleFs);
 	try {
 		const folders = ["image/character", "audio/skill", "audio/die", "extension"];
 		for (const folder of folders) {
@@ -22,7 +30,55 @@ export function initializeIos(): { fs: MinimalFileSystem } {
 	} catch (error) {
 		console.warn("[mobile] 预建导入目录失败:", error);
 	}
-	return { fs };
+	return { fs, adapter: createIosAdapter(bundleFs, fsBootstrap) };
+}
+
+function createIosAdapter(plugin: BundledFileSystem, fsBootstrap: FileSystemBootstrap): FileSystemAdapter {
+	async function callFs<T>(path: string, operation: () => Promise<T>) {
+		if (typeof path !== "string") {
+			throw fsBootstrap.createError(fsBootstrap.ErrorCode.InvalidPath, String(path), "路径必须为字符串");
+		}
+		try {
+			return await operation();
+		} catch (error) {
+			if (fsBootstrap.isError(error)) {
+				throw error;
+			}
+			const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+			const errorCode = Object.values(fsBootstrap.ErrorCode).find(value => value === code) ?? fsBootstrap.ErrorCode.IoError;
+			throw fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
+		}
+	}
+
+	return {
+		supportMode: "basic",
+		async read(path) {
+			const { data } = await callFs(path, () => plugin.fsReadFile({ path }));
+			return new Uint8Array(base64ToArrayBuffer(data));
+		},
+		write(path, data) {
+			return callFs(path, () => {
+				if (!(data instanceof Uint8Array)) {
+					throw fsBootstrap.createError(fsBootstrap.ErrorCode.IoError, path, "文件数据必须为 Uint8Array");
+				}
+				return plugin.fsWriteFile({ path, data: bytesToBase64(data) });
+			});
+		},
+		async stat(path) {
+			const { type } = await callFs(path, () => plugin.fsStat({ path }));
+			return type === "none" ? null : { type };
+		},
+		async list(path) {
+			const { entries } = await callFs(path, () => plugin.fsList({ path }));
+			return entries;
+		},
+		createDir(path, options) {
+			return callFs(path, () => plugin.fsCreateDir({ path, recursive: options?.recursive }));
+		},
+		remove(path, options) {
+			return callFs(path, () => plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
+		},
+	};
 }
 
 export function attachIosFileSystem(game: any): void {
@@ -157,7 +213,8 @@ class IosFileSystem implements MinimalFileSystem {
 		const writablePath = this.normalizeSegments(options.fileName);
 
 		if (!(await this.exists(writablePath))) {
-			const bundled = (await this.bundleFs.stat({ path: options.fileName })).type !== "none";
+			const shadowed = await this.isShadowedByWritableFile(writablePath);
+			const bundled = !shadowed && (await this.bundleFs.stat({ path: options.fileName })).type !== "none";
 			throw new Error(bundled ? `文件只读: ${options.fileName}` : `文件不存在: ${options.fileName}`);
 		}
 
@@ -176,6 +233,9 @@ class IosFileSystem implements MinimalFileSystem {
 		const writableType = await this.statWritable(writablePath);
 		if (writableType === "file") {
 			throw new Error(`${options.dir} 不是文件夹`);
+		}
+		if (writableType == null && (await this.isShadowedByWritableFile(writablePath))) {
+			throw new Error(`${options.dir} 不存在`);
 		}
 		const bundledType = (await this.bundleFs.stat({ path: options.dir })).type;
 		if (writableType == null && bundledType !== "directory") {
@@ -235,7 +295,8 @@ class IosFileSystem implements MinimalFileSystem {
 			throw new Error(`不能删除可写根目录: ${options.dir}`);
 		}
 		if (!(await this.exists(path))) {
-			const bundled = (await this.bundleFs.stat({ path: options.dir })).type !== "none";
+			const shadowed = await this.isShadowedByWritableFile(path);
+			const bundled = !shadowed && (await this.bundleFs.stat({ path: options.dir })).type !== "none";
 			throw new Error(bundled ? `内置资源只读: ${options.dir}` : `目录不存在: ${options.dir}`);
 		}
 
@@ -266,12 +327,32 @@ class IosFileSystem implements MinimalFileSystem {
 		}
 	}
 
+	private async isShadowedByWritableFile(writablePath: string): Promise<boolean> {
+		if (!writablePath.includes("/")) {
+			return false;
+		}
+		const segments = writablePath.split("/");
+		for (let i = 1; i < segments.length; i++) {
+			const ancestorType = await this.statWritable(segments.slice(0, i).join("/"));
+			if (ancestorType === null) {
+				return false;
+			}
+			if (ancestorType !== "directory") {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private async resolveType(path: string): Promise<"file" | "directory" | "none"> {
 		const writablePath = this.normalizeSegments(path);
 
 		const writableType = await this.statWritable(writablePath);
 		if (writableType !== null) {
 			return writableType;
+		}
+		if (await this.isShadowedByWritableFile(writablePath)) {
+			return "none";
 		}
 
 		return (await this.bundleFs.stat({ path })).type;

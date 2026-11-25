@@ -18,9 +18,7 @@ export default async function preload({ lib, game, fsBootstrap }) {
 	if (rootCheck.type !== "file") {
 		throw new Error("游戏资源缺失: noname.js");
 	}
-	if (adapter) {
-		fsBootstrap.install(adapter);
-	}
+	fsBootstrap?.install(adapter);
 	attachFileSystemAPI(game, platform);
 
 	game.export = function (data: string | Blob, name?: string) {
@@ -63,13 +61,13 @@ async function hideSystemBars() {
 	} catch {}
 }
 
-async function resolveFileSystem(platform: string, fsBootstrap: FileSystemBootstrap): Promise<{ fs: MinimalFileSystem; adapter?: FileSystemAdapter }> {
+async function resolveFileSystem(platform: string, fsBootstrap: FileSystemBootstrap): Promise<{ fs: MinimalFileSystem; adapter: FileSystemAdapter }> {
 	switch (platform) {
 		case "android":
 			return initializeAndroid(fsBootstrap);
 
 		case "ios":
-			return initializeIos();
+			return initializeIos(fsBootstrap);
 
 		default:
 			throw new Error(`暂不支持的平台: ${platform}`);
