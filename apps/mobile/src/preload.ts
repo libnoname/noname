@@ -1,21 +1,25 @@
 import { App } from "@capacitor/app";
 import { Capacitor, SystemBars } from "@capacitor/core";
+import type { FileSystemAdapter, FileSystemBootstrap } from "../../core/noname/library/fs/index.js";
 
 import { sanitizeExportName, type MinimalFileSystem } from "./platform/general";
 import { initializeAndroid, attachAndroidFileSystem } from "./platform/android";
 import { initializeIos, attachIosFileSystem } from "./platform/ios";
 
-export default async function preload({ lib, game }) {
+export default async function preload({ lib, game, fsBootstrap }) {
 	lib.path = (await import("path-browserify-esm")).default;
 
 	await hideSystemBars();
 	App.addListener("resume", hideSystemBars).catch(() => {});
 
 	const platform = Capacitor.getPlatform();
-	const { fs } = await resolveFileSystem(platform);
+	const { fs, adapter } = await resolveFileSystem(platform, fsBootstrap);
 	const rootCheck = await fs.statEntry({ entryName: "noname.js" });
 	if (rootCheck.type !== "file") {
 		throw new Error("游戏资源缺失: noname.js");
+	}
+	if (adapter) {
+		fsBootstrap.install(adapter);
 	}
 	attachFileSystemAPI(game, platform);
 
@@ -59,10 +63,10 @@ async function hideSystemBars() {
 	} catch {}
 }
 
-function resolveFileSystem(platform: string) {
+async function resolveFileSystem(platform: string, fsBootstrap: FileSystemBootstrap): Promise<{ fs: MinimalFileSystem; adapter?: FileSystemAdapter }> {
 	switch (platform) {
 		case "android":
-			return initializeAndroid();
+			return initializeAndroid(fsBootstrap);
 
 		case "ios":
 			return initializeIos();
@@ -77,7 +81,7 @@ function attachFileSystemAPI(game: any, platform: string) {
 		case "android":
 			attachAndroidFileSystem(game);
 			break;
-		
+
 		case "ios":
 			attachIosFileSystem(game);
 			break;

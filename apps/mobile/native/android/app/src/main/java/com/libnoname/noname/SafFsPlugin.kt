@@ -13,7 +13,6 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
-import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 
 @CapacitorPlugin(name = "SafFs")
@@ -45,7 +44,7 @@ class SafFsPlugin : Plugin() {
     @ActivityCallback
     fun handleOpenDocumentTree(call: PluginCall, result: ActivityResult) {
         if (result.resultCode != Activity.RESULT_OK) {
-            call.reject("未选择游戏目录")
+            call.resolve(JSObject().put("granted", false))
             return
         }
 
@@ -57,11 +56,14 @@ class SafFsPlugin : Plugin() {
 
         val grantFlags =
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        val flags = result.data?.flags ?: grantFlags
-        val takeFlags = flags and grantFlags
+        val flags = result.data?.flags ?: 0
+        if (flags and grantFlags != grantFlags) {
+            call.reject("未取得游戏目录的读写授权")
+            return
+        }
 
         try {
-            getContext().contentResolver.takePersistableUriPermission(uri, takeFlags)
+            getContext().contentResolver.takePersistableUriPermission(uri, grantFlags)
             store.saveRootUri(uri)
             call.resolve(accessResult())
         } catch (e: Exception) {
@@ -72,6 +74,10 @@ class SafFsPlugin : Plugin() {
     @PluginMethod
     fun statEntry(call: PluginCall) {
         wrap(call) {
+            if (call.getBoolean("libFs") == true) {
+                val type = store.fsStat(store.fsPath(call.getString("entryName")))
+                return@wrap JSObject().put("type", type.name.lowercase())
+            }
             val entryName = call.getString("entryName") ?: throw IllegalArgumentException("缺少 entryName")
             val file = store.findSaf(entryName)
             JSObject().put("type", when {
@@ -89,12 +95,13 @@ class SafFsPlugin : Plugin() {
     @PluginMethod
     fun readFile(call: PluginCall) {
         wrap(call) {
-            val fileName = call.getString("fileName") ?: throw IllegalArgumentException("缺少 fileName")
-            val bytes = openOverlayInput(fileName).use { input ->
-                val output = ByteArrayOutputStream()
-                input.copyTo(output)
-                output.toByteArray()
+            val fileName = call.getString("fileName")
+            val input = if (call.getBoolean("libFs") == true) {
+                store.fsOpenInput(store.fsPath(fileName))
+            } else {
+                openOverlayInput(fileName ?: throw IllegalArgumentException("缺少 fileName"))
             }
+            val bytes = input.use { it.readBytes() }
             JSObject().put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
         }
     }
@@ -113,13 +120,17 @@ class SafFsPlugin : Plugin() {
     @PluginMethod
     fun writeFile(call: PluginCall) {
         wrap(call) {
-            val path = call.getString("path") ?: throw IllegalArgumentException("缺少 path")
+            val path = call.getString("path")
             val data = call.getString("data") ?: throw IllegalArgumentException("缺少 data")
             val bytes = Base64.decode(data, Base64.DEFAULT)
-            val file = createOrReplaceFile(path)
-            getContext().contentResolver.openOutputStream(file.uri, "rwt")?.use { output ->
-                output.write(bytes)
-            } ?: throw IllegalStateException("无法写入文件")
+            val output = if (call.getBoolean("libFs") == true) {
+                store.fsOpenOutput(store.fsPath(path))
+            } else {
+                val file = createOrReplaceFile(path ?: throw IllegalArgumentException("缺少 path"))
+                getContext().contentResolver.openOutputStream(file.uri, "rwt")
+                    ?: throw IllegalStateException("无法写入文件")
+            }
+            output.use { it.write(bytes) }
             JSObject().put("success", true)
         }
     }
@@ -144,21 +155,11 @@ class SafFsPlugin : Plugin() {
     @PluginMethod
     fun getFileList(call: PluginCall) {
         wrap(call) {
-            val dir = call.getString("dir") ?: ""
-            val entries = linkedMapOf<String, Boolean>()
-
-            store.listAsset(dir)
-                .filter { entry -> isVisible(entry.name) }
-                .forEach { entry -> entries[entry.name] = entry.isDirectory }
-
-            val safFolder = store.findSaf(dir)
-            if (safFolder != null) {
-                if (!safFolder.isDirectory) throw IllegalArgumentException("$dir 不是文件夹")
-                safFolder.listFiles()
-                    .filter { file -> !file.name.isNullOrEmpty() && isVisible(file.name!!) }
-                    .forEach { file -> entries[file.name!!] = file.isDirectory }
-            } else if (entries.isEmpty() && store.assetType(dir) == EntryType.NONE) {
-                throw IllegalArgumentException("$dir 不存在")
+            val dir = call.getString("dir")
+            val entries = if (call.getBoolean("libFs") == true) {
+                store.fsList(store.fsPath(dir))
+            } else {
+                legacyList(dir ?: "")
             }
 
             val folders = JSArray()
@@ -176,8 +177,20 @@ class SafFsPlugin : Plugin() {
     @PluginMethod
     fun createDir(call: PluginCall) {
         wrap(call) {
-            val dir = call.getString("dir") ?: ""
-            ensureDirectory(dir)
+            val dir = call.getString("dir")
+            if (call.getBoolean("libFs") == true) {
+                store.fsCreateDirectory(store.fsPath(dir), call.getBoolean("recursive") == true)
+            } else {
+                ensureDirectory(dir ?: "")
+            }
+            JSObject().put("success", true)
+        }
+    }
+
+    @PluginMethod
+    fun fsRemoveEntry(call: PluginCall) {
+        wrap(call) {
+            store.fsRemoveEntry(store.fsPath(call.getString("path")), call.getBoolean("recursive") == true)
             JSObject().put("success", true)
         }
     }
@@ -203,6 +216,24 @@ class SafFsPlugin : Plugin() {
         return !name.startsWith(".") && !name.startsWith("_")
     }
 
+    private fun legacyList(dir: String): Map<String, Boolean> {
+        val entries = linkedMapOf<String, Boolean>()
+        store.listAsset(dir)
+            .filter { entry -> isVisible(entry.name) }
+            .forEach { entry -> entries[entry.name] = entry.isDirectory }
+
+        val safFolder = store.findSaf(dir)
+        if (safFolder != null) {
+            if (!safFolder.isDirectory) throw IllegalArgumentException("$dir 不是文件夹")
+            safFolder.listFiles()
+                .filter { file -> !file.name.isNullOrEmpty() && isVisible(file.name!!) }
+                .forEach { file -> entries[file.name!!] = file.isDirectory }
+        } else if (entries.isEmpty() && store.assetType(dir) == EntryType.NONE) {
+            throw IllegalArgumentException("$dir 不存在")
+        }
+        return entries
+    }
+
     private fun openOverlayInput(path: String): java.io.InputStream {
         val safFile = store.findSaf(path)
         if (safFile != null) {
@@ -217,7 +248,12 @@ class SafFsPlugin : Plugin() {
         try {
             call.resolve(block())
         } catch (e: Exception) {
-            call.reject(e.message ?: e.toString(), e)
+            val code = when (e) {
+                is SafFileSystemError -> e.code
+                is SecurityException -> "PERMISSION_DENIED"
+                else -> "IO_ERROR"
+            }
+            call.reject(e.message ?: e.toString(), code, e)
         }
     }
 
