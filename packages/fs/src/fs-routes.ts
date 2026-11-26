@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Stats } from "fs";
 import fs from "fs/promises";
 import path from "path";
+import { getAsset, isSea } from "node:sea";
 import { fileURLToPath } from "url";
 
 const moduleDir = typeof __dirname === "string" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
@@ -338,7 +339,7 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 export function registerBrowserFileService(app: FastifyInstance, dirname: string, writeBodyLimit: number) {
 	app.get("/preload.js", async (req, reply) => {
 		try {
-			const content = await fs.readFile(preloadFilePath, "utf-8");
+			const content = isSea() ? getAsset("preload.js", "utf8") : await fs.readFile(preloadFilePath, "utf-8");
 			return reply.header("Content-Type", "application/javascript; charset=utf-8").header("Cache-Control", "no-store").send(content);
 		} catch (error) {
 			if (getNodeErrorCode(error) === "ENOENT") {

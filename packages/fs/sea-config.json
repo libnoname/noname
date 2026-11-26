@@ -1,1 +1,1 @@
-{ "main": "output/entry.bundle.cjs", "output": "output/index.blob" }
+{ "main": "output/entry.bundle.cjs", "output": "output/index.blob", "assets": { "preload.js": "output/preload.js" } }
