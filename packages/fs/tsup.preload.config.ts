@@ -6,9 +6,8 @@ export default defineConfig({
 	target: ["chrome91", "safari16.4"],
 	clean: false,
 	platform: "browser",
-	external: [
-		"/noname/init/browser.js",
-	],
+	// 预加载脚本由浏览器直接加载，依赖必须打进产物，不能留下无法解析的裸导入
+	noExternal: ["path-browserify-esm"],
 	splitting: false,
 	sourcemap: true,
 });

@@ -1,7 +1,7 @@
 import type { InstallableFileSystemAdapter } from "./adapter.js";
 import { FileSystemError, FileSystemErrorCode } from "./errors.js";
 import { FileSystem } from "./file-system.js";
-import { installLegacyFileSystemAPI, type LegacyFileSystemGameTarget } from "./legacy.js";
+import { installLegacyFileSystemAPI, type LegacyFileSystemCompatibility, type LegacyFileSystemGameTarget } from "./legacy.js";
 
 const REQUIRED_ADAPTER_METHODS = ["read", "write", "stat", "list", "createDir", "remove"] as const;
 
@@ -33,7 +33,7 @@ export interface FileSystemBootstrap {
 	install(adapter: InstallableFileSystemAdapter): FileSystem;
 
 	/** 旧版 `game.*` 安装器，供需要旧回调的宿主自行调用；签名与 `legacy.ts` 完全一致 */
-	installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fileSystem: FileSystem): void;
+	installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fileSystem: FileSystem, compatibility?: LegacyFileSystemCompatibility): void;
 }
 
 export class CoreFileSystemBootstrap implements FileSystemBootstrap {

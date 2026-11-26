@@ -7,5 +7,5 @@ export type { CreateDirOptions, DirEntry, FileInfo, FileSystemSupportMode, FileT
 export { FileSystemError, FileSystemErrorCode } from "./errors.js";
 export type { FileSystemErrorOptions } from "./errors.js";
 export { installLegacyFileSystemAPI } from "./legacy.js";
-export type { LegacyFileSystemGame, LegacyFileSystemGameTarget, LegacyWriteData } from "./legacy.js";
+export type { LegacyFileSystemCompatibility, LegacyFileSystemGame, LegacyFileSystemGameTarget, LegacyWriteData } from "./legacy.js";
 export type { FileHandle } from "./handle.js";

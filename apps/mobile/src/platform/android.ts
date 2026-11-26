@@ -1,37 +1,32 @@
 import { registerPlugin } from "@capacitor/core";
 import type { FileSystemAdapter, FileSystemBootstrap } from "../../../core/noname/library/fs/index.js";
-import { joinFilePath, dataToBase64, base64ToArrayBuffer, bytesToBase64, toTriState, callbackError, type EntryType, type MinimalFileSystem } from "./general";
+import { base64ToArrayBuffer, bytesToBase64, type EntryType } from "./general";
 
 interface AccessResult {
 	granted: boolean;
 	rootUri?: string;
 }
-interface SafFsPlugin extends MinimalFileSystem {
+interface SafFsPlugin {
 	statEntry(options: { entryName: string; libFs?: true }): Promise<{ type: EntryType }>;
 	readFile(options: { fileName: string; libFs?: true }): Promise<{ data: string }>;
-	readFileAsText(options: { fileName: string }): Promise<{ data: string }>;
 	writeFile(options: { path: string; data: string; libFs?: true }): Promise<void>;
-	removeFile(options: { fileName: string }): Promise<void>;
 	getFileList(options: { dir: string; libFs?: true }): Promise<{
 		folders: string[];
 		files: string[];
 	}>;
 	createDir(options: { dir: string; libFs?: true; recursive?: boolean }): Promise<void>;
-	removeDir(options: { dir: string }): Promise<void>;
 	fsRemoveEntry(options: { path: string; recursive?: boolean }): Promise<void>;
 
 	hasAccess(): Promise<AccessResult>;
 	requestAccess(): Promise<AccessResult>;
 }
 
-let fs: SafFsPlugin;
-
-export async function initializeAndroid(fsBootstrap: FileSystemBootstrap): Promise<{ fs: MinimalFileSystem; adapter: FileSystemAdapter }> {
-	fs = registerPlugin<SafFsPlugin>("SafFs");
+export async function initializeAndroid(fsBootstrap: FileSystemBootstrap): Promise<FileSystemAdapter> {
+	const fs = registerPlugin<SafFsPlugin>("SafFs");
 	if (!(await fs.hasAccess()).granted && !(await fs.requestAccess()).granted) {
 		throw new Error("未选择游戏目录。请重新启动游戏并授权目录。");
 	}
-	return { fs, adapter: createAndroidAdapter(fs, fsBootstrap) };
+	return createAndroidAdapter(fs, fsBootstrap);
 }
 
 function createAndroidAdapter(plugin: SafFsPlugin, fsBootstrap: FileSystemBootstrap): FileSystemAdapter {
@@ -68,86 +63,5 @@ function createAndroidAdapter(plugin: SafFsPlugin, fsBootstrap: FileSystemBootst
 		remove(path, options) {
 			return callFs(path, () => plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
 		},
-	};
-}
-
-export function attachAndroidFileSystem(game: any): void {
-	game.checkFile = function checkFile(fileName, callback, onerror) {
-		fs
-			.statEntry({ entryName: fileName })
-			.then(result => callback?.(toTriState(result.type, "file")))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.checkDir = function checkDir(dir, callback, onerror) {
-		fs
-			.statEntry({ entryName: dir })
-			.then(result => callback?.(toTriState(result.type, "directory")))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.readFile = function readFile(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFile({ fileName })
-			.then(result => callback(base64ToArrayBuffer(result.data)))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.readFileAsText = function readFileAsText(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFileAsText({ fileName })
-			.then(result => callback(result.data))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.writeFile = function writeFile(data, path, name, callback = () => {}) {
-		fs
-			.createDir({ dir: path })
-			.then(async () => {
-				await fs.writeFile({
-					path: joinFilePath(path, name),
-					data: await dataToBase64(data),
-				});
-			})
-			.then(() => callback(), callback);
-	};
-
-	game.removeFile = function removeFile(fileName, callback = (_?: any) => {}, onerror = () => {}) {
-		fs
-			.removeFile({ fileName })
-			.then(() => callback())
-			.catch(error => {
-				callback(error);
-				callbackError(onerror, error);
-			});
-	};
-
-	game.getFileList = function getFileList(dir, callback = (_folders: any, _files: any) => {}, onerror) {
-		fs
-			.getFileList({ dir })
-			.then(result => callback(result.folders, result.files))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false) {
-		let pathArray = typeof list == "string" ? list.split("/") : list;
-		if (file) {
-			pathArray = pathArray.slice(0, -1);
-		}
-		game.createDir?.(pathArray.join("/"), callback, console.error);
-	};
-
-	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.createDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
-	};
-
-	game.removeDir = function removeDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.removeDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
 	};
 }
