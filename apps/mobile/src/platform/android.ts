@@ -7,14 +7,14 @@ export interface AccessResult {
 	rootUri?: string;
 }
 export interface SafFsPlugin {
-	statEntry(options: { entryName: string; libFs?: true }): Promise<{ type: EntryType }>;
-	readFile(options: { fileName: string; libFs?: true }): Promise<{ data: string }>;
-	writeFile(options: { path: string; data: string; libFs?: true }): Promise<void>;
-	getFileList(options: { dir: string; libFs?: true }): Promise<{
+	statEntry(options: { entryName: string }): Promise<{ type: EntryType }>;
+	readFile(options: { fileName: string }): Promise<{ data: string }>;
+	writeFile(options: { path: string; data: string }): Promise<void>;
+	getFileList(options: { dir: string }): Promise<{
 		folders: string[];
 		files: string[];
 	}>;
-	createDir(options: { dir: string; libFs?: true; recursive?: boolean }): Promise<void>;
+	createDir(options: { dir: string; recursive?: boolean }): Promise<void>;
 	fsRemoveEntry(options: { path: string; recursive?: boolean }): Promise<void>;
 
 	hasAccess(): Promise<AccessResult>;
@@ -38,26 +38,26 @@ export class AndroidFileSystemAdapter implements FileSystemAdapter {
 	) {}
 
 	async read(path: string): Promise<Uint8Array> {
-		const { data } = await this.callFs(path, () => this.plugin.readFile({ fileName: path, libFs: true }));
+		const { data } = await this.callFs(path, () => this.plugin.readFile({ fileName: path }));
 		return new Uint8Array(base64ToArrayBuffer(data));
 	}
 
 	write(path: string, data: Uint8Array): Promise<void> {
-		return this.callFs(path, () => this.plugin.writeFile({ path, data: bytesToBase64(data), libFs: true }));
+		return this.callFs(path, () => this.plugin.writeFile({ path, data: bytesToBase64(data) }));
 	}
 
 	async stat(path: string): Promise<FileInfo | null> {
-		const { type } = await this.callFs(path, () => this.plugin.statEntry({ entryName: path, libFs: true }));
+		const { type } = await this.callFs(path, () => this.plugin.statEntry({ entryName: path }));
 		return type === "none" ? null : { type };
 	}
 
 	async list(path: string): Promise<DirEntry[]> {
-		const { folders, files } = await this.callFs(path, () => this.plugin.getFileList({ dir: path, libFs: true }));
+		const { folders, files } = await this.callFs(path, () => this.plugin.getFileList({ dir: path }));
 		return [...folders.map(name => ({ name, type: "directory" as const })), ...files.map(name => ({ name, type: "file" as const }))];
 	}
 
 	createDir(path: string, options?: CreateDirOptions): Promise<void> {
-		return this.callFs(path, () => this.plugin.createDir({ dir: path, libFs: true, recursive: options?.recursive }));
+		return this.callFs(path, () => this.plugin.createDir({ dir: path, recursive: options?.recursive }));
 	}
 
 	remove(path: string, options?: RemoveOptions): Promise<void> {

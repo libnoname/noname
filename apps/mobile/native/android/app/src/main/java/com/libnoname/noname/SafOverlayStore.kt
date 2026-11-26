@@ -271,49 +271,6 @@ class SafOverlayStore(private val context: Context) {
             .filter { it.isNotEmpty() }
             .joinToString("/")
     }
-
-    fun openAsset(path: String, basePath: String? = ASSET_BASE_PATH): InputStream? {
-        return try {
-            context.assets.open(assetPath(path, basePath))
-        } catch (_: IOException) {
-            null
-        }
-    }
-
-    fun assetType(path: String, basePath: String? = ASSET_BASE_PATH): EntryType {
-        val assetPath = assetPath(path, basePath)
-
-        try {
-            context.assets.open(assetPath).close()
-            return EntryType.FILE
-        } catch (_: IOException) {
-        }
-
-        return try {
-            val entries = context.assets.list(assetPath)
-            if (entries != null && entries.isNotEmpty()) EntryType.DIRECTORY else EntryType.NONE
-        } catch (_: IOException) {
-            EntryType.NONE
-        }
-    }
-
-    fun listAsset(path: String, basePath: String? = ASSET_BASE_PATH): List<AssetEntry> {
-        val dir = assetPath(path, basePath)
-        val entries = try {
-            context.assets.list(dir)?.toList().orEmpty()
-        } catch (_: IOException) {
-            emptyList()
-        }
-
-        return entries.mapNotNull { name ->
-            val child = if (path.trim('/').isEmpty()) name else "${path.trimEnd('/')}/$name"
-            when (assetType(child, basePath)) {
-                EntryType.FILE -> AssetEntry(name, false)
-                EntryType.DIRECTORY -> AssetEntry(name, true)
-                EntryType.NONE -> null
-            }
-        }
-    }
 }
 
 enum class EntryType {
@@ -321,11 +278,6 @@ enum class EntryType {
     FILE,
     DIRECTORY,
 }
-
-data class AssetEntry(
-    val name: String,
-    val isDirectory: Boolean,
-)
 
 private data class OverlayEntry(
     val type: EntryType,

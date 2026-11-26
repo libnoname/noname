@@ -93,10 +93,6 @@ class NonameRouter: NSObject, Router {
         return false
     }
 
-    static func normalize(_ path: String) -> String? {
-        normalizeSegments(path)?.joined(separator: "/")
-    }
-
     static func normalizeSegments(_ path: String) -> [String]? {
         let scalars = path.unicodeScalars
         guard !scalars.contains("\0") else { return nil }

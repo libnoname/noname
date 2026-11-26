@@ -21,19 +21,19 @@ If a file exists in both layers, the SAF file wins. Removing the SAF file reveal
 
 ## Native Bridge
 
-The custom Android plugin is `SafFs`.
+The core compatibility layer forwards `game.*` file calls to `lib.fs`. The [Android adapter](../../src/platform/android.ts) connects `lib.fs` to the `SafFs` native plugin.
 
-[`src/platform/android.ts`](../../src/platform/android.ts) adapts this plugin to provide the file APIs used by `game.*` in preload:
+The plugin provides six file operations:
 
-- `checkFile`, `checkDir`
-- `readFile`, `readFileAsText`
+- `statEntry`
+- `readFile`
 - `writeFile`
-- `removeFile`, `removeDir`
 - `getFileList`
 - `createDir`
+- `fsRemoveEntry`
 
-`game.checkFile` and `game.checkDir` both call the underlying `statEntry`, which returns `file`, `directory`, or `none`; the JavaScript adapter converts that type into the corresponding check result.
+The adapter uses the separate `hasAccess` and `requestAccess` methods to check and request SAF directory permission. The mobile `preload.js` must be paired with the matching Android app build.
 
-Read APIs use overlay semantics. Mutating APIs only touch SAF and reject attempts to modify files that exist only in APK assets.
+Reads check SAF before APK assets. Writes affect the SAF directory, and deleting resources that exist only in APK assets is rejected. `game.export` writes to `export/` in the selected SAF directory.
 
 `JsAwarePathHandler` applies the same overlay behavior to `https://localhost/...` WebView requests, so external files can override packaged resources by path.

@@ -21,18 +21,16 @@ File sharing is enabled in `Info.plist`, allowing users to copy files into the a
 
 ## Native Bridge
 
-The custom iOS plugin is `BundledFileSystem`, registered by `NonameBridgeViewController`. Its `stat` and `readdir` methods query bundled `public/` resources directly.
+The core compatibility layer forwards `game.*` file calls to `lib.fs`. The [iOS adapter](../../src/platform/ios.ts) connects `lib.fs` to the `BundledFileSystem` native plugin, registered by `NonameBridgeViewController`.
 
-[`src/platform/ios.ts`](../../src/platform/ios.ts) combines this plugin with `@capacitor/filesystem` to provide the file APIs used by `game.*`:
+The plugin provides six file operations:
 
-- `checkFile`, `checkDir`
-- `readFile`, `readFileAsText`
-- `writeFile`
-- `removeFile`, `removeDir`
-- `getFileList`
-- `createDir`, `ensureDirectory`
-
-`game.checkFile` and `game.checkDir` both call the underlying `statEntry`, which returns `file`, `directory`, or `none`; the JavaScript adapter converts that type into the corresponding check result.
+- `fsStat`
+- `fsList`
+- `fsReadFile`
+- `fsWriteFile`
+- `fsCreateDir`
+- `fsRemoveEntry`
 
 Read APIs use overlay semantics. Mutating APIs only touch Documents; deleting resources that exist only in the bundle is rejected, as is deleting the writable root directory.
 
