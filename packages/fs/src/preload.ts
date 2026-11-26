@@ -1,8 +1,8 @@
 import pathBrowserify from "path-browserify-esm";
 
-type FileType = "file" | "directory" | "other";
+export type FileType = "file" | "directory" | "other";
 
-interface FileInfo {
+export interface FileInfo {
 	type: FileType;
 	size?: number;
 	createdAt?: Date;
@@ -18,20 +18,20 @@ interface SerializedFileInfo {
 	accessedAt?: string;
 }
 
-interface DirEntry {
+export interface DirEntry {
 	name: string;
 	type: FileType;
 }
 
-interface CreateDirOptions {
+export interface CreateDirOptions {
 	recursive?: boolean;
 }
 
-interface RemoveOptions {
+export interface RemoveOptions {
 	recursive?: boolean;
 }
 
-interface BasicFileSystemAdapter {
+export interface BasicFileSystemAdapter {
 	readonly supportMode: "basic";
 	read(path: string): Promise<Uint8Array>;
 	write(path: string, data: Uint8Array): Promise<void>;
@@ -42,7 +42,7 @@ interface BasicFileSystemAdapter {
 }
 
 /** 核心安装适配器后返回的 `lib.fs` 实例，仅声明 preload 与旧接口安装器实际使用的操作 */
-interface FileSystemLike {
+export interface FileSystemLike {
 	read(path: string): Promise<Uint8Array>;
 	readText(path: string): Promise<string>;
 	write(path: string, data: Uint8Array): Promise<void>;
@@ -52,7 +52,7 @@ interface FileSystemLike {
 	remove(path: string, options?: RemoveOptions): Promise<void>;
 }
 
-interface ErrorCodeMap {
+export interface ErrorCodeMap {
 	readonly NotSupported: string;
 	readonly NotFound: string;
 	readonly AlreadyExists: string;
@@ -63,9 +63,9 @@ interface ErrorCodeMap {
 	readonly IoError: string;
 }
 
-type LegacyWriteData = string | Blob | ArrayBuffer | ArrayBufferView;
+export type LegacyWriteData = string | Blob | ArrayBuffer | ArrayBufferView;
 
-interface LegacyFileSystemGameTarget {
+export interface LegacyFileSystemGameTarget {
 	checkFile?: (fileName: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
 	checkDir?: (directory: string, callback?: (result: -1 | 0 | 1) => void, onerror?: (error: Error) => void) => void;
 	readFile?: (fileName: string, callback?: (data: ArrayBuffer | ArrayBufferView) => unknown, onerror?: (error: Error) => void) => void;
@@ -82,20 +82,20 @@ interface LegacyFileSystemGameTarget {
 }
 
 /** 宿主间的历史行为差异，由安装参数表达；缺省值与核心安装器保持一致 */
-interface LegacyFileSystemCompatibility {
+export interface LegacyFileSystemCompatibility {
 	convertReadResult?: (data: Uint8Array) => ArrayBuffer | ArrayBufferView;
 	filterHiddenEntries?: boolean;
 	ensureDirectoryArrayMode?: "segments" | "paths";
 }
 
-interface FileSystemBootstrapLike {
+export interface FileSystemBootstrapLike {
 	readonly ErrorCode: ErrorCodeMap;
 	createError(code: string, path: string, detail?: string, cause?: unknown): Error;
 	install(adapter: BasicFileSystemAdapter): FileSystemLike;
 	installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fileSystem: FileSystemLike, compatibility?: LegacyFileSystemCompatibility): void;
 }
 
-interface PreloadContext {
+export interface PreloadContext {
 	lib: { path?: unknown };
 	game: LegacyFileSystemGameTarget;
 	fsBootstrap?: FileSystemBootstrapLike;
@@ -106,12 +106,6 @@ function toDisplayPath(inputPath: unknown): string {
 		return typeof inputPath === "string" ? inputPath : String(inputPath);
 	} catch {
 		return "";
-	}
-}
-
-function assertStringPath(fsBootstrap: FileSystemBootstrapLike, inputPath: unknown): asserts inputPath is string {
-	if (typeof inputPath !== "string") {
-		throw fsBootstrap.createError(fsBootstrap.ErrorCode.InvalidPath, toDisplayPath(inputPath), "Path must be a string");
 	}
 }
 
@@ -130,30 +124,6 @@ function parseOptionalDate(value: string | undefined): Date | undefined {
 	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
-async function requestFs<T>(fsBootstrap: FileSystemBootstrapLike, displayPath: string, url: string, init?: RequestInit): Promise<T> {
-	let response: Response;
-	try {
-		response = await fetch(url, init);
-	} catch (error) {
-		const detail = error instanceof Error ? error.message : String(error);
-		throw fsBootstrap.createError(fsBootstrap.ErrorCode.IoError, displayPath, detail, error);
-	}
-
-	let result: FsJsonResponse<T>;
-	try {
-		result = (await response.json()) as FsJsonResponse<T>;
-	} catch (error) {
-		throw fsBootstrap.createError(fsBootstrap.ErrorCode.IoError, displayPath, `Invalid server response (HTTP ${response.status})`, error);
-	}
-
-	if (!result || result.success !== true) {
-		const code = normalizeErrorCode(fsBootstrap.ErrorCode, result?.code);
-		throw fsBootstrap.createError(code, displayPath, result?.errorMsg);
-	}
-
-	return result.data as T;
-}
-
 interface FsJsonResponse<T> {
 	success?: boolean;
 	code?: unknown;
@@ -165,75 +135,105 @@ function backendURL(route: string, params: Record<string, string>): string {
 	return `${route}?${new URLSearchParams(params)}`;
 }
 
-function createBrowserFileSystemAdapter(fsBootstrap: FileSystemBootstrapLike): BasicFileSystemAdapter {
-	return {
-		supportMode: "basic",
+export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
+	readonly supportMode = "basic";
 
-		async read(path: string): Promise<Uint8Array> {
-			assertStringPath(fsBootstrap, path);
-			const bytes = await requestFs<number[]>(fsBootstrap, path, backendURL("/fs/read", { path }));
-			return Uint8Array.from(bytes);
-		},
+	constructor(private readonly fsBootstrap: FileSystemBootstrapLike) {}
 
-		async write(path: string, data: Uint8Array): Promise<void> {
-			assertStringPath(fsBootstrap, path);
-			if (!(data instanceof Uint8Array)) {
-				throw fsBootstrap.createError(fsBootstrap.ErrorCode.IoError, path, "File data must be a Uint8Array");
-			}
-			await requestFs<boolean>(fsBootstrap, path, "/fs/write", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					path,
-					data: Array.from(data),
-				}),
-			});
-		},
+	async read(path: string): Promise<Uint8Array> {
+		this.assertStringPath(path);
+		const bytes = await this.requestFs<number[]>(path, backendURL("/fs/read", { path }));
+		return Uint8Array.from(bytes);
+	}
 
-		async stat(path: string): Promise<FileInfo | null> {
-			assertStringPath(fsBootstrap, path);
-			const info = await requestFs<SerializedFileInfo | null>(fsBootstrap, path, backendURL("/fs/stat", { path }));
-			if (info === null) {
-				return null;
-			}
-			return {
-				type: info.type,
-				size: info.size,
-				createdAt: parseOptionalDate(info.createdAt),
-				modifiedAt: parseOptionalDate(info.modifiedAt),
-				accessedAt: parseOptionalDate(info.accessedAt),
-			};
-		},
+	async write(path: string, data: Uint8Array): Promise<void> {
+		this.assertStringPath(path);
+		if (!(data instanceof Uint8Array)) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "File data must be a Uint8Array");
+		}
+		await this.requestFs<boolean>(path, "/fs/write", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				path,
+				data: Array.from(data),
+			}),
+		});
+	}
 
-		async list(path: string): Promise<DirEntry[]> {
-			assertStringPath(fsBootstrap, path);
-			return requestFs<DirEntry[]>(fsBootstrap, path, backendURL("/fs/list", { path }));
-		},
+	async stat(path: string): Promise<FileInfo | null> {
+		this.assertStringPath(path);
+		const info = await this.requestFs<SerializedFileInfo | null>(path, backendURL("/fs/stat", { path }));
+		if (info === null) {
+			return null;
+		}
+		return {
+			type: info.type,
+			size: info.size,
+			createdAt: parseOptionalDate(info.createdAt),
+			modifiedAt: parseOptionalDate(info.modifiedAt),
+			accessedAt: parseOptionalDate(info.accessedAt),
+		};
+	}
 
-		async createDir(path: string, options?: CreateDirOptions): Promise<void> {
-			assertStringPath(fsBootstrap, path);
-			await requestFs<boolean>(fsBootstrap, path, "/fs/createDir", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					path,
-					recursive: options?.recursive === true,
-				}),
-			});
-		},
+	async list(path: string): Promise<DirEntry[]> {
+		this.assertStringPath(path);
+		return this.requestFs<DirEntry[]>(path, backendURL("/fs/list", { path }));
+	}
 
-		async remove(path: string, options?: RemoveOptions): Promise<void> {
-			assertStringPath(fsBootstrap, path);
-			await requestFs<boolean>(fsBootstrap, path, "/fs/remove", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					path,
-					recursive: options?.recursive === true,
-				}),
-			});
-		},
-	};
+	async createDir(path: string, options?: CreateDirOptions): Promise<void> {
+		this.assertStringPath(path);
+		await this.requestFs<boolean>(path, "/fs/createDir", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				path,
+				recursive: options?.recursive === true,
+			}),
+		});
+	}
+
+	async remove(path: string, options?: RemoveOptions): Promise<void> {
+		this.assertStringPath(path);
+		await this.requestFs<boolean>(path, "/fs/remove", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				path,
+				recursive: options?.recursive === true,
+			}),
+		});
+	}
+
+	private assertStringPath(inputPath: unknown): void {
+		if (typeof inputPath !== "string") {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, toDisplayPath(inputPath), "Path must be a string");
+		}
+	}
+
+	private async requestFs<T>(displayPath: string, url: string, init?: RequestInit): Promise<T> {
+		let response: Response;
+		try {
+			response = await fetch(url, init);
+		} catch (error) {
+			const detail = error instanceof Error ? error.message : String(error);
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, detail, error);
+		}
+
+		let result: FsJsonResponse<T>;
+		try {
+			result = (await response.json()) as FsJsonResponse<T>;
+		} catch (error) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, `Invalid server response (HTTP ${response.status})`, error);
+		}
+
+		if (!result || result.success !== true) {
+			const code = normalizeErrorCode(this.fsBootstrap.ErrorCode, result?.code);
+			throw this.fsBootstrap.createError(code, displayPath, result?.errorMsg);
+		}
+
+		return result.data as T;
+	}
 }
 
 export default async function preload({ lib, game, fsBootstrap }: PreloadContext) {
@@ -242,7 +242,7 @@ export default async function preload({ lib, game, fsBootstrap }: PreloadContext
 	}
 	lib.path = pathBrowserify;
 
-	const fileSystem = fsBootstrap.install(createBrowserFileSystemAdapter(fsBootstrap));
+	const fileSystem = fsBootstrap.install(new BrowserFileSystemAdapter(fsBootstrap));
 	try {
 		const rootCheck = await fileSystem.stat("noname.js");
 		if (rootCheck === null || rootCheck.type !== "file") {

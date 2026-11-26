@@ -1,12 +1,12 @@
 import { registerPlugin } from "@capacitor/core";
-import type { FileSystemAdapter, FileSystemBootstrap } from "../../../core/noname/library/fs/index.js";
+import type { CreateDirOptions, DirEntry, FileInfo, FileSystemAdapter, FileSystemBootstrap, RemoveOptions } from "../../../core/noname/library/fs/index.js";
 import { base64ToArrayBuffer, bytesToBase64, type EntryType } from "./general";
 
-interface AccessResult {
+export interface AccessResult {
 	granted: boolean;
 	rootUri?: string;
 }
-interface SafFsPlugin {
+export interface SafFsPlugin {
 	statEntry(options: { entryName: string; libFs?: true }): Promise<{ type: EntryType }>;
 	readFile(options: { fileName: string; libFs?: true }): Promise<{ data: string }>;
 	writeFile(options: { path: string; data: string; libFs?: true }): Promise<void>;
@@ -26,42 +26,51 @@ export async function initializeAndroid(fsBootstrap: FileSystemBootstrap): Promi
 	if (!(await fs.hasAccess()).granted && !(await fs.requestAccess()).granted) {
 		throw new Error("未选择游戏目录。请重新启动游戏并授权目录。");
 	}
-	return createAndroidAdapter(fs, fsBootstrap);
+	return new AndroidFileSystemAdapter(fs, fsBootstrap);
 }
 
-function createAndroidAdapter(plugin: SafFsPlugin, fsBootstrap: FileSystemBootstrap): FileSystemAdapter {
-	async function callFs<T>(path: string, operation: () => Promise<T>) {
+export class AndroidFileSystemAdapter implements FileSystemAdapter {
+	readonly supportMode = "basic";
+
+	constructor(
+		private readonly plugin: SafFsPlugin,
+		private readonly fsBootstrap: FileSystemBootstrap
+	) {}
+
+	async read(path: string): Promise<Uint8Array> {
+		const { data } = await this.callFs(path, () => this.plugin.readFile({ fileName: path, libFs: true }));
+		return new Uint8Array(base64ToArrayBuffer(data));
+	}
+
+	write(path: string, data: Uint8Array): Promise<void> {
+		return this.callFs(path, () => this.plugin.writeFile({ path, data: bytesToBase64(data), libFs: true }));
+	}
+
+	async stat(path: string): Promise<FileInfo | null> {
+		const { type } = await this.callFs(path, () => this.plugin.statEntry({ entryName: path, libFs: true }));
+		return type === "none" ? null : { type };
+	}
+
+	async list(path: string): Promise<DirEntry[]> {
+		const { folders, files } = await this.callFs(path, () => this.plugin.getFileList({ dir: path, libFs: true }));
+		return [...folders.map(name => ({ name, type: "directory" as const })), ...files.map(name => ({ name, type: "file" as const }))];
+	}
+
+	createDir(path: string, options?: CreateDirOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.createDir({ dir: path, libFs: true, recursive: options?.recursive }));
+	}
+
+	remove(path: string, options?: RemoveOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
+	}
+
+	private async callFs<T>(path: string, operation: () => Promise<T>): Promise<T> {
 		try {
 			return await operation();
 		} catch (error) {
 			const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
-			const errorCode = Object.values(fsBootstrap.ErrorCode).find(value => value === code) ?? fsBootstrap.ErrorCode.IoError;
-			throw fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
+			const errorCode = Object.values(this.fsBootstrap.ErrorCode).find(value => value === code) ?? this.fsBootstrap.ErrorCode.IoError;
+			throw this.fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
 		}
 	}
-
-	return {
-		supportMode: "basic",
-		async read(path) {
-			const { data } = await callFs(path, () => plugin.readFile({ fileName: path, libFs: true }));
-			return new Uint8Array(base64ToArrayBuffer(data));
-		},
-		write(path, data) {
-			return callFs(path, () => plugin.writeFile({ path, data: bytesToBase64(data), libFs: true }));
-		},
-		async stat(path) {
-			const { type } = await callFs(path, () => plugin.statEntry({ entryName: path, libFs: true }));
-			return type === "none" ? null : { type };
-		},
-		async list(path) {
-			const { folders, files } = await callFs(path, () => plugin.getFileList({ dir: path, libFs: true }));
-			return [...folders.map(name => ({ name, type: "directory" as const })), ...files.map(name => ({ name, type: "file" as const }))];
-		},
-		createDir(path, options) {
-			return callFs(path, () => plugin.createDir({ dir: path, libFs: true, recursive: options?.recursive }));
-		},
-		remove(path, options) {
-			return callFs(path, () => plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
-		},
-	};
 }
