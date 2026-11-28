@@ -16,7 +16,7 @@ export interface LegacyFileSystemGame {
 	writeFile?: (data: LegacyWriteData, path: string, name: string, callback?: (error?: unknown) => void) => void;
 	removeFile?: (fileName: string, callback?: (error?: unknown) => void, onerror?: (error: Error) => void) => void;
 	getFileList?: (directory: string, callback?: (folders: string[], files: string[]) => unknown, onerror?: (error: Error) => void) => void;
-	ensureDirectory?: (paths: string | string[], callback?: () => void, file?: boolean) => void;
+	ensureDirectory?: (paths: string | string[], callback?: () => void, file?: boolean, onerror?: (error: Error) => void) => void;
 	createDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 	removeDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 }
@@ -33,7 +33,7 @@ export interface LegacyFileSystemGameTarget {
 	writeFile?: (data: ArrayBuffer | File, path: string, name: string, callback?: (error?: unknown) => void) => void;
 	removeFile?: (fileName: string, callback?: (error?: unknown) => void, onerror?: (error: Error) => void) => void;
 	getFileList?: (directory: string, callback: (folders: string[], files: string[]) => unknown, onerror?: (error: Error) => void) => void;
-	ensureDirectory?: (paths: string | string[], callback: () => void, file?: boolean) => void;
+	ensureDirectory?: (paths: string | string[], callback: () => void, file?: boolean, onerror?: (error: Error) => void) => void;
 	createDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 	removeDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 }
@@ -137,7 +137,7 @@ export function installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fil
 		);
 	};
 
-	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false) {
+	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false, onerror = console.error) {
 		// 旧调用方可以传 null 省略回调
 		const finish = () => {
 			if (typeof callback === "function") {
@@ -154,14 +154,14 @@ export function installLegacyFileSystemAPI(game: LegacyFileSystemGameTarget, fil
 					}
 					return fileSystem.createDir(segments.join("/"), { recursive: true });
 				})
-			).then(finish, console.error);
+			).then(finish, onerror);
 			return;
 		}
 		let pathArray = typeof list === "string" ? list.split("/") : list;
 		if (file) {
 			pathArray = pathArray.slice(0, -1);
 		}
-		fileSystem.createDir(pathArray.join("/"), { recursive: true }).then(finish, console.error);
+		fileSystem.createDir(pathArray.join("/"), { recursive: true }).then(finish, onerror);
 	};
 
 	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = () => {}) {

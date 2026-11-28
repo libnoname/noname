@@ -98,7 +98,7 @@ export class GamePromises {
 	ensureDirectory(list, callback, file) {
 		return new Promise((resolve, reject) => {
 			// @ts-expect-error ignore
-			game.ensureDirectory(list, resolve, file);
+			game.ensureDirectory(list, resolve, file, reject);
 		});
 	}
 	createDir(directory) {

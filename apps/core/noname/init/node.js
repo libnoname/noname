@@ -1,7 +1,8 @@
 //@ts-nocheck
 import { checkVersion } from "../library/update.js";
+import { installLegacyFileSystemBackport } from "../library/fs/backport.js";
 
-export default function nodeReady({ lib, game, get, _status, ui }) {
+export default function nodeReady({ lib, game, get, _status, ui, fsBootstrap }) {
 	// 处理Node环境下的http情况
 	if (typeof window.process == "object" && typeof window.__dirname == "string") {
 		// 在http环境下修改__dirname和require的逻辑
@@ -249,17 +250,22 @@ export default function nodeReady({ lib, game, get, _status, ui }) {
 		});
 	};
 	game.writeFile = function (data, path, name, callback) {
-		game.ensureDirectory(path, function () {
-			if (Object.prototype.toString.call(data) == "[object File]") {
-				var fileReader = new FileReader();
-				fileReader.onload = function (e) {
-					game.writeFile(e.target.result, path, name, callback);
-				};
-				fileReader.readAsArrayBuffer(data, "UTF-8");
-			} else {
-				lib.node.fs.writeFile(__dirname + "/" + path + "/" + name, typeof data == "string" ? data : new Uint8Array(data), null, callback);
-			}
-		});
+		game.ensureDirectory(
+			path || ".",
+			function () {
+				if (Object.prototype.toString.call(data) == "[object File]") {
+					var fileReader = new FileReader();
+					fileReader.onload = function (e) {
+						game.writeFile(e.target.result, path, name, callback);
+					};
+					fileReader.readAsArrayBuffer(data, "UTF-8");
+				} else {
+					lib.node.fs.writeFile(__dirname + "/" + path + "/" + name, typeof data == "string" ? data : new Uint8Array(data), null, callback);
+				}
+			},
+			false,
+			callback
+		);
 	};
 	game.removeFile = function (filename, callback) {
 		lib.node.fs.unlink(__dirname + "/" + filename, callback || function () {});
@@ -296,13 +302,12 @@ export default function nodeReady({ lib, game, get, _status, ui }) {
 			failure(e);
 		}
 	};
-	game.ensureDirectory = (list, callback, file) => {
+	game.ensureDirectory = (list, callback, file, onerror = console.error) => {
 		const directoryList = typeof list == "string" ? [list] : list.slice().reverse(),
 			number = file ? 1 : 0,
 			access = (path, directory, createDirectory) => {
 				if (directory.length <= number) {
-					createDirectory();
-					return;
+					return Promise.resolve(createDirectory());
 				}
 				path += `/${directory.pop()}`;
 				const fullPath = `${__dirname}${path}`;
@@ -327,21 +332,20 @@ export default function nodeReady({ lib, game, get, _status, ui }) {
 								})
 							)
 					)
-					.then(() => access(path, directory, createDirectory), console.log);
+					.then(() => access(path, directory, createDirectory));
 			};
-		new Promise(resolve => {
+		new Promise((resolve, reject) => {
 			const createDirectory = () => {
 				if (directoryList.length) {
-					access("", directoryList.pop().split("/").reverse(), createDirectory);
+					access("", directoryList.pop().split("/").reverse(), createDirectory).catch(reject);
 				} else {
-					if (typeof callback == "function") {
-						callback();
-					}
 					resolve();
 				}
 			};
 			createDirectory();
-		});
+		}).then(() => {
+			if (typeof callback == "function") callback();
+		}, onerror);
 	};
 	game.createDir = (directory, successCallback, errorCallback) => {
 		const target = lib.node.path.join(__dirname, directory);
@@ -453,6 +457,7 @@ export default function nodeReady({ lib, game, get, _status, ui }) {
 			}
 		}
 	};
+	installLegacyFileSystemBackport(lib, game, fsBootstrap);
 	if (ui.updateUpdate) {
 		ui.updateUpdate();
 	}

@@ -1,5 +1,6 @@
 export { FileSystem } from "./file-system.js";
 export { CoreFileSystemBootstrap } from "./bootstrap.js";
+export { installLegacyFileSystemBackport } from "./backport.js";
 export type { FileSystemBootstrap, FileSystemBootstrapHost } from "./bootstrap.js";
 export { DefaultFileSystemAdapter } from "./adapter.js";
 export type { AnyFileSystemAdapter, FileSystemAdapter, FullFileSystemAdapter, InstallableFileSystemAdapter, UnsupportedFileSystemAdapter } from "./adapter.js";

@@ -1,5 +1,7 @@
 //@ts-nocheck
-export default async function browserReady({ lib, game }) {
+import { installLegacyFileSystemBackport } from "../library/fs/backport.js";
+
+export default async function browserReady({ lib, game, fsBootstrap }) {
 	lib.path = (await import("path-browserify-esm")).default;
 
 	try {
@@ -145,37 +147,42 @@ export default async function browserReady({ lib, game }) {
 	};
 
 	game.writeFile = function writeFile(data, path, name, callback = () => {}) {
-		game.ensureDirectory(path, () => {
-			if (isBlob(data)) {
-				data.arrayBuffer().then(buffer => game.writeFile(buffer, path, name, callback), callback);
-				return;
-			}
-			let filePath = path;
-			if (path.endsWith("/")) {
-				filePath += name;
-			} else if (path == "") {
-				filePath += name;
-			} else {
-				filePath += "/" + name;
-			}
+		game.ensureDirectory(
+			path || ".",
+			() => {
+				if (isBlob(data)) {
+					data.arrayBuffer().then(buffer => game.writeFile(buffer, path, name, callback), callback);
+					return;
+				}
+				let filePath = path;
+				if (path.endsWith("/")) {
+					filePath += name;
+				} else if (path == "") {
+					filePath += name;
+				} else {
+					filePath += "/" + name;
+				}
 
-			fetch("/writeFile", {
-				method: "post",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					data: toWritePayload(data),
-					path: filePath,
-				}),
-			})
-				.then(response => response.json())
-				.then(result => {
-					if (result?.success) {
-						callback();
-					} else {
-						callback(result?.errorMsg);
-					}
-				});
-		});
+				fetch("/writeFile", {
+					method: "post",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						data: toWritePayload(data),
+						path: filePath,
+					}),
+				})
+					.then(response => response.json())
+					.then(result => {
+						if (result?.success) {
+							callback();
+						} else {
+							callback(result?.errorMsg);
+						}
+					}, callback);
+			},
+			false,
+			callback
+		);
 	};
 
 	game.removeFile = function removeFile(fileName, callback = () => {}, error = () => {}) {
@@ -200,15 +207,15 @@ export default async function browserReady({ lib, game }) {
 				} else if (onerror) {
 					onerror(new Error(result.errorMsg));
 				}
-			});
+			}, onerror);
 	};
 
-	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false) {
+	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false, onerror = console.error) {
 		let pathArray = typeof list == "string" ? list.split("/") : list;
 		if (file) {
 			pathArray = pathArray.slice(0, -1);
 		}
-		game.createDir(pathArray.join("/"), callback, console.error);
+		game.createDir(pathArray.join("/"), callback, onerror);
 	};
 
 	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = () => {}) {
@@ -235,6 +242,7 @@ export default async function browserReady({ lib, game }) {
 			})
 			.catch(errorCallback);
 	};
+	installLegacyFileSystemBackport(lib, game, fsBootstrap);
 }
 
 /** 后端接口通过查询字符串接收路径，需要编码，避免 `&`、`#` 等字符破坏请求 */

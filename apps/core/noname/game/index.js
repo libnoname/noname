@@ -3202,7 +3202,7 @@ ${e instanceof Error ? e.stack : String(e)}`);
 	getFileList;
 	/**
 	 * 按路径依次创建文件夹
-	 * @type { undefined | ((list: string | string[], callback: Function, file?: boolean) => void) }
+	 * @type { undefined | ((list: string | string[], callback: Function, file?: boolean, onerror?: (e: Error) => void) => void) }
 	 */
 	ensureDirectory;
 	/**

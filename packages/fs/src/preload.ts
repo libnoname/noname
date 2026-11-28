@@ -73,7 +73,7 @@ export interface LegacyFileSystemGameTarget {
 	writeFile?: (data: LegacyWriteData, path: string, name: string, callback?: (error?: unknown) => void) => void;
 	removeFile?: (fileName: string, callback?: (error?: unknown) => void, onerror?: (error: Error) => void) => void;
 	getFileList?: (directory: string, callback: (folders: string[], files: string[]) => unknown, onerror?: (error: Error) => void) => void;
-	ensureDirectory?: (paths: string | string[], callback: () => void, file?: boolean) => void;
+	ensureDirectory?: (paths: string | string[], callback: () => void, file?: boolean, onerror?: (error: Error) => void) => void;
 	createDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 	removeDir?: (directory: string, successCallback?: () => void, errorCallback?: (error: Error) => void) => void;
 	export?: (data: string | Blob, name?: string) => void;
