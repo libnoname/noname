@@ -13579,7 +13579,7 @@ const skills = {
 					})
 					.set("target", target)
 					.forResult();
-				if (result2.bool) {
+				if (result2?.bool) {
 					const target2 = result2.targets[0];
 					player.line(target2);
 					const result = await target
@@ -13603,7 +13603,7 @@ const skills = {
 						.set("complexSelect", true)
 						.set("sourcex", target2)
 						.forResult();
-					if (result.bool) {
+					if (result?.bool) {
 						return;
 					}
 				}

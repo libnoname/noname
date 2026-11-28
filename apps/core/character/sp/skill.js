@@ -10522,7 +10522,8 @@ const skills = {
 						}
 					},
 					cardUsable(card) {
-						if (card.name === "sha" && card.cards?.length === 1 && card.cards[0].hasGaintag("olbianyu_viewAs")) {
+						const vcard = get.autoViewAs(card);
+						if (vcard.name === "sha" && vcard.cards?.length === 1 && vcard.cards[0].hasGaintag("olbianyu_viewAs")) {
 							return Infinity;
 						}
 					},
@@ -10530,7 +10531,7 @@ const skills = {
 				charlotte: true,
 				onremove: (player, skill) => player.removeGaintag(skill),
 				trigger: { player: "useCard1" },
-				filterx(event, player) {
+				filter(event, player) {
 					if (get.type(event.card) !== "basic") {
 						return true;
 					}
@@ -41182,11 +41183,8 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			let list = game
-				.filterPlayer(target => {
-					const group = target[get.mode() === "guozhan" ? "identity" : "group"];
-					return group !== "unkonwn";
-				})
-				.map(current => current[get.mode() === "guozhan" ? "identity" : "group"])
+				.filterPlayer(target => target.group !== "unknown")
+				.map(current => current.group)
 				.unique();
 			if (player.storage.xiemu2) {
 				list.removeArray(player.storage.xiemu2);
@@ -41216,7 +41214,7 @@ const skills = {
 		count(group) {
 			var player = _status.event.player;
 			return game.countPlayer(function (current) {
-				return current != player && (current[get.mode() === "guozhan" ? "identity" : "group"] == group) == group && get.attitude(current, player) < 0;
+				return current != player && current.group == group && get.attitude(current, player) < 0;
 			});
 		},
 	},
