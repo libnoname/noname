@@ -11,7 +11,7 @@
 | 档位 | 含义 | 当前适用环境 |
 | --- | --- | --- |
 | `"none"` | 未安装文件系统适配器或当前运行环境不提供文件能力；调用任何文件操作都会抛出 `NOT_SUPPORTED` | 核心默认实例、无文件能力或未安装适配器的环境 |
-| `"basic"` | 提供基础文件与目录读写管理能力，不支持 `open()` | 官方浏览器文件服务（`@noname/fs`）、Android、iOS |
+| `"basic"` | 提供基础文件与目录读写管理能力，不支持 `open()` | 官方浏览器文件服务（`@noname/fs`）、Android、iOS、旧宿主逆向兼容层 |
 | `"full"` | 在 `basic` 之上提供 `open()` 与文件句柄 | Electron |
 
 未安装适配器时，`lib.fs` 仍是 `FileSystem` 实例，但 `supportMode` 为 `"none"`。扩展如需在无适配器环境下做降级处理，可先检查 `lib.fs.supportMode`：
@@ -161,7 +161,7 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 | `game.writeFile(data, path, name, cb?)` | `createDir(parent, { recursive: true })` → `write(...)` | 接受 `string \| Blob \| ArrayBuffer \| ArrayBufferView`；自动创建最终文件的父目录（含嵌套 `name`） |
 | `game.removeFile(fileName, cb?, onerror?)` | `stat(fileName)` → `remove(fileName)` | 先校验存在且为文件（否则报 `NOT_FOUND` / `NOT_FILE`）；有 `cb` 时成败均走 `cb`，无 `cb` 时失败走 `onerror` |
 | `game.getFileList(dir, cb?, onerror?)` | `list(dir)` | 拆分为 `(folders, files)`，忽略 `"other"` 类型；默认过滤 `.` 与 `_` 开头项 |
-| `game.ensureDirectory(list, cb?, file?)` | `createDir(..., { recursive: true })` | `cb` 可省略或传 `null`；失败仅 `console.error`；数组参数解释见下方平台差异 |
+| `game.ensureDirectory(list, cb?, file?, onerror?)` | `createDir(..., { recursive: true })` | `cb` 可省略或传 `null`；`onerror` 默认为 `console.error`；数组参数解释见下方平台差异 |
 | `game.createDir(dir, ok?, err?)` | `createDir(dir, { recursive: true })` | 总是递归创建 |
 | `game.removeDir(dir, ok?, err?)` | `stat(dir)` → `remove(dir, { recursive: true })` | 先校验存在且为目录（否则报 `NOT_FOUND` / `NOT_DIRECTORY`）；总是递归删除 |
 
@@ -191,6 +191,25 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 ## 九、宿主接入
 
 核心启动入口（[`apps/core/noname/entry.ts`](../apps/core/noname/entry.ts)）会先动态导入页面根路径的 `/preload.js`，仅在导入失败时回退到 `init/` 兼容分支。提供 `/preload.js` 的宿主应在其默认导出函数中完成平台初始化、安装 `lib.fs` 适配器，并在返回前准备好启动所需的旧版 `game.*` 回调（`boot()` 会调用 `game.checkFile` 等接口）。
+
+### 旧宿主逆向兼容（backport）
+
+`init/node.js`、`init/cordova.js`、`init/browser.js` 会在各自的旧版文件接口挂载完成后，调用 `installLegacyFileSystemBackport(lib, game, fsBootstrap)`（实现及类型见 [`backport.ts`](../apps/core/noname/library/fs/backport.ts)），将旧回调包装为 `basic` 档文件系统：
+
+- **安装时机与条件**：`fsBootstrap` 由 entry 传入，安装须在旧初始化函数返回前完成（Node、Cordova 端位于 `ui.updateUpdate()` 之前）。仅当 `lib.fs.supportMode` 仍为 `"none"`，且 `game.readFile`、`game.writeFile`、`game.checkFile`、`game.checkDir`、`game.getFileList`、`game.createDir`、`game.removeFile`、`game.removeDir` 均已安装时执行。
+- **跳过与不覆盖**：浏览器端文件服务探测失败会提前返回，不执行安装；接口不齐备时保留 `"none"`；已安装的新适配器不会被替换。由于 entry 不再统一补装，独立的 `/preload.js` 须自行完成文件系统安装。
+
+此时调用方向为 **`lib.fs → game.* → 旧宿主`**，不会再次安装正向兼容层。该包装层使用精确字节范围进行读写，提供 Promise 便捷方法与 `FileSystemError` 错误封装；路径会先做归约并拒绝绝对路径、反斜杠、空字节、越根及删除根目录，同时在写入前检查父目录，非递归创建目录前检查目标及父目录。
+
+受限于旧接口能提供的信息，backport 模式下存在以下行为边界：
+
+- **`stat()` 信息有限**：仅返回 `type`；旧接口将“不存在”与部分“不可读”情况都报告为 `-1`，此时统一返回 `null`，无法恢复原始权限错误。
+- **`list()` 过滤保留**：沿用旧宿主的条目过滤行为（如旧 Node 隐藏 `.`、`_` 开头项），无法补回已被旧接口过滤的条目。
+- **目录删除限制**：删除目录必须显式传 `{ recursive: true }`；非递归删除目录返回 `NOT_SUPPORTED`，不会通过不完整的目录列表判断是否为空。
+- **符号链接检查缺失**：词法路径校验无法识别旧接口跟随的符号链接，符号链接限制仍取决于旧宿主。
+- **错误码映射**：能识别的 Node / Cordova 错误码会映射为统一错误码，其余旧错误（包括文本错误）统一映射为 `IO_ERROR`，原始值保存在 `cause`。
+
+### 新宿主安装示例
 
 > Electron 的 `BrowserWindow` 窗口预加载脚本（`app/preload.ts`）与页面动态导入的 `/preload.js` 是两个独立入口，宿主须分别交付。
 
