@@ -234,7 +234,7 @@ const translates = {
 	ol_jsrg_caocao: "汉曹操",
 	ol_jsrg_caocao_prefix: "汉",
 	oldingxi: "定西",
-	oldingxi_info: "当你不因〖定西〗使用伤害牌进入弃牌堆后，你可以对上家使用其中一张伤害牌，然后将使用的牌置于武将牌上。结束阶段，你摸X张牌（X为你的“定西”牌数）。",
+	oldingxi_info: "当你不因此技能使用的伤害牌进入弃牌堆后，你可以对上家使用其中一张伤害牌，然后将使用的牌置于武将牌上。结束阶段，你摸X张牌（X为你的“定西”牌数）。",
 	olnengchen: "能臣",
 	olnengchen_info: "锁定技，当你受到牌造成的伤害后，若你拥有与此牌牌名相同的“定西”牌，则你随机获得其中一张。",
 	olhuojie: "祸结",
