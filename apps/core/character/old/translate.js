@@ -42,8 +42,6 @@ const translates = {
 	old_huatuo_prefix: "OL",
 	old_guanyu: "旧关羽",
 	old_guanyu_prefix: "旧",
-	ol_zhuran: "OL朱然",
-	ol_zhuran_prefix: "OL",
 	old_fuhuanghou: "旧伏寿",
 	old_fuhuanghou_prefix: "旧",
 	old_caochong: "旧曹冲",
