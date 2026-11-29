@@ -1215,6 +1215,7 @@ const skills = {
 	},
 	//霍弋
 	zj_zhongjue: {
+		locked: true,
 		trigger: {
 			global: "phaseBefore",
 			player: "enterGame",
@@ -1230,7 +1231,7 @@ const skills = {
 			event.result =
 				targets.length > 1
 					? await player
-							.chooseTarget("###忠绝###令一名其他角色使用牌无次数限制并获得其武将牌上的主公技", true, lib.filter.notMe)
+							.chooseTarget("###忠绝###令一名其他角色本局游戏使用牌无次数限制，然后该角色获得其武将牌上的一个主公技", true, lib.filter.notMe)
 							.set("ai", target => get.attitude(get.player(), target) + 0.1)
 							.forResult()
 					: {
@@ -1259,8 +1260,21 @@ const skills = {
 				const info = get.info(skill);
 				return info && info.zhuSkill;
 			});
-			if (skills.length) {
-				await target.addSkills(skills);
+			if (!skills.length) {
+				return;
+			}
+			let skill = skills[0];
+			if (skills.length > 1) {
+				skill = (
+					await target
+						.chooseControl({ controls: skills })
+						.set("prompt", "获得其武将牌上的一个主公技")
+						.set("dialog", ["获得其武将牌上的一个主公技", [skills, "skill"]])
+						.forResult()
+				).control;
+			}
+			if (skill) {
+				await target.addSkills(skill);
 			}
 		},
 		subSkill: {
@@ -1276,17 +1290,24 @@ const skills = {
 		trigger: {
 			player: "phaseUseBegin",
 		},
+		getLastUsedOrRespondedCard() {
+			// everything 在事件开始时就会记录，正式用牌或打出以角色历史为准。
+			return game
+				.getAllGlobalHistory("everything")
+				.reverse()
+				.find(evt => (evt.name === "useCard" || evt.name === "respond") && evt.player.hasAllHistory(evt.name, entry => entry === evt))?.card;
+		},
 		filter(event, player) {
-			const history = game.getAllGlobalHistory("useCard");
-			if (!history?.length) {
+			if (!lib.skill.zj_qingming.getLastUsedOrRespondedCard()) {
 				return false;
 			}
 			return player.getStorage("zj_zhongjue")?.some(target => target.isIn() && target.countCards("h"));
 		},
 		async cost(event, trigger, player) {
 			const targets = player.getStorage("zj_zhongjue").filter(target => target?.isIn() && target.countCards("h"));
-			const card = game.getAllGlobalHistory("useCard").slice(-1)[0].card;
-			const prompt = `与一名“忠绝”角色进行议事，且你的议事牌改为${get.translation(card)}`;
+			const card = lib.skill.zj_qingming.getLastUsedOrRespondedCard();
+			const color = get.color(card, false);
+			const prompt = `与一名“忠绝”角色进行议事，且你改为将上一张被使用或打出的牌的颜色作为意见（${["red", "black"].includes(color) ? get.translation(color) : "无色"}）`;
 			if (targets.length > 1) {
 				event.result = await player
 					.chooseTarget(get.prompt(event.skill), prompt, (card, player, target) => get.event().targets.includes(target))
@@ -1297,10 +1318,10 @@ const skills = {
 				event.result = await player.chooseBool(get.prompt(event.skill, targets), prompt).forResult();
 				event.result.targets = targets;
 			}
-			event.result.cost_data = card;
+			event.result.cost_data = color;
 		},
 		async content(event, trigger, player) {
-			const { targets, cost_data: card } = event;
+			const { targets, cost_data: color } = event;
 			const next = player
 				.chooseToDebate([player, ...targets])
 				.set("callback", async (event, trigger, player) => {
@@ -1321,16 +1342,16 @@ const skills = {
 						}
 					}
 				})
-				.set("card", card)
+				.set("card", color)
 				.set("ai", card => {
 					const evt = get.event().getParent(2);
-					if (evt.card && get.color(card) === get.color(evt.card)) {
+					if (evt.card && get.color(card) === evt.card) {
 						return Math.random() + get.sgnAttitude(get.player(), evt.player);
 					}
 					return Math.random();
 				});
 			next.fixedResult ??= [];
-			next.fixedResult.add([player, card]);
+			next.fixedResult.add([player, color]);
 			await next;
 		},
 		derivation: "zj_liefa",
@@ -1388,16 +1409,11 @@ const skills = {
 							.filter(evt => evt.getParent() === event.getParent())
 							.step(async (event, trigger, player) => {
 								const list = ["选项一"];
-								const choiceList = ["失去1点体力", "弃置两张牌", "失去【烈伐】"];
+								const choiceList = ["失去1点体力或失去【烈伐】", "弃置两张牌"];
 								if (player.countDiscardableCards(player, "he") > 1) {
 									list.push("选项二");
 								} else {
 									choiceList[1] = `<span style="opacity:0.5">${choiceList[1]}</span>`;
-								}
-								if (player.hasSkill("zj_liefa", null, null, false)) {
-									list.push("选项三");
-								} else {
-									choiceList[2] = `<span style="opacity:0.5">${choiceList[2]}</span>`;
 								}
 								const result =
 									list.length > 1
@@ -1409,19 +1425,27 @@ const skills = {
 										: {
 												control: list[0],
 											};
-								switch (result.control) {
-									case "选项一": {
-										await player.loseHp();
-										break;
-									}
-									case "选项二": {
-										await player.chooseToDiscard("he", 2, true);
-										break;
-									}
-									case "选项三": {
-										await player.removeSkills("zj_liefa");
-										break;
-									}
+								if (result.control !== "选项一") {
+									await player.chooseToDiscard({
+										position: "he",
+										selectCard: 2,
+										forced: true,
+									});
+									return;
+								}
+								if (!player.hasSkill("zj_liefa", null, null, false)) {
+									await player.loseHp();
+									return;
+								}
+								const { control } = await player
+									.chooseControl({ controls: ["失去1点体力", "失去【烈伐】"] })
+									.set("prompt", "烈伐：选择失去1点体力或失去【烈伐】")
+									.set("ai", () => (player.hp > 1 ? 0 : 1))
+									.forResult();
+								if (control === "失去【烈伐】") {
+									await player.removeSkills("zj_liefa");
+								} else {
+									await player.loseHp();
 								}
 							});
 					},
