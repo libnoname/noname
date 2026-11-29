@@ -22,8 +22,8 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，锁定技，当你使用一张牌时，",
-			end = `（X为你本阶段内发动过${get.poptip("piaoping")}的次数且至多等于你的体力值）。`;
+		let start = "转换技，锁定技。当你使用一张牌时，",
+			end = `（X为你本阶段内发动过此技能的次数且至多等于你的体力值）。`;
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
 	zhuili(player) {
@@ -44,7 +44,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "锁定技，转换技，你的",
+		let start = "锁定技，转换技。你的",
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},

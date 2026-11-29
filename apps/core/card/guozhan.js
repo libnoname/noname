@@ -79,9 +79,7 @@ export default {
 				}
 				const str = get.translation(target);
 				const card = new lib.element.VCard({ name: "sha", isCard: true });
-				const targets = game
-					.filterPlayer(current => current !== target)
-					.sortBySeat();
+				const targets = game.filterPlayer(current => current !== target).sortBySeat();
 				for (const current of targets) {
 					if (!target.isIn()) {
 						return;
@@ -454,9 +452,7 @@ export default {
 					if (player.hasSkill("gzzongyu")) {
 						return 9;
 					}
-					if (
-						game.hasPlayer(current => current.hasSkill("gzzongyu") && get.attitude(player, current) <= 0)
-					) {
+					if (game.hasPlayer(current => current.hasSkill("gzzongyu") && get.attitude(player, current) <= 0)) {
 						return 1;
 					}
 					return 7.2;
@@ -500,9 +496,7 @@ export default {
 					if (player.hasSkill("gz_zhiheng")) {
 						return 6;
 					}
-					if (
-						game.hasPlayer(current => current.hasSkill("jubao") && get.attitude(player, current) <= 0)
-					) {
+					if (game.hasPlayer(current => current.hasSkill("jubao") && get.attitude(player, current) <= 0)) {
 						return 0;
 					}
 					return 7;
@@ -535,9 +529,7 @@ export default {
 					if (player.hasSkill("zhangwu")) {
 						return 9;
 					}
-					if (
-						game.hasPlayer(current => current.hasSkill("zhangwu") && get.attitude(player, current) <= 0)
-					) {
+					if (game.hasPlayer(current => current.hasSkill("zhangwu") && get.attitude(player, current) <= 0)) {
 						return 1;
 					}
 					return 8;
@@ -564,9 +556,7 @@ export default {
 					if (player.hasSkill("wendao")) {
 						return 9;
 					}
-					if (
-						game.hasPlayer(current => current.hasSkill("wendao") && get.attitude(player, current) <= 0)
-					) {
+					if (game.hasPlayer(current => current.hasSkill("wendao") && get.attitude(player, current) <= 0)) {
 						return 1;
 					}
 					return 6;
@@ -605,9 +595,7 @@ export default {
 					if (player.hasSkill("gz_shujuan")) {
 						return 9;
 					}
-					if (
-						game.hasPlayer(current => current.hasSkill("gz_shujuan") && get.attitude(player, current) <= 0 && player.getDamagedHp())
-					) {
+					if (game.hasPlayer(current => current.hasSkill("gz_shujuan") && get.attitude(player, current) <= 0 && player.getDamagedHp())) {
 						return 1;
 					}
 					return 4;
@@ -800,9 +788,7 @@ export default {
 						}
 					}
 					if (get.cardtag(card, "yingbian_add")) {
-						if (
-							game.hasPlayer(current => !targets.includes(current) && lib.filter.targetEnabled2(card, player, current) && get.effect(current, card, player, player) > 0)
-						) {
+						if (game.hasPlayer(current => !targets.includes(current) && lib.filter.targetEnabled2(card, player, current) && get.effect(current, card, player, player) > 0)) {
 							base += 6;
 						}
 					}
@@ -1201,9 +1187,7 @@ export default {
 				if (player === target) {
 					return false;
 				}
-				if (
-					game.hasPlayer(current => current.isLinked() && current !== player)
-				) {
+				if (game.hasPlayer(current => current.isLinked() && current !== player)) {
 					if (!target.isLinked()) {
 						return false;
 					}
@@ -1473,11 +1457,7 @@ export default {
 					if (player.identity === "unknown" || player.identity === "ye") {
 						return 2;
 					}
-					return (
-						2 +
-						game.countPlayer(current => current.isFriendOf(player)) /
-						2
-					);
+					return 2 + game.countPlayer(current => current.isFriendOf(player)) / 2;
 				},
 				basic: {
 					equipValue: 3,
@@ -1605,9 +1585,7 @@ export default {
 				return target.hasSkill("zhaoshu_skill") && target.isFriendOf(player);
 			},
 			selectTarget() {
-				if (
-					game.countPlayer(current => current.hasSkill("zhaoshu_skill") && current.isFriendOf(_status.event.player)) === 1
-				) {
+				if (game.countPlayer(current => current.hasSkill("zhaoshu_skill") && current.isFriendOf(_status.event.player)) === 1) {
 					return -1;
 				}
 				return 1;
@@ -1714,10 +1692,7 @@ export default {
 						if (player.hasSkill("jubao")) {
 							return;
 						}
-						if (
-							card.name === "dinglanyemingzhu" &&
-							game.hasPlayer(current => current.hasSkill("jubao") && get.attitude(player, current) <= 0)
-						) {
+						if (card.name === "dinglanyemingzhu" && game.hasPlayer(current => current.hasSkill("jubao") && get.attitude(player, current) <= 0)) {
 							return [0, 0, 0, 0];
 						}
 					},
@@ -1731,10 +1706,7 @@ export default {
 						if (player.hasSkill("zhangwu")) {
 							return;
 						}
-						if (
-							card.name === "feilongduofeng" &&
-							game.hasPlayer(current => current.hasSkill("zhangwu") && get.attitude(player, current) <= 0)
-						) {
+						if (card.name === "feilongduofeng" && game.hasPlayer(current => current.hasSkill("zhangwu") && get.attitude(player, current) <= 0)) {
 							return [0, 0, 0, 0];
 						}
 					},
@@ -1748,10 +1720,7 @@ export default {
 						if (player.hasSkill("wendao")) {
 							return;
 						}
-						if (
-							card.name === "taipingyaoshu" &&
-							game.hasPlayer(current => current.hasSkill("wendao") && get.attitude(player, current) <= 0)
-						) {
+						if (card.name === "taipingyaoshu" && game.hasPlayer(current => current.hasSkill("wendao") && get.attitude(player, current) <= 0)) {
 							return [0, 0, 0, 0];
 						}
 					},
@@ -1966,10 +1935,7 @@ export default {
 						if (player.hasSkill("hongfa", null, null, false)) {
 							num += player.getExpansions("huangjintianbingfu").length;
 						}
-						return (
-							num +
-							game.countPlayer(current => current.isFriendOf(player))
-						);
+						return num + game.countPlayer(current => current.isFriendOf(player));
 					}
 					return num + game.countGroup() - 1;
 				},
@@ -2104,13 +2070,15 @@ export default {
 			},
 			async content(event, trigger, player) {
 				player.removeSkill("xietianzi");
-				const result = await player.chooseToDiscard({
-					prompt: "是否弃置一张手牌并获得一个额外回合？",
-					position: "h",
-					ai(card) {
-						return 10 - get.value(card);
-					},
-				}).forResult();
+				const result = await player
+					.chooseToDiscard({
+						prompt: "是否弃置一张手牌并获得一个额外回合？",
+						position: "h",
+						ai(card) {
+							return 10 - get.value(card);
+						},
+					})
+					.forResult();
 				if (result.bool) {
 					player.insertPhase();
 				}
@@ -2147,7 +2115,7 @@ export default {
 								controls: ["主将", "副将"],
 								ai() {
 									return Math.floor(Math.random() * 2);
-								}
+								},
 							})
 							.forResult();
 						if (result2.index === 0) {
@@ -2313,7 +2281,7 @@ export default {
 			logTarget(event, player) {
 				return game.filterPlayer(current => player.inRange(current) && !event.targets?.includes(current));
 			},
-			async content(event, trigger, player) { },
+			async content(event, trigger, player) {},
 			global: "jilinqianyi_skill_global",
 			mod: {
 				attackRange(player, distance) {
@@ -2359,14 +2327,14 @@ export default {
 	},
 	translate: {
 		liulongcanjia: "六龙骖驾",
-		liulongcanjia_info: "锁定技，此牌占用1个进攻坐骑和1个防御坐骑槽位，且不可被替换。你计算与其他角色的距离-1，其他角色计算与你的距离+1。",
+		liulongcanjia_info: "锁定技。①此牌占用1个进攻坐骑和1个防御坐骑槽位，且不可被替换。②你计算与其他角色的距离-1，其他角色计算与你的距离+1。",
 		minguangkai: "明光铠",
 		minguangkai_cancel: "明光铠",
 		minguangkai_link: "明光铠",
-		minguangkai_info: "锁定技，①当你成为【火烧连营】、【火攻】或火【杀】的目标时，取消之。②当你即将横置前，若你是小势力角色，取消之。",
+		minguangkai_info: "锁定技。①当你成为【火烧连营】、【火攻】或火【杀】的目标时，取消之。②当你即将横置前，若你是小势力角色，取消之。",
 		dinglanyemingzhu: "定澜夜明珠",
 		dinglanyemingzhu_bg: "珠",
-		dinglanyemingzhu_info: "锁定技，若你拥有〖制衡〗，则你取消〖制衡〗的弃置牌数限制，否则你视为拥有〖制衡〗。",
+		dinglanyemingzhu_info: `锁定技，若你拥有${get.poptip("gz_zhiheng")}，则你取消${get.poptip("gz_zhiheng")}的弃置牌数限制，否则你视为拥有${get.poptip("dinglanyemingzhu_skill")}。`,
 		dinglanyemingzhu_skill: "制衡",
 		dinglanyemingzhu_skill_info: "出牌阶段限一次。你可以弃置至多X张牌（X为你的体力上限），然后摸等量的牌。",
 		feilongduofeng: "飞龙夺凤",
@@ -2374,10 +2342,10 @@ export default {
 		feilongduofeng3: "飞龙夺凤",
 		feilongduofeng_info: "①当你使用【杀】指定目标后，你可令目标角色弃置一张牌。②当你因使用【杀】而令其他角色进入濒死状态时，你可以获得其一张手牌。",
 		taipingyaoshu: "太平要术",
-		taipingyaoshu_info: "锁定技，①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为场上势力数-1）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",
-		taipingyaoshu_info_guozhan: "锁定技，①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为与你势力相同的角色数）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",
+		taipingyaoshu_info: "锁定技。①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为场上势力数-1）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",
+		taipingyaoshu_info_guozhan: "锁定技。①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为与你势力相同的角色数）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",
 		jilinqianyi: "戢鳞潜翼",
-		jilinqianyi_info: "锁定技，①此武器的攻击范围为你已损失的体力值。②你使用【杀】的结算过程中，你攻击范围内的非目标角色不能使用牌。",
+		jilinqianyi_info: "锁定技。①此武器的攻击范围为你已损失的体力值。②你使用【杀】的结算过程中，你攻击范围内的非目标角色不能使用牌。",
 		jilinqianyi_skill: "戢鳞潜翼",
 		jilinqianyi_skill_info: "你使用【杀】的结算过程中，你攻击范围内的非目标角色不能使用牌。",
 		yuxi_skill: "玉玺",
