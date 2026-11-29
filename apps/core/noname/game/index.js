@@ -20,6 +20,7 @@ import { Check } from "./check.js";
 import { security } from "@/util/sandbox.js";
 import { save } from "@/util/config.js";
 import { debounce } from "@/util/utils.js";
+import { openClientSocket, sendClientMessage } from "@/util/clientConnection.js";
 import { clearReconnectState } from "@/util/reconnect.js";
 
 export class Game {
@@ -1906,7 +1907,7 @@ export class Game {
 			return;
 		}
 		for (const client of [...lib.node.clients]) {
-			if (client.inited) {
+			if (client.inited || client.pendingUpdates) {
 				client.send(func, ...args);
 			}
 		}
@@ -2167,52 +2168,10 @@ export class Game {
 
 		const url = tempUrl.href;
 
-		_status.connectCallback = callback;
-		try {
-			if (game.ws) {
-				clearTimeout(game.ws._connectTimeout);
-				game.ws._nocallback = true;
-				game.ws.close();
-				delete game.ws;
-			}
-			game.ws = new WebSocket(url);
-		} catch {
-			alert("错误：无效联机地址");
-			if (callback) {
-				callback(false);
-			}
-			return;
-		}
-
-		game.sandbox = security.createSandbox(ip);
-		game.ws.onopen = lib.element.ws.onopen;
-		game.ws.onmessage = lib.element.ws.onmessage;
-		game.ws.onerror = lib.element.ws.onerror;
-		game.ws.onclose = lib.element.ws.onclose;
-		// 连接超时处理
-		const ws = game.ws;
-		ws._connectTimeout = setTimeout(() => {
-			if (game.ws === ws && ws.readyState !== 1) {
-				ws.close();
-			}
-		}, 10000);
-		_status.ip = ip;
+		openClientSocket(ip, url, callback);
 	}
-	send() {
-		if (game.observe && arguments[0] != "reinited") {
-			return;
-		}
-		// readyState 必须为 OPEN(1)；CLOSING(2)/CLOSED(3) 时 game.ws 仍非空，
-		// 直接 send 会抛 InvalidStateError
-		if (game.ws && game.ws.readyState === 1) {
-			const args = Array.from(arguments);
-			if (typeof args[0] == "function") {
-				args.unshift("exec");
-			}
-			game.ws.send(JSON.stringify(get.stringifiedResult(args)));
-		} else {
-			console.warn("联机消息未发送：WebSocket 未连接", { readyState: game.ws?.readyState });
-		}
+	send(...args) {
+		sendClientMessage(...args);
 	}
 	/**
 	 * 对于客户端syncSkillData使用防抖函数喵
@@ -4944,6 +4903,7 @@ ${e instanceof Error ? e.stack : String(e)}`);
 			if (_status.reloading) {
 				return;
 			}
+			if (game.onlineroom && _status.hostRoom && game.ws?.readyState === 1) game.send("server", "leave");
 			_status.reloading = true;
 		}
 		if (_status.video && !_status.replayvideo) {

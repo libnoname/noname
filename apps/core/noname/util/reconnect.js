@@ -47,10 +47,8 @@ export function decideReconnect(state) {
 /**
  * 清除重连链的进行中状态。
  *
- * 必须在「协议层确认联机态已恢复」时调用，而不是 WebSocket open 时——传输层
- * 连通不代表已重新联机。恢复入口有两个：大厅连接走 `roomlist`，直连房主
- * （game.createServer 自起的 8080 服务端，不经大厅）走 `reinit`，二者都要调用，
- * 否则直连模式下重连成功后计数不清零、重连遮罩也不会收起。
+ * 大厅在 roomlist 中确认恢复。直连在 init / reinit 完成模式加载及对局初始化后清理。
+ * 主动退出或服务端拒绝时也调用此函数取消后续重试。
  *
  * @param {{reconnectAttempts?: number, reconnecting?: boolean, reconnectTimer?: ReturnType<typeof setTimeout>}} status 通常为 `_status`
  */
