@@ -3,7 +3,7 @@ import type { CreateDirOptions, DirEntry, FileInfo, FileSystemAdapter, FileSyste
 import { base64ToArrayBuffer, bytesToBase64 } from "./general";
 
 export interface BundledFileSystem {
-	fsStat(options: { path: string }): Promise<{ type: FileType | "none" }>;
+	fsStat(options: { path: string }): Promise<{ type: FileType | "none"; size?: number; createdAt?: number; modifiedAt?: number; accessedAt?: number }>;
 	fsList(options: { path: string }): Promise<{ entries: DirEntry[] }>;
 	fsReadFile(options: { path: string }): Promise<{ data: string }>;
 	fsWriteFile(options: { path: string; data: string }): Promise<void>;
@@ -45,8 +45,16 @@ export class IosFileSystemAdapter implements FileSystemAdapter {
 	}
 
 	async stat(path: string): Promise<FileInfo | null> {
-		const { type } = await this.callFs(path, () => this.plugin.fsStat({ path }));
-		return type === "none" ? null : { type };
+		const { type, size, createdAt, modifiedAt, accessedAt } = await this.callFs(path, () => this.plugin.fsStat({ path }));
+		return type === "none"
+			? null
+			: {
+					type,
+					size,
+					createdAt: createdAt === undefined ? undefined : new Date(createdAt),
+					modifiedAt: modifiedAt === undefined ? undefined : new Date(modifiedAt),
+					accessedAt: accessedAt === undefined ? undefined : new Date(accessedAt),
+				};
 	}
 
 	async list(path: string): Promise<DirEntry[]> {

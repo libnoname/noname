@@ -110,32 +110,14 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		return resolvedPath;
 	};
 
-	const statPath = (resolvedPath: string) => (path.relative(rootDir, resolvedPath) === "" ? fs.stat(resolvedPath) : fs.lstat(resolvedPath));
-
-	const assertNoSymlink = async (resolvedPath: string, includeLeaf: boolean) => {
-		const relativePath = path.relative(rootDir, resolvedPath);
-		const parts = relativePath === "" ? [] : relativePath.split(path.sep);
-		const ancestorCount = parts.length > 0 ? parts.length - 1 : 0;
-		const limit = includeLeaf ? parts.length : ancestorCount;
-
-		let currentPath = rootDir;
-		for (let i = 0; i < limit; i++) {
-			currentPath = path.join(currentPath, parts[i]);
-			let stats: Stats;
-			try {
-				stats = await fs.lstat(currentPath);
-			} catch (error) {
-				if (getNodeErrorCode(error) === "ENOENT") {
-					return;
-				}
-				throw error;
+	const statPath = async (resolvedPath: string) => {
+		try {
+			return await fs.stat(resolvedPath);
+		} catch (error) {
+			if (getNodeErrorCode(error) === "ENOTDIR" && (await fs.lstat(resolvedPath)).isSymbolicLink()) {
+				throw new FsServiceError("NOT_FOUND", "Symbolic link target does not exist");
 			}
-			if (stats.isSymbolicLink()) {
-				throw new FsServiceError("INVALID_PATH", "Symbolic links are not supported");
-			}
-			if (i < ancestorCount && !stats.isDirectory()) {
-				throw new FsServiceError("NOT_DIRECTORY", "Path is not a directory");
-			}
+			throw error;
 		}
 	};
 
@@ -178,11 +160,10 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		"/stat",
 		wrapFs(async ({ path: inputPath }: { path?: unknown }) => {
 			const resolvedPath = resolvePath(inputPath);
-			await assertNoSymlink(resolvedPath, false);
 			try {
 				return toSerializedFileInfo(await statPath(resolvedPath));
 			} catch (error) {
-				if (getNodeErrorCode(error) === "ENOENT") {
+				if (getNodeErrorCode(error) === "ENOENT" || (error instanceof FsServiceError && error.code === "NOT_FOUND")) {
 					return null;
 				}
 				throw error;
@@ -194,16 +175,27 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		"/list",
 		wrapFs(async ({ path: inputPath }: { path?: unknown }): Promise<DirEntry[]> => {
 			const resolvedPath = resolvePath(inputPath);
-			await assertNoSymlink(resolvedPath, false);
 			const stats = await statPath(resolvedPath);
 			if (!stats.isDirectory()) {
 				throw new FsServiceError("NOT_DIRECTORY", "Path is not a directory");
 			}
 			const entries = await fs.readdir(resolvedPath, { withFileTypes: true });
-			return entries.map(entry => ({
-				name: entry.name,
-				type: entry.isFile() ? "file" : entry.isDirectory() ? "directory" : "other",
-			}));
+			return Promise.all(
+				entries.map(async entry => {
+					let type: FsFileType = entry.isFile() ? "file" : entry.isDirectory() ? "directory" : "other";
+					if (entry.isSymbolicLink()) {
+						try {
+							const target = await fs.stat(path.join(resolvedPath, entry.name));
+							type = target.isFile() ? "file" : target.isDirectory() ? "directory" : "other";
+						} catch (error) {
+							if (!["ENOENT", "ENOTDIR", "ELOOP"].includes(getNodeErrorCode(error) ?? "")) {
+								throw error;
+							}
+						}
+					}
+					return { name: entry.name, type };
+				})
+			);
 		})
 	);
 
@@ -211,7 +203,6 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		"/read",
 		wrapFs(async ({ path: inputPath }: { path?: unknown }) => {
 			const resolvedPath = resolvePath(inputPath);
-			await assertNoSymlink(resolvedPath, true);
 			const stats = await statPath(resolvedPath);
 			if (!stats.isFile()) {
 				throw new FsServiceError("NOT_FILE", "Path is not a file");
@@ -229,9 +220,8 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 			if (!Array.isArray(data)) {
 				throw new FsServiceError("IO_ERROR", "File data must be a byte array");
 			}
-			await assertNoSymlink(resolvedPath, true);
 			try {
-				const stats = await statPath(resolvedPath);
+				const stats = await fs.stat(resolvedPath);
 				if (!stats.isFile()) {
 					throw new FsServiceError("NOT_FILE", "Path is not a file");
 				}
@@ -251,7 +241,6 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 			withDirectoryMutation(async () => {
 				const resolvedPath = resolvePath(inputPath);
 				if (recursive !== true) {
-					await assertNoSymlink(resolvedPath, false);
 					await fs.mkdir(resolvedPath);
 					return true;
 				}
@@ -268,16 +257,13 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 					currentPath = path.join(currentPath, part);
 					let stats: Stats | undefined;
 					try {
-						stats = await fs.lstat(currentPath);
+						stats = await fs.stat(currentPath);
 					} catch (error) {
 						if (getNodeErrorCode(error) !== "ENOENT") {
 							throw error;
 						}
 					}
 					if (stats) {
-						if (stats.isSymbolicLink()) {
-							throw new FsServiceError("INVALID_PATH", "Symbolic links are not supported");
-						}
 						if (stats.isDirectory()) {
 							continue;
 						}
@@ -290,10 +276,7 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 						if (getNodeErrorCode(error) !== "EEXIST") {
 							throw error;
 						}
-						const racedStats = await fs.lstat(currentPath);
-						if (racedStats.isSymbolicLink()) {
-							throw new FsServiceError("INVALID_PATH", "Symbolic links are not supported");
-						}
+						const racedStats = await fs.stat(currentPath);
 						if (!racedStats.isDirectory()) {
 							throw new FsServiceError(currentPath === resolvedPath ? "ALREADY_EXISTS" : "NOT_DIRECTORY", currentPath === resolvedPath ? "A file or directory already exists" : "Path is not a directory");
 						}
@@ -312,7 +295,6 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 				if (path.relative(rootDir, resolvedPath) === "") {
 					throw new FsServiceError("INVALID_PATH", "The root directory cannot be removed");
 				}
-				await assertNoSymlink(resolvedPath, false);
 				const stats = await fs.lstat(resolvedPath);
 				if (!stats.isDirectory()) {
 					await fs.unlink(resolvedPath).catch(error => {
@@ -324,6 +306,11 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 						});
 					});
 					return true;
+				}
+				const [target, root] = await Promise.all([fs.realpath(resolvedPath), fs.realpath(rootDir)]);
+				const rootFromTarget = path.relative(target, root);
+				if (rootFromTarget === "" || (recursive === true && rootFromTarget !== ".." && !rootFromTarget.startsWith(`..${path.sep}`) && !path.isAbsolute(rootFromTarget))) {
+					throw new FsServiceError("INVALID_PATH", "The root directory cannot be removed");
 				}
 				if (recursive === true) {
 					await fs.rm(resolvedPath, { recursive: true, force: false });

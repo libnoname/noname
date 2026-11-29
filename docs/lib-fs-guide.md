@@ -69,11 +69,11 @@ try {
 | --- | --- |
 | `NOT_SUPPORTED` | 当前档位不支持该操作：`none` 档的所有操作、`basic` 档的 `open()` |
 | `NOT_FOUND` | 目标路径不存在；`write()` / `writeText()` 的父目录不存在；未传 `create` / `createNew` 时 `open()` 打开不存在的文件 |
-| `ALREADY_EXISTS` | `open()` 传入 `createNew: true` 但文件已存在；`createDir()` 目标已存在（非递归）或同名文件已存在 |
+| `ALREADY_EXISTS` | `open()` 传入 `createNew: true` 但同名文件或链接已存在；`createDir()` 目标已存在（非递归）或同名文件已存在 |
 | `NOT_FILE` | 期望文件但目标是目录或其他类型 |
 | `NOT_DIRECTORY` | 期望目录（如 `list()`）但目标是文件，或路径中间段为文件 |
 | `PERMISSION_DENIED` | 权限不足，或尝试删除仅存在于移动端安装包内的只读资源 |
-| `INVALID_PATH` | 非法路径（绝对路径、空字节、解析后越出根目录、删除根目录、包含符号链接等） |
+| `INVALID_PATH` | 非法路径（如绝对路径、空字节、词法归约后越出根目录、无法解析的循环链接），或试图删除受保护的根目录 |
 | `IO_ERROR` | 其余 I/O 失败（例如非递归删除非空目录） |
 
 `FileSystemError` 继承自 `Error`，包含只读属性 `code` 与 `path`，可通过 `cause` 访问平台原始错误，`message` 包含可读的 `detail`。宿主应通过 `fsBootstrap.createError()` 构造核心的错误实例，并用 `fsBootstrap.isError()` 判断实例类型；不要仅凭 `error.code` 就断定错误一定是 `FileSystemError` 实例。
@@ -82,7 +82,7 @@ try {
 
 - 路径始终相对于**游戏实际加载资源的根目录**，统一使用 `/` 作为分隔符，不要使用反斜杠 `\`。
 - `.`（或空路径在部分归约后等价根目录）表示根目录，可用于查询与列出根目录。
-- 路径中的 `.` 与 `..` 会按词法规范归约；若归约后越出根目录，或传入绝对路径（如 `/a/b`、`C:/a`）、包含 `\0`、尝试删除根目录、或路径经过符号链接，均会抛出 `INVALID_PATH`。
+- 路径中的 `.` 与 `..` 先按词法归约，再由宿主解析链接。例如，`link/../config.json` 始终访问资源根下的 `config.json`。归约后越出根目录、传入绝对路径（如 `/a/b`、`C:/a`）或包含 `\0` 时，抛出 `INVALID_PATH`。
 - `write()` / `writeText()` 只负责创建或覆盖文件，**不会自动创建父目录**；父目录不存在时抛出 `NOT_FOUND`。
 - 需要确保多层目录存在时，显式调用 `await lib.fs.createDir(dir, { recursive: true })`。
 
@@ -100,7 +100,7 @@ await lib.fs.writeText("extension/demo/cache/state.json", JSON.stringify({ ready
 | `read` | `boolean` | 允许 `readAll()`，默认开启 |
 | `write` | `boolean` | 允许 `write()` / `truncate()` |
 | `create` | `boolean` | 文件不存在时自动创建，不报 `NOT_FOUND` |
-| `createNew` | `boolean` | 独占创建，文件已存在时报 `ALREADY_EXISTS` |
+| `createNew` | `boolean` | 独占创建，文件或链接（含悬空链接）已占用该路径时报 `ALREADY_EXISTS` |
 | `truncate` | `boolean` | 打开时清空文件内容 |
 | `append` | `boolean` | 写入追加到文件末尾 |
 
@@ -130,10 +130,18 @@ try {
 
 - `stat()` 仅在路径确认不存在时返回 `null`；遇到权限错误、非法路径或 I/O 错误时会直接抛出异常。
 - `exists()`、`isFile()`、`isDirectory()` 基于 `stat()` 实现，遇到上述错误时同样直接抛出，**不会**吞掉错误返回 `false`。
-- `FileInfo` 中的 `size`、`createdAt`、`modifiedAt`、`accessedAt` 在部分平台（如 Android、iOS）上可能为 `undefined`，调用方不应假设这些字段一定存在。
+- `FileInfo` 中的 `size`、`createdAt`、`modifiedAt`、`accessedAt` 在部分平台（如 Android）上可能为 `undefined`，调用方不应假设这些字段一定存在。
 - `createDir(path, { recursive })` 与 `remove(path, { recursive })` 遵循 `recursive` 选项：
 	- 未传 `recursive: true` 时，`createDir()` 要求父目录已存在且目标尚不存在；`remove()` 删除非空目录会抛出 `IO_ERROR`。
 	- 传入 `recursive: true` 时，`createDir()` 会逐级补齐缺失父目录（已存在同名目录时幂等成功）；`remove()` 会递归删除目录及其内容。
+
+### 符号链接
+
+Electron、官方浏览器文件服务和 iOS 支持用户放置的符号链接，目标可位于资源根内或根外，访问受操作系统权限约束。Android 的 SAF 行为见下一节，旧宿主的行为取决于其文件接口。
+
+- `stat()` 返回目标的类型和宿主提供的元数据，`list()` 也按目标区分文件和目录。悬空链接的 `stat()` 返回 `null`，读取时报 `NOT_FOUND`。无法解析的循环链接在直接查询或跟随读写时报 `INVALID_PATH`。`list()` 保留这两类链接并标为 `other`，权限和其他 I/O 错误仍会抛出。
+- `write()` 和允许创建的 `open()` 可沿悬空链接创建目标文件，目标的父目录必须存在，原链接会保留。可通过有效的目录链接创建子目录，递归创建已存在的目录链接也会成功。
+- `remove()` 可以沿父目录链接删除子条目。末级是链接时（包括悬空或循环链接），无论是否递归，都只删除链接。通过别名删除实际资源根目录，或递归删除其真实祖先目录，会报 `INVALID_PATH`。指向资源根的末级链接本身可以删除。
 
 ## 七、移动端的两层资源
 
@@ -144,7 +152,8 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 - **删除**：删除（含递归删除目录）只作用于用户层。删掉用户层的覆盖副本后，安装包内的原始文件会重新可见。
 - **只读保护**：尝试删除仅存在于安装包内的文件或目录时，抛出 `PERMISSION_DENIED`。
 
-> Android 端首次启动需用户完成存储目录授权；若用户取消授权，宿主不会继续安装文件适配器。
+- **iOS 符号链接**：用户层的悬空链接也会遮挡安装包内的同名资源。此时直接查询当作不存在，父目录列表仍列出该链接（`other`）。删除链接后，安装包资源重新可见。通过用户层链接访问安装包资源时，安装包仍然只读。
+- **Android SAF**：条目的类型、可访问范围和删除行为由所选存储目录的文档提供者与授权决定。SAF 不提供统一的 POSIX 链接识别或目标解析能力，因此无法保证末级链接只删除自身等行为。首次启动需授权存储目录，取消授权时不会安装文件适配器。
 
 ## 八、旧版 `game.*` 兼容与行为变动
 
@@ -166,6 +175,8 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 | `game.removeDir(dir, ok?, err?)` | `stat(dir)` → `remove(dir, { recursive: true })` | 先校验存在且为目录（否则报 `NOT_FOUND` / `NOT_DIRECTORY`）；总是递归删除 |
 
 `game.promises.*` 继续逐项包装上述 `game.*` 回调，行为随之同步生效。
+
+在支持符号链接的宿主中，`game.getFileList()` 和 `game.checkFile()` / `game.checkDir()` 可识别目标类型。有效链接通过旧删除接口的类型校验后，删除的仍是链接本身。悬空和循环链接无法通过该校验，可用 `lib.fs.remove()` 清理。
 
 ### 2. 统一迁移后的行为变动
 
@@ -206,7 +217,7 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 - **`stat()` 信息有限**：仅返回 `type`；旧接口将“不存在”与部分“不可读”情况都报告为 `-1`，此时统一返回 `null`，无法恢复原始权限错误。
 - **`list()` 过滤保留**：沿用旧宿主的条目过滤行为（如旧 Node 隐藏 `.`、`_` 开头项），无法补回已被旧接口过滤的条目。
 - **目录删除限制**：删除目录必须显式传 `{ recursive: true }`；非递归删除目录返回 `NOT_SUPPORTED`，不会通过不完整的目录列表判断是否为空。
-- **符号链接检查缺失**：词法路径校验无法识别旧接口跟随的符号链接，符号链接限制仍取决于旧宿主。
+- **符号链接能力取决于旧宿主**：路径校验只能做词法归约，查询、跟随及删除链接的行为由旧接口决定。
 - **错误码映射**：能识别的 Node / Cordova 错误码会映射为统一错误码，其余旧错误（包括文本错误）统一映射为 `IO_ERROR`，原始值保存在 `cause`。
 
 ### 新宿主安装示例
@@ -256,5 +267,5 @@ export default async function preload({ game, fsBootstrap }) {
 ### 3. 职责边界约定
 
 - 适配器只提供底层文件能力，不直接修改 `lib.fs`。
-- 适配器负责路径解析与根目录越界检查、符号链接拒绝、平台错误到 `FileSystemErrorCode` 的映射、移动端两层资源叠加以及 `full` 档的文件句柄实现。
+- 适配器负责逻辑路径校验、符号链接解析、根目录删除保护、平台错误到 `FileSystemErrorCode` 的映射、移动端两层资源叠加以及 `full` 档的文件句柄实现。
 - 核心负责档位检查、`readText`/`writeText`/`exists`/`isFile`/`isDirectory` 内置便捷方法、`FileSystemError` 类定义与实例校验，以及旧版 `game.*` 兼容层实现。

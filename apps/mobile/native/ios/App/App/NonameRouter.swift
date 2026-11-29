@@ -43,30 +43,27 @@ class NonameRouter: NSObject, Router {
         var current = documentsURL
         for (index, segment) in segments.enumerated() {
             current = current.appendingPathComponent(segment, isDirectory: false)
-            let fileType: FileAttributeType?
+            let entry: LocalResourceEntry
             do {
-                let attrs = try FileManager.default.attributesOfItem(atPath: current.path)
-                fileType = attrs[.type] as? FileAttributeType
+                guard let existing = try LocalResourceEntry.inspect(current) else { return nil }
+                entry = existing
             } catch {
-                if Self.isNotFoundError(error) {
-                    return nil
-                }
                 // 无法确认可写层状态时，不回退到可能被遮蔽的内置资源。
                 return blockedURL(in: documentsURL)
             }
 
             let isLast = index == segments.count - 1
-            if fileType == .typeDirectory {
+            if entry.type == .directory {
                 if isLast {
                     // 可写层同名目录遮蔽内置文件，返回不存在路径阻止 WebView 回退或拼 index.html。
                     return blockedURL(in: documentsURL)
                 }
                 continue
             }
-            if fileType == .typeRegular && isLast {
+            if entry.type == .file && isLast {
                 return current
             }
-            // 可写层非目录项遮蔽内置目录及子路径，符号链接也不跟随。
+            // 可写层非目录项和悬空链接遮蔽内置资源。
             return blockedURL(in: documentsURL)
         }
 
@@ -75,22 +72,6 @@ class NonameRouter: NSObject, Router {
 
     private func blockedURL(in documentsURL: URL) -> URL {
         documentsURL.appendingPathComponent(".noname-overlay-blocked-\(UUID().uuidString)", isDirectory: false)
-    }
-
-    private static func isNotFoundError(_ error: Error) -> Bool {
-        let nsError = error as NSError
-        if nsError.domain == NSCocoaErrorDomain &&
-            (nsError.code == NSFileReadNoSuchFileError || nsError.code == NSFileNoSuchFileError) {
-            return true
-        }
-        if nsError.domain == NSPOSIXErrorDomain && Int32(nsError.code) == ENOENT {
-            return true
-        }
-        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError,
-           underlying.domain == NSPOSIXErrorDomain && Int32(underlying.code) == ENOENT {
-            return true
-        }
-        return false
     }
 
     static func normalizeSegments(_ path: String) -> [String]? {

@@ -13,15 +13,6 @@ export interface ElectronFileSystemDependencies {
 }
 
 export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
-	/**
-	 * This adapter is a best-effort guard for ordinary caller-controlled paths:
-	 * it rejects absolute paths, lexical escapes, and symlink components observed
-	 * before an operation. The configured root is trusted. Node path APIs do not
-	 * provide a race-free root boundary when another process replaces directories
-	 * concurrently, so this is not a guarantee against external TOCTOU attacks.
-	 * Directory changes made through this adapter are serialized to avoid races
-	 * between its own mutation operations.
-	 */
 	readonly supportMode = "full";
 
 	private readonly rootDir: string;
@@ -61,14 +52,16 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 			throw this.createOperationError(inputPath, "Creating, truncating, or appending to a file requires write access");
 		}
 
-		await this.assertNoSymlink(resolvedPath, true, inputPath);
 		try {
-			const stats = await this.fs.lstat(resolvedPath);
+			const stats = await (createNew ? this.fs.lstat(resolvedPath) : this.statPath(resolvedPath));
+			if (createNew && stats.isSymbolicLink()) {
+				throw this.createAlreadyExistsError(inputPath);
+			}
 			if (!stats.isFile()) {
 				throw this.createNotFileError(inputPath);
 			}
 		} catch (error) {
-			if (!isNodeErrorCode(error, "ENOENT")) {
+			if ((!create && !createNew) || !isNodeErrorCode(error, "ENOENT")) {
 				throw this.mapError(error, inputPath);
 			}
 		}
@@ -85,10 +78,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 		if (append) {
 			flags |= this.constants.O_APPEND;
 		}
-		if (this.constants.O_NOFOLLOW !== undefined) {
-			flags |= this.constants.O_NOFOLLOW;
-		}
-
 		let handle: NodeFileHandle | undefined;
 		try {
 			handle = await this.fs.open(resolvedPath, flags);
@@ -135,7 +124,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 
 	async stat(inputPath: string): Promise<FileInfo | null> {
 		const resolvedPath = this.resolvePath(inputPath);
-		await this.assertNoSymlink(resolvedPath, false, inputPath);
 		try {
 			return toFileInfo(await this.statPath(resolvedPath));
 		} catch (error) {
@@ -148,17 +136,28 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 
 	async list(inputPath: string): Promise<DirEntry[]> {
 		const resolvedPath = this.resolvePath(inputPath);
-		await this.assertNoSymlink(resolvedPath, false, inputPath);
 		try {
 			const stats = await this.statPath(resolvedPath);
 			if (!stats.isDirectory()) {
 				throw this.createNotDirectoryError(inputPath);
 			}
 			const entries = await this.fs.readdir(resolvedPath, { withFileTypes: true });
-			return entries.map(entry => ({
-				name: entry.name,
-				type: entry.isFile() ? "file" : entry.isDirectory() ? "directory" : "other",
-			}));
+			return await Promise.all(
+				entries.map(async entry => {
+					let type: DirEntry["type"] = entry.isFile() ? "file" : entry.isDirectory() ? "directory" : "other";
+					if (entry.isSymbolicLink()) {
+						try {
+							const target = await this.fs.stat(this.path.join(resolvedPath, entry.name));
+							type = target.isFile() ? "file" : target.isDirectory() ? "directory" : "other";
+						} catch (error) {
+							if (!["ENOENT", "ENOTDIR", "ELOOP"].includes(getNodeErrorCode(error) ?? "")) {
+								throw error;
+							}
+						}
+					}
+					return { name: entry.name, type };
+				})
+			);
 		} catch (error) {
 			throw this.mapError(error, inputPath);
 		}
@@ -171,7 +170,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 	private async createDirInternal(inputPath: string, options: CreateDirOptions): Promise<void> {
 		const resolvedPath = this.resolvePath(inputPath);
 		if (options.recursive !== true) {
-			await this.assertNoSymlink(resolvedPath, false, inputPath);
 			try {
 				await this.fs.mkdir(resolvedPath);
 			} catch (error) {
@@ -196,7 +194,7 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 			currentPath = this.path.join(currentPath, part);
 			let stats: NodeStats | undefined;
 			try {
-				stats = await this.fs.lstat(currentPath);
+				stats = await this.fs.stat(currentPath);
 			} catch (error) {
 				if (!isNodeErrorCode(error, "ENOENT")) {
 					throw this.mapError(error, inputPath);
@@ -204,9 +202,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 			}
 
 			if (stats) {
-				if (stats.isSymbolicLink()) {
-					throw this.createInvalidPathError(inputPath, "Symbolic links are not supported");
-				}
 				if (stats.isDirectory()) {
 					continue;
 				}
@@ -222,12 +217,9 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 				if (!isNodeErrorCode(error, "EEXIST")) {
 					throw this.mapError(error, inputPath);
 				}
-				const racedStats = await this.fs.lstat(currentPath).catch(raceError => {
+				const racedStats = await this.fs.stat(currentPath).catch(raceError => {
 					throw this.mapError(raceError, inputPath);
 				});
-				if (racedStats.isSymbolicLink()) {
-					throw this.createInvalidPathError(inputPath, "Symbolic links are not supported");
-				}
 				if (!racedStats.isDirectory()) {
 					if (currentPath === resolvedPath) {
 						throw this.createAlreadyExistsError(inputPath);
@@ -247,8 +239,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 		if (this.path.relative(this.rootDir, resolvedPath) === "") {
 			throw this.createInvalidPathError(inputPath, "The adapter root directory cannot be removed");
 		}
-		await this.assertNoSymlink(resolvedPath, false, inputPath);
-
 		let stats: NodeStats;
 		try {
 			stats = await this.fs.lstat(resolvedPath);
@@ -267,6 +257,11 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 					});
 				});
 				return;
+			}
+			const [target, root] = await Promise.all([this.fs.realpath(resolvedPath), this.fs.realpath(this.rootDir)]);
+			const rootFromTarget = this.path.relative(target, root);
+			if (rootFromTarget === "" || (options.recursive === true && rootFromTarget !== ".." && !rootFromTarget.startsWith(`..${this.path.sep}`) && !this.path.isAbsolute(rootFromTarget))) {
+				throw this.createInvalidPathError(inputPath, "The adapter root directory cannot be removed");
 			}
 			if (options.recursive === true) {
 				await this.fs.rm(resolvedPath, { recursive: true, force: false });
@@ -313,8 +308,15 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 		}
 	}
 
-	private statPath(resolvedPath: string) {
-		return this.path.relative(this.rootDir, resolvedPath) === "" ? this.fs.stat(resolvedPath) : this.fs.lstat(resolvedPath);
+	private async statPath(resolvedPath: string) {
+		try {
+			return await this.fs.stat(resolvedPath);
+		} catch (error) {
+			if (isNodeErrorCode(error, "ENOTDIR") && (await this.fs.lstat(resolvedPath)).isSymbolicLink()) {
+				throw Object.assign(new Error("Symbolic link target does not exist", { cause: error }), { code: "ENOENT" });
+			}
+			throw error;
+		}
 	}
 
 	private resolvePath(inputPath: string): string {
@@ -335,30 +337,6 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 			throw this.createInvalidPathError(inputPath, "Path escapes the adapter root");
 		}
 		return resolvedPath;
-	}
-
-	private async assertNoSymlink(resolvedPath: string, includeLeaf: boolean, inputPath: string) {
-		const relativePath = this.path.relative(this.rootDir, resolvedPath);
-		const parts = relativePath === "" ? [] : relativePath.split(this.path.sep);
-		if (!includeLeaf) {
-			parts.pop();
-		}
-
-		let currentPath = this.rootDir;
-		for (const part of parts) {
-			currentPath = this.path.join(currentPath, part);
-			try {
-				const stats = await this.fs.lstat(currentPath);
-				if (stats.isSymbolicLink()) {
-					throw this.createInvalidPathError(inputPath, "Symbolic links are not supported");
-				}
-			} catch (error) {
-				if (isNodeErrorCode(error, "ENOENT")) {
-					return;
-				}
-				throw this.mapError(error, inputPath);
-			}
-		}
 	}
 
 	private createOperationError(inputPath: string, detail: string) {
