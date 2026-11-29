@@ -21,8 +21,23 @@ export interface FileSystemBootstrapHost {
 export interface FileSystemBootstrap {
 	readonly ErrorCode: typeof FileSystemErrorCode;
 
+	/**
+	 * 创建核心定义的 {@link FileSystemError} 实例，供宿主适配器抛出标准文件系统错误。
+	 *
+	 * @param code 标准错误码（来自 {@link ErrorCode}）。
+	 * @param path 触发错误的文件或目录路径。
+	 * @param detail 可选的补充错误说明，会附加在错误消息末尾。
+	 * @param cause 可选的底层原始错误，写入 `Error.cause`。
+	 * @returns 构造好的 `FileSystemError` 实例。
+	 */
 	createError(code: FileSystemErrorCode, path: string, detail?: string, cause?: unknown): FileSystemError;
 
+	/**
+	 * 判断给定值是否为核心定义的 {@link FileSystemError} 实例。
+	 *
+	 * @param error 待检查的错误或任意值。
+	 * @returns 若为 `FileSystemError` 实例则返回 `true`。
+	 */
 	isError(error: unknown): error is FileSystemError;
 
 	/**

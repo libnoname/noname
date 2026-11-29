@@ -7,7 +7,7 @@ The iOS client uses the app's Documents directory as a writable overlay over bun
 - The app bundle's `public/` directory is the read-only base layer.
 - The Documents directory is the writable overlay layer.
 - Reads and static resource requests check Documents first, then fall back to bundled resources.
-- Writes, creates, deletes, exports, and downloaded/modified user files only affect Documents.
+- Writes, creates, deletes, exports, and downloaded/modified user files target Documents, except that symlinks inside Documents are followed to targets outside Documents (as long as they are not inside the read-only bundle).
 
 This avoids copying the full game directory on startup. If a file exists in both layers, the Documents file wins. Removing it reveals the bundled asset again. Directory listings merge both layers, with Documents entries taking precedence for matching names.
 
@@ -32,6 +32,6 @@ The plugin provides six file operations:
 - `fsCreateDir`
 - `fsRemoveEntry`
 
-Read APIs use overlay semantics. Mutating APIs only touch Documents; deleting resources that exist only in the bundle is rejected, as is deleting the writable root directory.
+Read APIs use overlay semantics. Mutating APIs operate through Documents, except that symlinks inside Documents may resolve to targets outside Documents for writes, directory creation, and deletions under linked directories (deleting a symlink itself unlinks only the link). Mutations resolving into the bundle, deleting bundle-only resources, and deleting the writable root directory (or an ancestor containing either root) are rejected.
 
 `NonameRouter`, installed by `NonameBridgeViewController`, applies the same overlay behavior to `capacitor://localhost/...` WebView requests, so imported scripts, images, audio, and extension files can override bundled resources by path.
