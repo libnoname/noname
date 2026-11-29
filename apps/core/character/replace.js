@@ -371,7 +371,7 @@ window.noname_character_replace = {
 	zhuhuan: ["zhuhuan", "re_zhuhuan", "xin_zhuhuan", "ol_zhuhuan", "old_zhuhuan"],
 	zhujun: ["ol_zhujun", "ol_jsrg_zhujun", "zhujun", "sp_zhujun", "jsrg_zhujun"],
 	zhuling: ["ol_zhuling", "dc_zhuling", "zhuling", "wn_zhuling"],
-	zhuran: ["zhuran", "re_zhuran", "ol_jie_zhuran", "xin_zhuran", "dc_sb_zhuran", "sb_zhuran", "old_zhuran"],
+	zhuran: ["zhuran", "re_zhuran", "ol_zhuran", "xin_zhuran", "dc_sb_zhuran", "sb_zhuran", "old_zhuran"],
 	zhurong: ["zhurong", "ol_zhurong", "dc_sp_zhurong", "re_zhurong", "sb_zhurong", "ylyg_zhurong", "ol_sb_zhurong"],
 	zhuzhi: ["zhuzhi", "re_zhuzhi", "xin_zhuzhi", "tw_zhuzhi", "old_zhuzhi"],
 	zongyu: ["zongyu", "sp_zongyu", "tw_zongyu"],
