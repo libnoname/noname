@@ -61,7 +61,7 @@ const characters = {
 	dc_xiangchong: {
 		sex: "male",
 		group: "shu",
-		hp: 4,
+		hp: 5,
 		skills: ["dcguying", "dcmuzhen"],
 	},
 	dc_xiahouxuan: {

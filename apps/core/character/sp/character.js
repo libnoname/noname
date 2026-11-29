@@ -971,7 +971,7 @@ const characters = {
 		sex: "male",
 		group: "qun",
 		hp: 4,
-		skills: ["ollongdan", "chongzhen"],
+		skills: ["ollongdan", "spchongzhen"],
 	},
 	liuxie: {
 		sex: "male",
@@ -1013,7 +1013,7 @@ const characters = {
 		sex: "female",
 		group: "shu",
 		hp: 3,
-		skills: ["shenxian", "qiangwu"],
+		skills: ["spshenxian", "spqiangwu"],
 	},
 	fuwan: {
 		sex: "male",
@@ -1254,7 +1254,7 @@ const characters = {
 		sex: "female",
 		group: "shu",
 		hp: 4,
-		skills: ["fanghun", "fuhan"],
+		skills: ["spfanghun", "fuhan"],
 	},
 	mazhong: {
 		sex: "male",

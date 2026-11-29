@@ -3,7 +3,7 @@ export default {
 	cuizhi: "烈烛烬明",
 	luwenyi: "卷中避世",
 	//dc_sb_chengpu: "",
-	//liupanxi: "",
+	liupanxi: "慧心识味",
 	//dengwantang: ""，
 	v_mateng: "千骑卷黄沙",
 	//dc_sb_zhonghui: "",
@@ -37,6 +37,7 @@ export default {
 	shen_zhonghui: "荡徊的蜚螭",
 	dc_shen_sunquan: "瀚海碧君",
 	dc_chenzhi: "朝野弄权",
+	sunhe: "位废南鲁",
 	dc_sb_liuzhang: "半圭黯暗",
 	v_gongsunzan: "武勇戾猛",
 	v_liubei: "志昭义烈",

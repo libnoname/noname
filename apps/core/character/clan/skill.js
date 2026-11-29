@@ -1112,86 +1112,35 @@ const skills = {
 	//族陈泰
 	clanfenjian: {
 		audio: 2,
-		onChooseToUse(event) {
-			const { player } = event;
-			if (!game.online && !event.clanfenjian) {
-				event.set("clanfenjian", true);
-				event.targetprompt2.push(target => {
-					if (!target.classList.contains("selectable") || event.skill !== "clanfenjian") {
-						return false;
-					}
-					const num = target.getAttackRange() - get.event().player.getAttackRange();
-					if (num < 0) {
-						return "小于你";
-					} else if (num > 0) {
-						return "大于你";
-					} else {
-						return "等于你";
-					}
-				});
-			}
-		},
 		enable: "phaseUse",
 		filter(event, player) {
-			if (!player.hasCards("he")) {
-				return false;
-			}
-			const name = "clanfenjian_used";
-			const card = get.autoViewAs({ name: "sha", isCard: true });
-			return game.hasPlayer(target => {
-				return !player.getStorage(name).includes(Math.sign(target.getAttackRange() - player.getAttackRange())) && player.canUse(card, target, void 0, false);
-			});
+			return game.hasPlayer(target => lib.skill.clanfenjian.filterTarget(null, player, target));
 		},
 		filterTarget(card, player, target) {
-			return !player.getStorage("clanfenjian_used").includes(Math.sign(target.getAttackRange() - player.getAttackRange())) && lib.filter.targetEnabled2(get.autoViewAs(get.info("clanfenjian").viewAs), player, target);
+			const last = player.storage.clanfenjian_last;
+			return target !== player && (!last || last === target || player.countDiscardableCards(player, "he") > 0) && !player.getStorage("clanfenjian_used").includes(Math.sign(target.getAttackRange() - player.getAttackRange())) && player.canUse({ name: "sha", isCard: true }, target, undefined, true);
 		},
-		viewAs: {
-			name: "sha",
-			isCard: true,
-			number: void 0,
-			suit: "none",
-			color: "none",
-			storage: {
-				clanfenjian: true,
-			},
-		},
-		ignoreMod: true,
-		filterCard: lib.filter.cardDiscardable,
-		position: "he",
-		check(card) {
-			return 7 - get.value(card);
-		},
-		log: false,
-		async precontent(event, trigger, player) {
-			const name = event.name.slice(4);
-			player.logSkill(name, event.result.targets);
-			const {
-				targets: [target],
-				cards,
-			} = event.result;
-			const num = Math.sign(target.getAttackRange() - player.getAttackRange());
-			player.addTempSkill(`${name}_used`, "phaseChange");
-			player.markAuto(`${name}_used`, num);
-			await player.discard({ cards });
-			event.result.card.cards = [];
-			event.result.cards = [];
-			event.getParent().addCount = false;
-		},
-		ai: {
-			order: 3,
-		},
-		locked: false,
-		mod: {
-			cardUsable(card, player) {
-				if (card.storage?.clanfenjian) {
-					return Infinity;
+		async content(event, trigger, player) {
+			const { target } = event;
+			const type = Math.sign(target.getAttackRange() - player.getAttackRange());
+			const last = player.storage.clanfenjian_last;
+			if (last && last !== target) {
+				const result = await player
+					.chooseToDiscard({
+						position: "he",
+						prompt: "奋剑：弃置一张牌",
+						forced: true,
+						ai: card => 7 - get.value(card),
+					})
+					.forResult();
+				if (!result.bool) {
+					return;
 				}
-			},
-			targetInRange(card, player, target) {
-				if (card.storage?.clanfenjian) {
-					return true;
-				}
-			},
+			}
+			player.storage.clanfenjian_last = target;
+			player.addTempSkill("clanfenjian_used", "phaseUseAfter");
+			player.markAuto("clanfenjian_used", [type]);
+			await player.useCard({ card: { name: "sha", isCard: true, storage: { clanfenjian: true } }, targets: [target] });
 		},
 		group: ["clanfenjian_effect"],
 		subSkill: {
@@ -1200,7 +1149,7 @@ const skills = {
 				locked: false,
 				trigger: { source: "damageSource" },
 				filter(event, player) {
-					return event.card?.storage?.clanfenjian && player.getAttackRange() > 0;
+					return !!event.card?.storage?.clanfenjian && player.getAttackRange() > 0;
 				},
 				async content(event, trigger, player) {
 					player.addTempSkill("clanfenjian_debuff");
@@ -1953,127 +1902,81 @@ const skills = {
 	//族韩馥
 	clanheta: {
 		audio: 2,
-		trigger: {
-			player: "phaseUseBegin",
+		trigger: { player: "useCard2" },
+		previousTargets(event) {
+			return new Set(game.getGlobalHistory("useCard", evt => evt !== event, event).flatMap(evt => evt.targets));
+		},
+		canChoose(event, player, target) {
+			if (event.targets.includes(target)) {
+				return true;
+			}
+			const info = get.info(event.card);
+			return !info.notarget && !info.multitarget && info.allowMultiple !== false && lib.filter.targetEnabled2(event.card, player, target);
 		},
 		filter(event, player) {
-			return !player.isLinked();
+			if (!["basic", "trick"].includes(get.type(event.card))) {
+				return false;
+			}
+			const previous = lib.skill.clanheta.previousTargets(event);
+			const canPay = player.countDiscardableCards(player, "he") > 0;
+			return game.hasPlayer(target => (canPay || previous.has(target)) && lib.skill.clanheta.canChoose(event, player, target));
+		},
+		async cost(event, trigger, player) {
+			const previous = lib.skill.clanheta.previousTargets(trigger);
+			const candidates = game.filterPlayer(target => lib.skill.clanheta.canChoose(trigger, player, target));
+			const result = await player
+				.chooseTarget({
+					prompt: get.prompt2(event.skill),
+					selectTarget: [1, Infinity],
+					complexTarget: true,
+					filterTarget(card, player, target) {
+						const { previous, candidates } = get.event();
+						if (!candidates.includes(target)) {
+							return false;
+						}
+						const cost = ui.selected.targets.filter(target => !previous.includes(target)).length;
+						return previous.includes(target) || cost < player.countDiscardableCards(player, "he");
+					},
+					ai(target) {
+						const { player, cardx, targetsx, previous } = get.event();
+						const effect = get.effect(target, cardx, player, player);
+						return (targetsx.includes(target) ? -effect : effect) - (previous.includes(target) ? 0 : 2);
+					},
+				})
+				.set("previous", [...previous])
+				.set("candidates", candidates)
+				.set("cardx", trigger.card)
+				.set("targetsx", trigger.targets.slice())
+				.forResult();
+			event.result = {
+				bool: result.bool,
+				targets: result.targets,
+				cost_data: result.targets?.filter(target => !previous.has(target)).length,
+			};
 		},
 		async content(event, trigger, player) {
-			await player.link(true);
-			player.addTempSkill("clanheta_effect");
-		},
-		subSkill: {
-			effect: {
-				trigger: {
-					player: "useCard1",
-				},
-				filter(event, player) {
-					if (!player.isLinked() || ["equip", "delay"].includes(get.type(event.card))) {
-						return false;
-					}
-					if (get.info(event.card)?.multitarget) {
-						return false;
-					}
-					const targets = player
-						.getHistory(
-							"useCard",
-							evt => {
-								return evt?.targets?.length && evt != event;
-							},
-							event
-						)
-						.map(evt => evt.targets ?? [])
-						.flat()
-						.toUniqued();
-					return targets.some(target => {
-						if (event.targets?.includes(target)) {
-							return true;
-						}
-						return lib.filter.targetEnabled2(event.card, player, target);
-					});
-				},
-				charlotte: true,
-				async cost(event, trigger, player) {
-					const targets = player
-						.getHistory(
-							"useCard",
-							evt => {
-								return evt?.targets?.length && evt != trigger;
-							},
-							trigger
-						)
-						.map(evt => evt.targets ?? [])
-						.flat()
-						.toUniqued();
-					event.result = await player
-						.chooseTarget(
-							(card, player, target) => {
-								const { targetx, targety, cardx } = get.event();
-								if (!targetx.includes(target)) {
-									return false;
-								}
-								if (ui.selected.targets?.length) {
-									const first = ui.selected.targets[0];
-									if (targety.includes(first) !== targety.includes(target)) {
-										return false;
-									}
-								}
-								return targety.includes(target) || lib.filter.targetEnabled2(cardx, player, target);
-							},
-							[1, Infinity]
-						)
-						.set("targetx", targets)
-						.set("targety", trigger.targets)
-						.set("cardx", trigger.card)
-						.set("complexTarget", true)
-						.set("targetprompt", target => {
-							const { targety } = get.event();
-							return targety.includes(target) ? "取消目标" : "成为目标";
-						})
-						.set("prompt", get.translation(event.skill))
-						.set("prompt2", "为此牌增加或减少任意个目标")
-						.set("ai", target => {
-							const { targety, cardx, player } = get.event(),
-								eff = get.effect(target, cardx, player, player);
-							if (targety.includes(target)) {
-								return -eff * get.attitude(player, target);
-							}
-							return eff * get.attitude(player, target);
-						})
-						.forResult();
-				},
-				async content(event, trigger, player) {
-					await player.link(false);
-					const bool = trigger.targets.containsSome(...event.targets);
-					trigger.targets[bool ? "removeArray" : "addArray"](event.targets);
-					await game.delay();
-				},
-			},
+			for (const target of event.targets) {
+				if (trigger.targets.includes(target)) {
+					trigger.targets.remove(target);
+				} else {
+					trigger.targets.push(target);
+				}
+			}
+			if (event.cost_data) {
+				await player.chooseToDiscard({ selectCard: event.cost_data, forced: true, position: "he" });
+			}
 		},
 	},
 	clanyingxiang: {
 		audio: 3,
 		trigger: {
-			player: "phaseUseEnd",
+			player: "phaseJieshuBegin",
 		},
 		filter(event, player) {
 			return game.hasPlayer(current => player.canCompare(current));
 		},
 		async cost(event, trigger, player) {
-			const list = get.inpileVCardList(info => {
-				if (info[0] == "basic" && !info[3]) {
-					return true;
-				}
-				if (info[0] != "trick") {
-					return false;
-				}
-				const infox = lib.card[info[2]];
-				if (infox.notarget || (info.selectTarget && infox.selectTarget != 1)) {
-					return false;
-				}
-				return infox.type == "trick";
-			});
+			const list = get.inpileVCardList(info => !info[3] && ["basic", "trick"].includes(get.type(info[2])));
 			if (!list.length) {
 				return;
 			}
@@ -2116,23 +2019,27 @@ const skills = {
 			game.log(player, "声明的牌名为", `#y${get.translation(name)}`);
 			player.chat(get.translation(name));
 			const result = await player.chooseToCompare(target).forResult();
+			if (!result.player || !result.target) {
+				return;
+			}
 			if (!result.tie) {
 				const winner = result.bool ? player : target,
 					card = new lib.element.VCard({ name: name, isCard: true });
 				if (winner.hasUseTarget(card)) {
-					await winner.chooseUseTarget(card, true);
+					await winner.chooseUseTarget({ card });
 				}
 			}
 			const cards = [result.player, result.target];
+			const available = cards.filterInD("od");
+			if (available.length) {
+				await player.gain({ cards: available, animate: "gain2" });
+			}
 			if (cards.some(card => card.name == name)) {
-				if (player.hasSkill("clanxumin", null, null, false) && !player.hasSkill("clanxumin")) {
+				if (player.awakenedSkills.includes("clanxumin")) {
 					player.restoreSkill("clanxumin");
 					game.log(player, "重置了", "【恤民】");
 				}
 			} else {
-				if (cards.someInD("od")) {
-					await player.gain(cards.filterInD("od"), "gain2");
-				}
 				const skills = player.getSkills(null, false, false).filter(skill => {
 					let info = get.info(skill);
 					if (!info || info.charlotte || get.skillInfoTranslation(skill, player).length == 0) {
@@ -3168,10 +3075,10 @@ const skills = {
 		trigger: { global: "phaseEnd" },
 		forced: true,
 		filter(event, player) {
-			return player.countCards("h") < Math.min(5, player.maxHp);
+			return player.countCards("h") < Math.min(5, player.getDamagedHp());
 		},
 		async content(event, trigger, player) {
-			await player.drawTo(Math.min(player.maxHp, 5));
+			await player.drawTo(Math.min(5, player.getDamagedHp()));
 		},
 	},
 	//族杨修

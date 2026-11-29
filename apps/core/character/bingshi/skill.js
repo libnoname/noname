@@ -1311,9 +1311,8 @@ const skills = {
 			return evt?.cards2?.some(card => card.name == "sha");
 		},
 		getIndex(event, player) {
-			const evt = event.getl(player),
-				cards = evt.cards2.filter(card => card.name == "sha" && player.hasUseTarget(card, false, false));
-			return cards;
+			const cards = event.getl(player).cards2.filter(card => card.name == "sha" && player.hasUseTarget(card, false, false));
+			return cards.length ? [cards[0]] : [];
 		},
 		direct: true,
 		async content(event, trigger, player) {

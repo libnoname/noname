@@ -51,7 +51,7 @@ const characters = {
 	star_taishici: {
 		sex: "male",
 		group: "qun",
-		hp: 4,
+		hp: 5,
 		skills: ["starchongwei", "starchongzu"],
 	},
 	star_zhangrang: {
