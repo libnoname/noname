@@ -1702,7 +1702,7 @@ const skills = {
 				prompt2(event, player) {
 					const target = _status.currentPhase;
 					const num = get.info("qinmian_damage").isAllQinmian(player) ? player.countCards("h") : 1;
-					return `将所有“勤勉”牌置入弃牌堆，然后对${get.translation(target)}造成${num}点伤害`;
+					return `将所有“勤励”牌置入弃牌堆，然后对${get.translation(target)}造成${num}点伤害`;
 				},
 				check(event, player) {
 					const target = _status.currentPhase;

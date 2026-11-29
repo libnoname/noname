@@ -326,7 +326,7 @@ const skills = {
 				},
 				filter(event, player) {
 					if (event.name === "dying") {
-						return player.getStorage("sbzhejian_effect").includes(event.player) && event.reason.getParent()?.name === "sbzhejian_effect";
+						return player.getStorage("sbzhejian_effect").includes(event.player);
 					}
 					if (!player.getStorage("sbzhejian_effect").includes(event.target) || player.hasSkill("sbzhejian_used")) {
 						return false;
