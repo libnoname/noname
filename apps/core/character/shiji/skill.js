@@ -7737,8 +7737,8 @@ const skills = {
 			await player.viewCards(`${get.translation(target)}的手牌`, target.getCards("h"));
 			const result = await player
 				.chooseButton({
-					createDialog: [`颂蜀：选择${get.cnNumber(num)}张${get.translation(target)}的手牌替换为“仁”`, [target.getCards("h"), "card"]],
-					selectButton: num,
+					createDialog: [`颂蜀：选择至多${get.cnNumber(num)}张${get.translation(target)}的手牌替换为“仁”`, [target.getCards("h"), "card"]],
+					selectButton: [1, num],
 				})
 				.forResult();
 			const hs = result?.links ?? [];
