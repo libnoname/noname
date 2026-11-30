@@ -55,11 +55,13 @@ const characters = {
 		hp: 4,
 		skills: ["longyin", "oljieyong"],
 	},
-	ol_jie_zhuran: {
+	ol_zhuran: {
 		sex: "male",
 		group: "wu",
 		hp: 4,
-		skills: ["ol_jie_danshou"],
+		skills: ["oldanshou"],
+		img: "image/character/re_zhuran.jpg",
+		dieAudios: ["re_zhuran"],
 	},
 	ol_zhuhuan: {
 		sex: "male",
