@@ -349,7 +349,7 @@ const translates = {
 	ylyg_hunzi_info: `觉醒技，当你的体力值变为1时，你加1点体力上限并获得${get.poptip("reyingzi")}和${get.poptip("yinghun")}。`,
 	ylyg_zhiba: "制霸",
 	ylyg_zhiba_info: "主公技，吴势力角色的准备阶段，你可以令其与另一名角色拼点：若其赢，其视为对该角色使用一张【决斗】。",
-	ylyg_caiwenji: "雁翎蔡文姬",
+	ylyg_caiwenji: "雁翎蔡琰",
 	ylyg_caiwenji_prefix: "雁翎",
 	ylyg_duanchang: "断肠",
 	ylyg_duanchang_info: "锁定技，当你死亡时，你选择一项令杀死你的角色执行：1.失去所有技能；2.弃置所有牌。",
