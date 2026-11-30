@@ -1061,7 +1061,6 @@ const skills = {
 						});
 					}
 					const targets = game.filterPlayer(current => current !== player);
-					const gains = [];
 					if (!targets.length) {
 						return;
 					}
@@ -1072,19 +1071,17 @@ const skills = {
 							[player]
 						)
 						.forResult();
+					const gives = [];
 					for (const current of targets) {
 						const result = map.get(current);
-						if (result?.bool) {
+						if (result?.bool && result.cards?.length) {
 							current.popup("交给", "wood");
-							gains.addArray(result.cards);
+							gives.push([current, result.cards]);
 						}
 					}
 					await game.delay();
-					if (gains.length) {
-						await player.gain({
-							cards: gains,
-							animate: "giveAuto",
-						});
+					for (const [current, cards] of gives) {
+						await current.give(cards, player);
 					}
 				});
 			if (player.getAllHistory("useSkill", evt => evt.skill === event.name).length > 1) {
@@ -1111,6 +1108,15 @@ const skills = {
 	sm_chongji: {
 		audio: 2,
 		trigger: { player: ["useCard", "recoverEnd"] },
+		getGivers(player) {
+			const givers = [];
+			for (const evt of player.getAllHistory("gain")) {
+				if (evt.giver && evt.giver !== player) {
+					givers.add(evt.giver);
+				}
+			}
+			return givers;
+		},
 		filter(event, player) {
 			if (!player.countMark("dailu_jipao")) {
 				return false;
@@ -1118,11 +1124,7 @@ const skills = {
 			if (event.name === "useCard") {
 				return event.targets?.length === 1 && get.is.damageCard(event.card);
 			}
-			const evts = player.getAllHistory("gain");
-			return game.hasPlayer(current => {
-				const evts2 = current.getAllHistory("lose").map(evt => evt.getParent());
-				return evts.containsSome(...evts2);
-			});
+			return game.hasPlayer(current => get.info("sm_chongji").getGivers(player).includes(current));
 		},
 		async cost(event, trigger, player) {
 			if (trigger.name === "useCard") {
@@ -1141,11 +1143,8 @@ const skills = {
 					.forResult();
 				return;
 			}
-			const evts = player.getAllHistory("gain");
-			const targets = game.filterPlayer(current => {
-				const evts2 = current.getAllHistory("lose").map(evt => evt.getParent());
-				return evts.containsSome(...evts2);
-			});
+			const givers = get.info("sm_chongji").getGivers(player);
+			const targets = game.filterPlayer(current => givers.includes(current));
 			event.result = await player
 				.chooseTarget({
 					prompt: get.prompt(event.skill),
