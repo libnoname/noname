@@ -8825,13 +8825,10 @@ const skills = {
 			for (const target of targets.sortBySeat()) {
 				await target.draw();
 			}
-			if (targets.length === num && player.hasCard(card => player.hasUseTarget(card, false, false), "h")) {
+			if (targets.length === num && player.hasCard(card => player.hasUseTarget(card), "h")) {
 				await player.chooseToUse({
 					filterCard(card) {
 						return get.itemtype(card) === "card" && get.position(card) === "h" && lib.filter.filterCard.apply(this, arguments);
-					},
-					filterTarget(card, player, target) {
-						return lib.filter.targetEnabled.apply(this, arguments);
 					},
 					prompt: "博名：你可以使用一张手牌",
 					position: "h",

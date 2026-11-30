@@ -19113,9 +19113,6 @@ const skills = {
 							filterCard(card) {
 								return get.name(card) === "sha" && lib.filter.filterCard.apply(this, arguments);
 							},
-							filterTarget(card, player, target) {
-								return lib.filter.targetEnabled2.apply(this, arguments);
-							},
 							position: "h",
 						});
 					}
@@ -19129,7 +19126,7 @@ const skills = {
 					const card = cards.randomGet();
 					await game.cardsGotoOrdering([card]);
 					await target.equip(card);
-					return 1;
+					return target.getCards("e").includes(card) ? 1 : 0;
 				}
 				case 2: {
 					const gained = await gainShaOrShan("shan");
@@ -29666,8 +29663,10 @@ const skills = {
 			}
 			await player
 				.showCards(shown, "浮海：按座次展示的牌")
-				.set("customButton", button => {
-					const target = targets[cards.indexOf(button.link)];
+				.set("seatCards", cards)
+				.set("seatTargets", targets)
+				.set("customButton", (button, event) => {
+					const target = event.seatTargets[event.seatCards.indexOf(button.link)];
 					button.node.gaintag.innerHTML = target.getName();
 				})
 				.set("multipleShow", true);

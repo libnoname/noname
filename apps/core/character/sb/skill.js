@@ -6870,7 +6870,7 @@ const skills = {
 		},
 		filterCard: (card, player) => get.suit(card) === "club",
 		selectCard: 1,
-		position: "hs",
+		position: "hes",
 		selectTarget() {
 			const card = get.card();
 			if (card === undefined) {
@@ -6895,7 +6895,7 @@ const skills = {
 			return 6 - get.value(card);
 		},
 		prompt() {
-			return "重铸一张♣手牌；或将一张♣手牌当【铁索连环】使用";
+			return "重铸一张♣牌；或将一张♣牌当【铁索连环】使用";
 		},
 		group: ["sblianhuan_add"],
 		multitarget: true,

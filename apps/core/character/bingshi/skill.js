@@ -1308,16 +1308,26 @@ const skills = {
 				return false;
 			}
 			const evt = event.getl?.(player);
-			return evt?.cards2?.some(card => card.name == "sha");
-		},
-		getIndex(event, player) {
-			const cards = event.getl(player).cards2.filter(card => card.name == "sha" && player.hasUseTarget(card, false, false));
-			return cards.length ? [cards[0]] : [];
+			return evt?.cards2?.some(card => card.name == "sha" && get.position(card) == "d" && player.hasUseTarget(card, false, false));
 		},
 		direct: true,
 		async content(event, trigger, player) {
-			const card = event.indexedData;
-			if (player.hasUseTarget(card, false, false)) {
+			const cards = trigger.getl(player).cards2.filter(card => card.name == "sha" && get.position(card) == "d" && player.hasUseTarget(card, false, false));
+			if (!cards.length) {
+				return;
+			}
+			const result =
+				cards.length > 1
+					? await player
+							.chooseButton({
+								createDialog: ["迫袭：选择使用一张【杀】", cards],
+								forced: true,
+								ai: button => get.player().getUseValue(button.link, false, false),
+							})
+							.forResult()
+					: { bool: true, links: cards };
+			if (result.bool) {
+				const card = result.links[0];
 				await player
 					.chooseUseTarget({
 						card,

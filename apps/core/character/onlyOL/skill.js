@@ -1865,7 +1865,7 @@ const skills = {
 			if (!choice) {
 				return;
 			}
-			await lib.skill.ol_jie_danshou.resolve(player, choice[1], true);
+			await lib.skill.oldanshou.resolve(player, choice[1], true);
 		},
 		async resolve(player, index, active) {
 			const targetResult = await player
@@ -1941,7 +1941,7 @@ const skills = {
 				})
 				.forResult();
 			if (next.bool) {
-				await lib.skill.ol_jie_danshou.resolve(next.targets[0], index, false);
+				await lib.skill.oldanshou.resolve(next.targets[0], index, false);
 			}
 		},
 		ai: {
