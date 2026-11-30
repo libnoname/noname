@@ -1231,8 +1231,12 @@ const skills = {
 			event.result =
 				targets.length > 1
 					? await player
-							.chooseTarget("###忠绝###令一名其他角色本局游戏使用牌无次数限制，然后该角色获得其武将牌上的一个主公技", true, lib.filter.notMe)
-							.set("ai", target => get.attitude(get.player(), target) + 0.1)
+							.chooseTarget({
+								prompt: "###忠绝###令一名其他角色本局游戏使用牌无次数限制，然后该角色获得其武将牌上的一个主公技",
+								forced: true,
+								filterTarget: lib.filter.notMe,
+								ai: target => get.attitude(get.player(), target) + 0.1,
+							})
 							.forResult()
 					: {
 							bool: true,

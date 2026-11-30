@@ -4234,7 +4234,7 @@ const skills = {
 				return;
 			}
 			const controls = ["摸一张牌"];
-			if (target.countDiscardableCards(player, "h")) {
+			if (target.countDiscardableCards(player, "he")) {
 				controls.push("弃置一张牌");
 			}
 			const control = await player
@@ -4245,7 +4245,7 @@ const skills = {
 				})
 				.forResult();
 			if (control?.control === "弃置一张牌") {
-				await target.chooseToDiscard({ position: "h", forced: true });
+				await target.chooseToDiscard({ position: "he", forced: true });
 			} else {
 				await target.draw();
 			}
@@ -6347,6 +6347,10 @@ const skills = {
 				player.addMark("xingqi_beishui", 1, false);
 			}
 		},
+		ai: {
+			order: 2,
+			result: { player: 1 },
+		},
 	},
 	xingqi_record: {
 		audio: "xingqi",
@@ -6425,7 +6429,7 @@ const skills = {
 			}
 			const map = { basic: 0, trick: 0, equip: 0 };
 			for (const name of player.getStorage("xingqi")) {
-				const type = get.type(name);
+				const type = get.type2(name);
 				if (typeof map[type] === "number") {
 					map[type]++;
 				}
@@ -6441,7 +6445,7 @@ const skills = {
 			const types = ["basic", "equip", "trick"];
 			const cards = [];
 			for (const type of types) {
-				const card = get.cardPile2(card => get.type(card) === type);
+				const card = get.cardPile2(card => get.type2(card) === type);
 				if (card) {
 					cards.push(card);
 				}
@@ -6516,7 +6520,7 @@ const skills = {
 					const target = player.storage.xinmouli;
 					const name = event.cost_data[0][2];
 					player.addTempSkill("xinmouli_used");
-					player.markAuto("xinmouli_used", [get.type(name)]);
+					player.markAuto("xinmouli_used", [get.type2(name)]);
 					player.unmarkAuto("xingqi", [name]);
 					game.log(player, "移去了一个", `#g【备(${get.translation(name)})】`);
 					const card = get.cardPile2(card => card.name === name);
@@ -6527,7 +6531,7 @@ const skills = {
 			},
 		},
 		getList(player, used) {
-			return player.getStorage("xingqi").filter(name => !used.includes(get.type(name)) && get.cardPile2(card => card.name === name));
+			return player.getStorage("xingqi").filter(name => !used.includes(get.type2(name)) && get.cardPile2(card => card.name === name));
 		},
 		ai: {
 			combo: "xingqi",
@@ -7725,8 +7729,8 @@ const skills = {
 			await player.viewCards(`${get.translation(target)}的手牌`, target.getCards("h"));
 			const result = await player
 				.chooseButton({
-					createDialog: [`颂蜀：选择至多${get.cnNumber(num)}张${get.translation(target)}的手牌替换为“仁”`, [target.getCards("h"), "card"]],
-					selectButton: [1, num],
+					createDialog: [`颂蜀：选择${get.cnNumber(num)}张${get.translation(target)}的手牌替换为“仁”`, [target.getCards("h"), "card"]],
+					selectButton: num,
 				})
 				.forResult();
 			const hs = result?.links ?? [];

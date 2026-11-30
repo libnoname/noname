@@ -1142,6 +1142,14 @@ const skills = {
 			player.markAuto("clanfenjian_used", [type]);
 			await player.useCard({ card: { name: "sha", isCard: true, storage: { clanfenjian: true } }, targets: [target] });
 		},
+		ai: {
+			order: 3,
+			result: {
+				target(player, target) {
+					return get.effect(target, { name: "sha" }, player, target);
+				},
+			},
+		},
 		group: ["clanfenjian_effect"],
 		subSkill: {
 			effect: {
