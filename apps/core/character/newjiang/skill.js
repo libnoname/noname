@@ -6779,11 +6779,11 @@ const skills = {
 		mark: true,
 		marktext: "☯",
 		trigger: { player: "useCard" },
-		filter(event, player) {
-			return get.tag(event.card, "damage") && event.targets?.some(target => target !== player && target.isIn());
+		filter(event) {
+			return get.tag(event.card, "damage") && event.targets?.some(target => target.isIn());
 		},
 		async cost(event, trigger, player) {
-			const targets = trigger.targets.filter(target => target !== player && target.isIn());
+			const targets = trigger.targets.filter(target => target.isIn());
 			if (!player.storage[event.skill]) {
 				event.result = await player
 					.chooseTarget({
@@ -6842,7 +6842,7 @@ const skills = {
 		silent: true,
 		forced: true,
 		popup: false,
-		trigger: { player: "phaseBeginStart" },
+		trigger: { player: "phaseBeforeStart" },
 		async content(event, trigger, player) {
 			for (const current of game.filterPlayer(current => current.hasSkill("weifeng_damage"))) {
 				current.removeSkill("weifeng_damage");

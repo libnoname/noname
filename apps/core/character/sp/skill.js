@@ -7322,20 +7322,29 @@ const skills = {
 				onremove: true,
 				intro: { content: "cards" },
 				enable: "chooseToUse",
-				getCards(player) {
+				onChooseToUse(event) {
+					if (!game.online) {
+						event.set("olkediCards", lib.skill.olkedi_use.getCards(event.player, event));
+					}
+				},
+				getCards(player, event = get.event()) {
+					if (game.online) {
+						const choice = event.getParent(evt => evt.name === "chooseToUse" && evt.player === player, true, true);
+						return choice?.olkediCards ?? [];
+					}
 					return player.getStorage("olkedi_use").filterInD("d");
 				},
 				hiddenCard(player, name) {
 					return lib.skill.olkedi_use.getCards(player).some(card => get.name(card, player) === name);
 				},
 				filter(event, player) {
-					return lib.skill.olkedi_use.getCards(player).some(card => {
+					return lib.skill.olkedi_use.getCards(player, event).some(card => {
 						return event.filterCard(get.autoViewAs(card, [card]), player, event);
 					});
 				},
 				chooseButton: {
 					dialog(event, player) {
-						return ui.create.dialog("柯笛：选择要使用的牌", lib.skill.olkedi_use.getCards(player));
+						return ui.create.dialog("柯笛：选择要使用的牌", lib.skill.olkedi_use.getCards(player, event));
 					},
 					filter(button, player) {
 						const event = get.event().getParent();

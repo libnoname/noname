@@ -16115,8 +16115,13 @@ const skills = {
 		group: ["xinfu_qianxin_gain"],
 		enable: "phaseUse",
 		usable: 1,
-		filter(event, player) {
-			return !Array.from(ui.cardPile.childNodes).some(card => card.hasGaintag("eternal_xinfu_qianxin_tag"));
+		onChooseToUse(event) {
+			if (!game.online) {
+				event.set("qianxinAvailable", !Array.from(ui.cardPile.childNodes).some(card => card.hasGaintag("eternal_xinfu_qianxin_tag")));
+			}
+		},
+		filter(event) {
+			return event.qianxinAvailable;
 		},
 		async content(event, trigger, player) {
 			const targets = game.filterPlayer().sortBySeat();

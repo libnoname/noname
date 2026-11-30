@@ -6464,8 +6464,16 @@ const skills = {
 		audio: "mouli",
 		enable: "phaseUse",
 		usable: 1,
-		filter(event, player) {
-			return player.getStorage("xingqi").some(name => get.cardPile2(card => card.name === name));
+		onChooseToUse(event) {
+			if (!game.online) {
+				event.set(
+					"xinmouliAvailable",
+					event.player.getStorage("xingqi").some(name => get.cardPile2(card => card.name === name))
+				);
+			}
+		},
+		filter(event) {
+			return event.xinmouliAvailable;
 		},
 		filterTarget: true,
 		async content(event, trigger, player) {
@@ -8815,17 +8823,17 @@ const skills = {
 			const last = player.storage.boming_shown ?? [];
 			const num = cards.filter(card => last.includes(card)).length;
 			player.storage.boming_shown = cards.slice(0);
-			if (num <= 0) {
-				return;
+			let targets = [];
+			if (num > 0) {
+				const result = await player
+					.chooseTarget({
+						prompt: `博名：令至多${get.cnNumber(num)}名角色各摸一张牌`,
+						selectTarget: [0, num],
+						ai: target => (get.attitude(player, target) > 0 ? 1 : 0),
+					})
+					.forResult();
+				targets = result?.targets ?? [];
 			}
-			const result = await player
-				.chooseTarget({
-					prompt: `博名：令至多${get.cnNumber(num)}名角色各摸一张牌`,
-					selectTarget: [0, num],
-					ai: target => (get.attitude(player, target) > 0 ? 1 : 0),
-				})
-				.forResult();
-			const targets = result?.targets ?? [];
 			for (const target of targets.sortBySeat()) {
 				await target.draw();
 			}
@@ -8844,7 +8852,7 @@ const skills = {
 		audio: 2,
 		trigger: { player: "useCardAfter" },
 		filter(event, player) {
-			return get.type(event.card) === "trick" && event.targets?.length > 0 && event.targets.some(target => target.isIn());
+			return get.type2(event.card) === "trick" && event.targets?.length > 0 && event.targets.some(target => target.isIn());
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
