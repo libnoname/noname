@@ -8354,6 +8354,7 @@ const skills = {
 		},
 	},
 	nsshoudao: {
+		derivation: ["releiji", "guidao"],
 		group: ["nsshoudao_gain", "nsshoudao_die"],
 		subSkill: {
 			gain: {
@@ -8776,6 +8777,7 @@ const skills = {
 		},
 	},
 	liangji: {
+		derivation: ["wushuang", "lijian"],
 		audio: ["liangji", 2],
 		enable: "phaseUse",
 		usable: 1,
@@ -8830,11 +8832,15 @@ const skills = {
 						await player.gain(cards, "gain2");
 					}
 					player.storage.liangji_1 = 0;
-					if (player.sex == "male") {
-						player.addTempSkill("wushuang");
+					const skills = [];
+					if (player.hasSex("male")) {
+						skills.add("wushuang");
 					}
-					if (player.sex == "female") {
-						player.addTempSkill("lijian");
+					if (player.hasSex("female")) {
+						skills.add("lijian");
+					}
+					if (skills.length) {
+						await player.addTempSkills(skills);
 					}
 					player.removeSkill("liangji_1");
 				},
