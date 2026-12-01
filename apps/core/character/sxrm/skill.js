@@ -740,8 +740,7 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			await player.addSkills(["ol_wuqian", "ol_shenfen"]);
-			let skills;
-			skills = ["dcfencheng", "yeyan", "fenwei", "yongjin", "reluanwu", "oldniepan"];
+			const skills = ["dcfencheng", "yeyan", "fenwei", "yongjin", "reluanwu", "oldniepan"];
 			const num = [1, 2, 3].randomGet();
 			const list = skills.map(skill => [
 				skill,
@@ -960,7 +959,7 @@ const skills = {
 			if (event.player === player || event.player.isDamaged()) {
 				return false;
 			}
-			return event.player.countCards("he") >= 2;
+			return event.player.countCards("he", card => lib.filter.cardDiscardable(card, player, "sxrmqikuan")) >= 2;
 		},
 		async cost(event, trigger, player) {
 			const result = await trigger.player
