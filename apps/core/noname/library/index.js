@@ -18,7 +18,7 @@ import { defaultHooks } from "./hooks/index.js";
 import { security, ErrorManager } from "@/util/sandbox.js";
 import { assetURL, userAgentLowerCase, GeneratorFunction, AsyncFunction, characterDefaultPicturePath } from "@/util/index.js";
 import { clearReconnectState } from "@/util/reconnect.js";
-import { finishHandshake, isCurrentSocket, loadConnectedMode, waitForHandshake, socketClosed, socketError, socketOpened } from "@/util/clientConnection.js";
+import { finishHandshake, isCurrentSocket, loadConnectedMode, startClientLoop, waitForHandshake, socketClosed, socketError, socketOpened } from "@/util/clientConnection.js";
 
 import { defaultSplashs } from "@/init/onload/index.js";
 import dedent from "dedent";
@@ -11920,6 +11920,10 @@ export class Library {
 				var banBlacklist = lib.config.banBlacklist === undefined ? [] : lib.config.banBlacklist;
 				if (lib.node.banned.includes(banned_info) || banBlacklist.includes(config.onlineKey)) {
 					this.send("denied", "banned");
+				} else if (version != lib.versionOL || (get.config("check_versionLocal", "connect") && config.versionLocal != lib.version)) {
+					this.send("denied", "version");
+					lib.node.clients.remove(this);
+					this.closed = true;
 				} else if (config.id && lib.playerOL && lib.playerOL[config.id]) {
 					var player = lib.playerOL[config.id];
 					player.setNickname();
@@ -11930,14 +11934,6 @@ export class Library {
 						player.setNickname();
 					}, player);
 					this.send("reinit", lib.configOL, get.arenaState(), game.getState ? game.getState() : {}, game.ip, null, _status.onreconnect, _status.cardtag, _status.postReconnect);
-				} else if (version != lib.versionOL) {
-					this.send("denied", "version");
-					lib.node.clients.remove(this);
-					this.closed = true;
-				} else if (get.config("check_versionLocal", "connect") && config.versionLocal != lib.version) {
-					this.send("denied", "version");
-					lib.node.clients.remove(this);
-					this.closed = true;
 				} else if (get.config("check_extension", "connect") && config.extension) {
 					this.send("denied", "extension");
 				} else if (!_status.waitingForPlayer) {
@@ -12405,6 +12401,8 @@ export class Library {
 				ui.create.connecting(true);
 			},
 			enterroomfailed: function () {
+				if (_status.reconnecting) return game.ws.close();
+				finishHandshake(game.ws);
 				alert("请稍后再试");
 				_status.enteringroom = false;
 				ui.create.connecting(true);
@@ -12422,10 +12420,11 @@ export class Library {
 				}
 				game.online = true;
 				game.onlinehall = true;
-				// 协议握手完成、联机态已恢复，此时才算重连成功（传输层 open 尚不足够）。
-				// 下方自动回房流程如需等待，会再自行创建遮罩。
-				clearReconnectState(_status);
-				ui.create.connecting(true);
+				const returningToRoom = _status.reconnecting && typeof game.roomId === "string" && game.roomId !== game.onlineKey;
+				if (!returningToRoom) {
+					clearReconnectState(_status);
+					ui.create.connecting(true);
+				}
 				lib.config.recentIP.remove(_status.ip);
 				lib.config.recentIP.unshift(_status.ip);
 				lib.config.recentIP.splice(5);
@@ -12443,6 +12442,15 @@ export class Library {
 				clearTimeout(_status.createNodeTimeout);
 				game.send("server", "changeAvatar", get.connectNickname(), lib.config.connect_avatar);
 
+				if (returningToRoom) waitForHandshake(socket);
+				const enterRoom = id => {
+					const ticket = _status.roomEntryTicket;
+					const token = ticket?.roomId === id && ticket.ip === _status.ip ? ticket.token : undefined;
+					game.roomId = id;
+					finishHandshake(socket);
+					game.send("server", "enter", id, get.connectNickname(), lib.config.connect_avatar, token);
+					waitForHandshake(socket);
+				};
 				var proceed = function () {
 					if (!isCurrentSocket(socket)) return;
 					game.ip = get.trimip(_status.ip);
@@ -12516,7 +12524,7 @@ export class Library {
 											n--;
 											if (findRoom(id)) {
 												clearInterval(interval);
-												game.send("server", "enter", id, get.connectNickname(), lib.config.connect_avatar);
+												enterRoom(id);
 											}
 										} else {
 											ui.create.connecting(true);
@@ -12532,7 +12540,9 @@ export class Library {
 					if (typeof game.roomId == "string") {
 						var room = findRoom(game.roomId);
 						if (game.roomIdServer && room && (room.serving || !room.version)) {
-							console.log();
+							finishHandshake(socket);
+							clearReconnectState(_status);
+							ui.create.connecting(true);
 							if (lib.config.reconnect_info) {
 								lib.config.reconnect_info[2] = null;
 								game.saveConfig("reconnect_info", lib.config.reconnect_info);
@@ -12542,9 +12552,7 @@ export class Library {
 							if (game.roomId === game.onlineKey) {
 								game.send("server", "create", game.roomId, get.connectNickname(), lib.config.connect_avatar);
 							} else {
-								const ticket = _status.roomEntryTicket;
-								const token = ticket?.roomId === game.roomId && ticket.ip === _status.ip ? ticket.token : undefined;
-								game.send("server", "enter", game.roomId, get.connectNickname(), lib.config.connect_avatar, token);
+								enterRoom(game.roomId);
 							}
 						}
 					}
@@ -12676,7 +12684,7 @@ export class Library {
 			},
 			init: function (id, config, ip, servermode, roomId) {
 				const socket = game.ws;
-				finishHandshake(socket);
+				waitForHandshake(socket);
 				game.observe = false;
 				game.online = true;
 				game.onlineID = id;
@@ -12769,7 +12777,8 @@ export class Library {
 						_status.event = lib.element.GameEvent.initialGameEvent();
 						_status.paused = false;
 						game.createEvent("game", false).setContent(lib.init.startOnline);
-						game.loop();
+						startClientLoop(socket);
+						finishHandshake(socket);
 						clearReconnectState(_status);
 						game.send("inited");
 						ui.create.connecting(true);
@@ -12788,7 +12797,7 @@ export class Library {
 			},
 			reinit: function (config, state, state2, ip, observe, onreconnect, cardtag, postReconnect) {
 				const socket = game.ws;
-				finishHandshake(socket);
+				waitForHandshake(socket);
 				game.observe = !!observe;
 				ui.auto.show();
 				ui.pause.show();
@@ -13187,7 +13196,8 @@ export class Library {
 							onreconnect.shift().apply(this, onreconnect);
 						}
 					}
-					game.loop();
+					startClientLoop(socket);
+					finishHandshake(socket);
 					clearReconnectState(_status);
 					game.send("reinited");
 					game.showHistory();

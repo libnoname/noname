@@ -146,6 +146,18 @@ describe("客户端 WebSocket 生命周期", () => {
 	});
 });
 
+function setupLobby() {
+	game.clearArena = vi.fn();
+	ui.create.connectRooms = () => {
+		ui.rooms = [];
+	};
+	ui.create.system = vi.fn();
+	get.trimip = value => value;
+	_status.event = {};
+	vi.spyOn(library.message.client, "updaterooms").mockImplementation(() => {});
+	library.init.onfree = vi.fn();
+}
+
 it.each([
 	["旧版大厅的房主", "my-key", "create"],
 	["普通玩家", "other-room", "enter"],
@@ -160,24 +172,49 @@ it.each([
 	vi.advanceTimersByTime(1000);
 	const socket = game.ws;
 	socket.open();
-	game.clearArena = vi.fn();
-	ui.create.connectRooms = () => {
-		ui.rooms = [];
-	};
-	ui.create.system = vi.fn();
-	get.trimip = value => value;
-	_status.event = {};
-	vi.spyOn(library.message.client, "updaterooms").mockImplementation(() => {});
-	library.init.onfree = vi.fn();
+	setupLobby();
 	socket.message("roomlist", [], null, [], "new-id");
 	expect(socket.send.mock.calls.map(([wire]) => JSON.parse(wire).slice(0, 2))).toEqual([
 		["server", "key"],
 		["server", "changeAvatar"],
 		["server", action],
 	]);
-	expect(_status.reconnecting).toBe(false);
+	expect(_status.reconnecting).toBe(action === "enter");
+	vi.advanceTimersByTime(11000);
+	expect(socket.readyState).toBe(action === "enter" ? 3 : 1);
+});
+
+it("纯大厅恢复立即结束重试", () => {
+	setupLobby();
+	const first = connect();
+	game.online = true;
+	first.close();
+	vi.advanceTimersByTime(1000);
+	const socket = game.ws;
+	socket.open();
+	socket.message("roomlist", [], null, [], "id");
 	vi.advanceTimersByTime(11000);
 	expect(socket.readyState).toBe(1);
+	expect(_status.reconnectAttempts).toBe(0);
+});
+
+it("五次收到大厅列表但回房失败，仍耗尽同一条重试链", () => {
+	setupLobby();
+	const first = connect();
+	game.roomId = "match";
+	game.online = true;
+	first.close();
+	for (const delay of [1000, 2000, 4000, 8000, 15000]) {
+		vi.advanceTimersByTime(delay);
+		const socket = game.ws;
+		socket.open();
+		socket.message("roomlist", [], null, [], "id");
+		socket.message("opened");
+		expect(socket.send.mock.calls.map(([wire]) => JSON.parse(wire)[0])).toContain("init");
+		vi.advanceTimersByTime(10000);
+		expect(socket.readyState).toBe(3);
+	}
+	expect(game.reload).toHaveBeenCalledOnce();
 });
 
 it("房主等待原大厅确认恢复，保留事件和席位并清理旧成员连接", () => {
@@ -188,7 +225,7 @@ it("房主等待原大厅确认恢复，保留事件和席位并清理旧成员�
 	const root = { finish: vi.fn() };
 	_status.eventManager.eventStack.push(root);
 	_status.hostRoom = { roomId: game.roomId, ip: address, token: "private" };
-	const arena = game.players = [{}];
+	const arena = (game.players = [{}]);
 	library.node = { clients: [{ ws: { wsid: "old-member" } }] };
 	const close = vi.fn();
 	library.wsOL = { "old-member": { onclose: close } };
@@ -207,6 +244,28 @@ it("房主等待原大厅确认恢复，保留事件和席位并清理旧成员�
 	expect(close).toHaveBeenCalledOnce();
 	vi.advanceTimersByTime(11000);
 	expect(socket.readyState).toBe(1);
+});
+
+it.each([
+	["协议版本不符", true, false, "denied"],
+	["房主要求本体版本一致", false, true, "denied"],
+	["允许不同小版本", false, false, "reinit"],
+])("已入座玩家重连也遵守版本设置：%s", (_, badProtocol, strictVersion, reply) => {
+	const client = { send: vi.fn() };
+	const player = { setNickname: vi.fn() };
+	library.node = { banned: [], clients: { remove: vi.fn() } };
+	library.playerOL = { seat: player };
+	get.config = () => strictVersion;
+	get.arenaState = () => ({});
+	game.broadcast = vi.fn();
+	library.message.server.init.call(client, badProtocol ? "other-protocol" : library.versionOL, { id: "seat", versionLocal: "other-build" });
+	expect(client.send.mock.calls[0][0]).toBe(reply);
+	if (reply === "denied") {
+		expect(client.send).toHaveBeenCalledWith("denied", "version");
+		expect(player.ws).toBeUndefined();
+	} else {
+		expect(player.ws).toBe(client);
+	}
 });
 
 it("房主在发送快照后继续出牌，恢复中的成员确认后按顺序收到变更", () => {
@@ -242,16 +301,74 @@ it("成员未确认快照时超时关闭，旧连接不再重放消息", () => {
 	expect(ws.send).toHaveBeenCalledTimes(1);
 });
 
-it("客机等待旧事件栈退出后才重新连接", async () => {
-	const root = { finish: vi.fn(), next: [{}], after: [{}] };
-	let finish;
-	root.start = () => new Promise(resolve => (finish = resolve));
-	_status.eventManager.eventStack.push(root);
-	game.roomId = "room";
-	game.resume = vi.fn();
-	const socket = connect();
+function receiveInit(socket, mode, roomId) {
+	Object.assign(ui.create, { roomInfo: vi.fn(), chat: vi.fn(), connectPlayers: vi.fn() });
+	Object.assign(game, { clearArena: vi.fn(), finishCards: vi.fn(), createEvent: () => ({ setContent: vi.fn() }) });
+	library.element.GameEvent.initialGameEvent = () => ({});
+	_status.event = {};
+	socket.message("init", "player", { mode }, address, false, roomId);
+}
+
+it("自动回房被拒后重试，直到客机完成初始化才清零", async () => {
+	setupLobby();
+	const first = connect();
 	game.online = true;
+	game.roomId = "match";
+	first.close();
+	vi.advanceTimersByTime(1000);
+	const refused = game.ws;
+	refused.open();
+	refused.message("roomlist", [], null, [], "id1");
+	refused.message("enterroomfailed");
+	expect(refused.readyState).toBe(3);
+	expect(alert).not.toHaveBeenCalled();
+	vi.advanceTimersByTime(2000);
+	const current = game.ws;
+	current.open();
+	current.message("roomlist", [], null, [], "id2");
+	current.message("opened");
+	let finish;
+	game.loadModeAsync = () => new Promise(resolve => (finish = resolve));
+	receiveInit(current, "identity", "match");
+	expect(_status.reconnectAttempts).toBe(2);
+	finish({});
+	await vi.advanceTimersByTimeAsync(0);
+	expect(current.send.mock.calls.map(([wire]) => JSON.parse(wire)[0]).at(-1)).toBe("inited");
+	expect(_status.reconnectAttempts).toBe(0);
+	vi.advanceTimersByTime(11000);
+	expect(current.readyState).toBe(1);
+});
+
+it.each(["init", "reinit"])("%s 模式加载未返回时，客户端自行超时", async message => {
+	const socket = connect();
 	socket.open();
+	let resolve;
+	game.loadModeAsync = () => new Promise(done => (resolve = done));
+	if (message === "init") receiveInit(socket, message);
+	else socket.message("reinit", { mode: message }, {}, {}, address, "seat");
+	vi.advanceTimersByTime(10000);
+	expect(socket.readyState).toBe(3);
+	resolve({});
+	await vi.advanceTimersByTimeAsync(0);
+	expect(game.loop).not.toHaveBeenCalled();
+});
+
+it.each([
+	["大厅房间", "room"],
+	["IP 直连", undefined],
+])("%s 客机等待旧事件栈退出后才重新连接", async (_, roomId) => {
+	const socket = connect();
+	socket.open();
+	let finish;
+	const root = { finish: vi.fn(), next: [{}], after: [{}], start: () => new Promise(resolve => (finish = resolve)) };
+	game.loop = vi.fn(() => {
+		_status.eventManager.eventStack.push(root);
+		return root.start();
+	});
+	game.resume = vi.fn();
+	game.loadModeAsync = () => Promise.resolve({});
+	receiveInit(socket, "identity", roomId);
+	await vi.advanceTimersByTimeAsync(0);
 	socket.close();
 	vi.advanceTimersByTime(1000);
 	expect(root.finish).toHaveBeenCalledOnce();
@@ -260,6 +377,28 @@ it("客机等待旧事件栈退出后才重新连接", async () => {
 	finish();
 	await vi.advanceTimersByTimeAsync(0);
 	expect(game.ws).toBeInstanceOf(Socket);
+});
+
+it.each(["reject", "hang"])("旧事件循环 %s 时只刷新一次，不启动新循环", async failure => {
+	const socket = connect();
+	socket.open();
+	let rejectLoop;
+	const running = new Promise((_, reject) => (rejectLoop = reject));
+	const root = { finish: vi.fn(), next: [], after: [], start: () => running };
+	game.loop = () => {
+		_status.eventManager.eventStack.push(root);
+		return running;
+	};
+	game.resume = vi.fn();
+	game.loadModeAsync = () => Promise.resolve({});
+	receiveInit(socket, "identity", "room");
+	await vi.advanceTimersByTimeAsync(0);
+	socket.close();
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	if (failure === "reject") rejectLoop(new Error("old loop failed"));
+	await vi.advanceTimersByTimeAsync(12000);
+	expect(game.reload).toHaveBeenCalledOnce();
+	expect(game.connect).toHaveBeenCalledTimes(1);
 });
 
 it.each(["card", "target"])("选择 %s 时断线会清掉旧选择和倒计时，重连时不会提交旧结果", kind => {

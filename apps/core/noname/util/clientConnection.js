@@ -85,6 +85,17 @@ export function socketError() {
 	if (!finishConnectCallback(_status, false) && !_status.reconnecting) alert("连接失败");
 }
 
+// 只有 init / reinit 启动的客机循环属于这条连接。房主和纯大厅的事件由各自管理。
+export function startClientLoop(socket) {
+	socket._clientLoop = Promise.resolve(game.loop()).then(
+		() => true,
+		error => {
+			console.error(error);
+			return false;
+		}
+	);
+}
+
 export function socketClosed() {
 	clearTimeout(this._connectTimeout);
 	finishHandshake(this);
@@ -98,8 +109,8 @@ export function socketClosed() {
 		game.stopCountChoose();
 		game.uncheck();
 	}
-	let previousLoop;
-	if (game.online && game.roomId && !_status.over) {
+	const previousLoop = game.online && !game.onlineroom && !_status.over && this._clientLoop;
+	if (previousLoop) {
 		const stack = _status.eventManager.eventStack;
 		if (stack.length) {
 			// startOnline 会一直等待下一次输入。退出旧循环后才可安装新根事件。
@@ -108,12 +119,17 @@ export function socketClosed() {
 				event.after.length = 0;
 				event.finish();
 			}
-			previousLoop = stack[0].start();
 			game.resume();
 		}
 	}
 	game.online = false;
 	handleDisconnect(wasOnline, previousLoop);
+}
+
+function reloadAfterDisconnect() {
+	clearReconnectState(_status);
+	localStorage.setItem(lib.configprefix + "directstart", true);
+	game.reload();
 }
 
 function handleDisconnect(wasOnline, previousLoop) {
@@ -128,21 +144,28 @@ function handleDisconnect(wasOnline, previousLoop) {
 	delete _status.noReconnect;
 	if (decision.action === "none") return;
 	if (decision.action === "reload") {
-		clearReconnectState(_status);
-		localStorage.setItem(lib.configprefix + "directstart", true);
-		game.reload();
+		reloadAfterDisconnect();
 		return;
 	}
 	_status.reconnectAttempts = decision.nextAttempts;
 	_status.reconnecting = true;
 	ui.create.connecting();
-	const timer = setTimeout(async () => {
-		if (previousLoop) await previousLoop;
-		if (_status.reconnectTimer !== timer || _status.reloading) return;
+	const reconnect = () => {
 		delete _status.reconnectTimer;
 		game.connect(_status.ip, () => {});
+	};
+	_status.reconnectTimer = setTimeout(() => {
+		if (!previousLoop) return reconnect();
+		// 新连接、主动退出或游戏结束均可通过 reconnectTimer 取消等待。
+		const deadline = setTimeout(reloadAfterDisconnect, timeout);
+		_status.reconnectTimer = deadline;
+		previousLoop.then(stopped => {
+			if (_status.reconnectTimer !== deadline || _status.reloading) return;
+			clearTimeout(deadline);
+			if (stopped) reconnect();
+			else reloadAfterDisconnect();
+		});
 	}, decision.delay);
-	_status.reconnectTimer = timer;
 }
 
 // loadModeAsync 导入后会取走共享的模式数据。同一模式并发恢复时共用一次加载。
