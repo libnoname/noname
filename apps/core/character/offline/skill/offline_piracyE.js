@@ -948,18 +948,7 @@ const skills = {
 					if (!["basic", "trick"].includes(info[0])) {
 						return false;
 					}
-					return event.filterCard(
-						get.autoViewAs(
-							{
-								name: info[2],
-								nature: info[3],
-								storage: { peliezhan: true },
-							},
-							"unsure"
-						),
-						player,
-						event
-					);
+					return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3], storage: { peliezhan: true } }, "unsure"), player, event);
 				}).length > 0
 			);
 		},
@@ -969,30 +958,22 @@ const skills = {
 					if (!["basic", "trick"].includes(info[0])) {
 						return false;
 					}
-					return event.filterCard(
-						get.autoViewAs(
-							{
-								name: info[2],
-								nature: info[3],
-								storage: { peliezhan: true },
-							},
-							"unsure"
-						),
-						player,
-						event
-					);
+					return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3], storage: { peliezhan: true } }, "unsure"), player, event);
 				});
 				return ui.create.dialog("烈瞻", [list, "vcard"]);
 			},
-			filter(button, player) {
-				return _status.event.getParent().filterCard(
-					{
-						name: button.link[2],
-						storage: { peliezhan: true },
-					},
-					player,
-					_status.event.getParent()
-				);
+			check(button) {
+				if (_status.event.getParent()?.type !== "phase") {
+					return 1;
+				}
+				const player = get.player();
+				if (["wugu", "zhulu_card", "yiyi", "lulitongxin", "lianjunshengyan", "diaohulishan"].includes(button.link[2])) {
+					return 0;
+				}
+				return player.getUseValue({
+					name: button.link[2],
+					nature: button.link[3],
+				});
 			},
 			prompt(links, player) {
 				return `将一张女将牌当做${get.translation(links[0][3] || "")}${get.translation(links[0][2])}使用`;
