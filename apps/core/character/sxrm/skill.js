@@ -13,7 +13,6 @@ const skills = {
 	 * 4.将"oldniepan"的ai部分中"player.storage.xxx"的部分改为"player.storage.xx_roundcount === game.roundNumber"，若player前面加了!则删除此!，并用"!=="代替"==="
 	 * 4.sxrmwuqian和sxrmshenfen（对应源技能ol_wuqian和ol_shenfen）这些技能为了适配sxrmshinie而高度修改，若原技能有改动须单独进行维护，或咨询@Foxissimo-8
 	 */
-
 	sxrmwuyan: {
 		audio: 2,
 		forced: true,
@@ -48,16 +47,29 @@ const skills = {
 					[],
 				];
 			}
-			const args = new Array(...arguments)
+			const args = new Array(...arguments);
 			_status.postReconnect.sxrmwuyan[1].add(args);
 			if (position) {
-				if (["skill", "translate"].includes(position)) {
+				if (Array.isArray(position)) {
+					let index = lib;
+					for (let i in position) {
+						index = index[position[i]];
+						if (!index) return false;
+					}
+					index[key] = value;
+					const skill = position.indexOf("skill");
+					if (skill !== -1) {
+						if (skill == position.length - 1) {
+							game.finishSkill(key);
+						} else {
+							game.finishSkill(position[skill + 1]);
+						}
+					}
+				} else {
 					lib[position][key] = value;
 					if (position === "skill") {
 						game.finishSkill(key);
 					}
-				} else {
-					lib.skill[position][key] = value;
 				}
 			} else return false;
 		},
@@ -778,12 +790,16 @@ const skills = {
 			if (result?.links?.length) {
 				for (let skill of result.links) {
 					game.broadcastAll(function (skill2) {
-						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_"+skill2, lib.skill.sxrmwuyan[skill2]);
-						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_"+skill2, get.translation(skill2),"translate");
-						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_"+skill2 + "_info", lib.skill.sxrmwuyan.desModify(skill2), "translate");
+						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_" + skill2, get.translation(skill2), "translate");
+						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_" + skill2 + "_info", lib.skill.sxrmwuyan.desModify(skill2), "translate");
+						lib.skill.sxrmwuyan.skillChange("sxrmwuyan_" + skill2, lib.skill.sxrmwuyan[skill2]);
 					}, skill);
 				}
-				await player.addAdditionalSkills("sxrmwuyan", result.links.map(name=>"sxrmwuyan_"+name), true);
+				await player.addAdditionalSkills(
+					"sxrmwuyan",
+					result.links.map(name => "sxrmwuyan_" + name),
+					true
+				);
 				await player.loseMaxHp(result.links.length);
 			}
 		},
@@ -797,7 +813,7 @@ const skills = {
 			return (player.countMark("baonu") >= 2 || game.filterPlayer(current => current !== player && current.maxHp >= 2).length) && game.hasPlayer(target => lib.skill.sxrmwuqian.filterTarget(null, player, target));
 		},
 		filterTarget(card, player, target) {
-			return target !== player && !target.hasSkill("sxrmwuqian_targeted");
+			return target !== player && !target.hasSkill("ol_wuqian_targeted");
 		},
 		async content(event, trigger, player) {
 			const { target } = event;
@@ -810,7 +826,7 @@ const skills = {
 			}
 			await player.addTempSkills("wushuang");
 			player.popup("无双");
-			target.addTempSkill("sxrmwuqian_targeted");
+			target.addTempSkill("ol_wuqian_targeted");
 		},
 		ai: {
 			order: 9,
@@ -959,7 +975,7 @@ const skills = {
 			if (event.player === player || event.player.isDamaged()) {
 				return false;
 			}
-			return event.player.countCards("he", card => lib.filter.cardDiscardable(card, player, "sxrmqikuan")) >= 2;
+			return event.player.countCards("he", card => lib.filter.cardDiscardable(card, event.player, "sxrmqikuan")) >= 2;
 		},
 		async cost(event, trigger, player) {
 			const result = await trigger.player
@@ -1016,12 +1032,16 @@ const skills = {
 		init() {
 			game.broadcastAll(function () {
 				for (let key in lib.skill.sxrmwuqian) {
-					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmwuqian[key], "ol_wuqian");
+					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmwuqian[key], ["skill", "olwuqian"]);
 				}
 				for (let key in lib.skill.sxrmshenfen) {
-					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmshenfen[key], "ol_shenfen");
+					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmshenfen[key], ["skill", "ol_shenfen"]);
 				}
 			});
+		},
+		onremove() {
+			lib.skill.sxrmwuyan.skillChange("combo", "baomu", ["skill", "ol_shenfen", "ai"]);
+			lib.skill.sxrmwuyan.skillChange("combo", "baomu", ["skill", "ol_wuqian", "ai"]);
 		},
 		async cost(event, trigger, player) {
 			const controls = [];
@@ -1046,8 +1066,11 @@ const skills = {
 						forced: true,
 						prompt: "噬啮：请选择：",
 						str2,
+						num,
 						ai() {
 							const str2 = get.event().str2;
+							const player = get.player();
+							const num = get.event().num;
 							if (get.event().controls.includes(str2) && game.filterPlayer(current => get.attitude(player, current) <= 0 && current.maxHp >= num).length) {
 								return str2;
 							} else {
