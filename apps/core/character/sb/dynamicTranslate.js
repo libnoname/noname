@@ -6,9 +6,9 @@ const dynamicTranslates = {
 	},
 	sblongdan(player) {
 		if (player.hasSkill("sblongdan_mark", null, null, false)) {
-			return "蓄力技（1/3），①你可以消耗1点蓄力值，将一张基本牌当做任意基本牌使用或打出，然后若你以此法使用牌，你摸一张牌。②一名角色的回合结束时，你获得1点蓄力值。";
+			return "蓄力技（1/3）。①你可以消耗1点蓄力值，将一张基本牌当做任意基本牌使用或打出，然后若你以此法使用牌，你摸一张牌。②一名角色的回合结束时，你获得1点蓄力值。";
 		}
-		return "蓄力技（1/3），①你可以消耗1点蓄力值，将【杀】当做【闪】或将【闪】当做【杀】使用或打出，然后若你以此法使用牌，你摸一张牌。②一名角色的回合结束时，你获得1点蓄力值。";
+		return "蓄力技（1/3）。①你可以消耗1点蓄力值，将【杀】当做【闪】或将【闪】当做【杀】使用或打出，然后若你以此法使用牌，你摸一张牌。②一名角色的回合结束时，你获得1点蓄力值。";
 	},
 	sblianhuan(player) {
 		return "你可将一张♣牌当【铁索连环】使用或重铸。每回合首次指定连环状态角色为目标的牌，你可为其增加任意名处于连环状态的角色为目标。";
@@ -44,7 +44,7 @@ const dynamicTranslates = {
 	},
 	sbweimu(player) {
 		const storage = player.storage.sbweimu;
-		var str = "锁定技，";
+		var str = "锁定技。";
 		str += storage ? "①" : "";
 		str += "当你成为黑色锦囊牌的目标时，取消之。";
 		if (storage) {

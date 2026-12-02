@@ -23,7 +23,7 @@ const dynamicTranslates = {
 		}
 		let start = player.storage.duanwan ? "" : "①出牌阶段，你使用【杀】的次数上限+1。②",
 			end = "。";
-		start += "转换技，" + (player.storage.duanwan ? "每回合限一次，" : "");
+		start += "转换技。" + (player.storage.duanwan ? "每回合限一次，" : "");
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
 	weifeng(player, skill) {
@@ -46,7 +46,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，①游戏开始时，你可以转换此技能状态；②你失去过牌的回合结束时，你可以：",
+		let start = "转换技。①游戏开始时，你可以转换此技能状态；②你失去过牌的回合结束时，你可以：",
 			end = "（X为你本回合失去牌数）。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
