@@ -1,3 +1,4 @@
+import { createHmac, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
 
@@ -9,6 +10,7 @@ interface Client extends WebSocket {
 	avatar: string;
 	clientIp: string;
 	onlineKey?: string;
+	canResume?: boolean;
 	status?: string;
 	owner?: Client;
 	room?: Room;
@@ -20,6 +22,8 @@ interface Client extends WebSocket {
 
 interface Room {
 	key: string;
+	resumeToken?: string;
+	expiry?: NodeJS.Timeout;
 	owner?: Client;
 	config?: any;
 	servermode?: boolean;
@@ -148,40 +152,93 @@ export function createServer(options: ServerOptions = {}): ServerInstance {
 		},
 	};
 
+	// 房号和 onlineKey 都对大厅可见。恢复主机和重新入场分别使用私有凭据。
+	function entryTicket(room: Room, client: Client) {
+		if (room.resumeToken && client.onlineKey) {
+			return createHmac("sha256", room.resumeToken).update(client.onlineKey).digest("hex");
+		}
+	}
+
+	function closeRoom(room: Room) {
+		clearTimeout(room.expiry);
+		rooms.delete(room.key);
+		for (const member of clients.values()) {
+			if (member.room !== room) continue;
+			if (member !== room.owner) util.sendl(member, "selfclose");
+			delete member.room;
+			delete member.owner;
+		}
+	}
+
 	const handlers: Record<string, (client: Client, ...args: any[]) => void> = {
 		create(client: Client, key: string, nickname: string, avatar: string, config: any, mode: string) {
-			if (client.onlineKey !== key) return;
+			if (typeof key !== "string" || client.onlineKey !== key || client.room) return;
+			if (rooms.has(key)) return util.sendl(client, "enterroomfailed");
 
 			client.nickname = util.nickname(nickname);
 			client.avatar = avatar;
 
-			const room: Room = { key, owner: client };
+			const room: Room = { key, owner: client, resumeToken: client.canResume ? randomUUID() : undefined };
 			rooms.set(key, room);
 
 			client.room = room;
 			delete client.status;
 
-			util.sendl(client, "createroom", key);
+			util.sendl(client, "createroom", key, null, null, room.resumeToken);
 			util.updateRooms();
 		},
 
-		enter(client: Client, key: string, nickname: string, avatar: string) {
+		resume(client: Client, key: string, token: string, nickname: string, avatar: string) {
 			const room = rooms.get(key);
-			if (!room) return util.sendl(client, "enterroomfailed");
+			if (client.room || !room?.resumeToken || room.resumeToken !== token || client.onlineKey !== key) {
+				return util.sendl(client, "selfclose");
+			}
+			clearTimeout(room.expiry);
+			delete room.expiry;
+			client.nickname = util.nickname(nickname);
+			client.avatar = avatar;
+			const previous = room.owner;
+			room.owner = client;
+			client.room = room;
+			previous?.close();
+			util.sendl(client, "roomresumed", key);
+			for (const member of clients.values()) {
+				if (member.room !== room || member === client || member === previous) continue;
+				if (member.owner) {
+					// 断线期间可能漏过广播或选牌结果。让成员重新取得房主的权威快照。
+					member.close();
+				} else {
+					member.owner = client;
+					util.sendl(client, "onconnection", member.wsid);
+				}
+			}
+			util.updateRooms();
+		},
 
+		leave(client: Client) {
+			if (client.room?.owner === client) {
+				closeRoom(client.room);
+				util.updateRooms();
+			}
+		},
+
+		enter(client: Client, key: string, nickname: string, avatar: string, ticket?: string) {
+			const room = rooms.get(key);
+			if (client.room || !room?.config) return util.sendl(client, "enterroomfailed");
+			const expected = entryTicket(room, client);
+			const returning = !!expected && expected === ticket;
+			if (!returning && (!room.owner || (room.config.gameStarted && (!room.config.observe || !room.config.observeReady)))) {
+				return util.sendl(client, "enterroomfailed");
+			}
 			client.nickname = util.nickname(nickname);
 			client.avatar = avatar;
 			client.room = room;
 			delete client.status;
-
-			if (!room.owner) return util.sendl(client, "enterroomfailed");
-
-			if (!room.config || (room.config.gameStarted && (!room.config.observe || !room.config.observeReady))) {
-				return util.sendl(client, "enterroomfailed");
+			if (expected && client.canResume) util.sendl(client, "roomticket", key, expected);
+			if (room.owner) {
+				client.owner = room.owner;
+				util.sendl(room.owner, "onconnection", client.wsid);
 			}
-
-			client.owner = room.owner;
-			util.sendl(room.owner, "onconnection", client.wsid);
 			util.updateRooms();
 		},
 
@@ -200,7 +257,8 @@ export function createServer(options: ServerOptions = {}): ServerInstance {
 				bannedIps.add(client.clientIp);
 				return client.close();
 			}
-			client.onlineKey = id[0];
+			client.onlineKey = typeof id[0] === "string" ? id[0] : undefined;
+			client.canResume = id[2] === "room-resume";
 			clearTimeout(client.keyCheck);
 		},
 
@@ -336,9 +394,11 @@ export function createServer(options: ServerOptions = {}): ServerInstance {
 
 			// forward from slave to owner
 			if (client.owner) {
-				util.sendl(client.owner, "onmessage", client.wsid, raw);
+				if (client.room?.owner === client.owner) util.sendl(client.owner, "onmessage", client.wsid, raw);
 				return;
 			}
+
+			if (client.room && client.room.owner !== client) return;
 
 			let arr: any[];
 			try {
@@ -359,28 +419,25 @@ export function createServer(options: ServerOptions = {}): ServerInstance {
 		});
 
 		// disconnect handler
-		client.on("close", () => {
+		client.on("close", code => {
 			clearClientTimers(client);
-
-			// remove rooms owned by this client
-			rooms.forEach((room, key) => {
-				if (room.owner === client) {
-					// notify all clients in this room
-					clients.forEach(c => {
-						if (c.room === room && c !== client) {
-							util.sendl(c, "selfclose");
-						}
-					});
-					rooms.delete(key);
+			const room = client.room;
+			if (room?.owner === client) {
+				if (room.resumeToken && wss && code !== 1000 && code !== 1001) {
+					delete room.owner;
+					room.expiry = setTimeout(() => {
+						closeRoom(room);
+						util.updateRooms();
+					}, 90_000);
+				} else {
+					closeRoom(room);
 				}
-			});
-
-			// notify owner if client was slave
-			if (client.owner) util.sendl(client.owner, "onclose", client.wsid);
+			}
+			if (client.owner && room?.owner === client.owner) util.sendl(client.owner, "onclose", client.wsid);
 
 			clients.delete(client.wsid);
 
-			if (client.room) util.updateRooms();
+			if (room) util.updateRooms();
 			else util.updateClients();
 		});
 	};
@@ -416,6 +473,7 @@ export function createServer(options: ServerOptions = {}): ServerInstance {
 			const server = wss;
 			wss = undefined;
 
+			for (const room of rooms.values()) closeRoom(room);
 			const curClients = [...clients];
 			for (const [_, client] of curClients) {
 				clearClientTimers(client);

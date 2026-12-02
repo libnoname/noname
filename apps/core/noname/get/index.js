@@ -2029,6 +2029,7 @@ export class Get {
 	arenaState() {
 		var state = {
 			number: ui.arena.dataset.number,
+			phaseNumber: game.phaseNumber,
 			players: {},
 			mode: _status.mode,
 			dying: _status.dying,
