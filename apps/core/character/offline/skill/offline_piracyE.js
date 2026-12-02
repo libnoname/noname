@@ -877,7 +877,7 @@ const skills = {
 				if (result?.bool && result.links?.length) {
 					const skill = result.links[0];
 					const skills = player.additionalSkills?.[event.name] ?? [];
-          			await player.addAdditionalSkills(event.name, skills.concat([skill]));
+					await player.addAdditionalSkills(event.name, skills.concat([skill]));
 					lib.card[`huashen_card_${name}`].skills.push(skill);
 				}
 			}
@@ -1309,7 +1309,7 @@ const skills = {
 			global: "loseAsyncAfter",
 		},
 		filter(event, player) {
-			if (player !== _status.currentPhase || !event.getg?.(player)?.length) {
+			if (!event.getg?.(player)?.length) {
 				return false;
 			}
 			return lib.phaseName.some(
@@ -1325,26 +1325,13 @@ const skills = {
 				if (info[0] !== "basic") {
 					return false;
 				}
-				return player.hasUseTarget(
-					get.autoViewAs(
-						{
-							name: info[2],
-							nature: info[3],
-						},
-						"unsure"
-					),
-					false,
-					false
-				);
+				return player.hasUseTarget(get.autoViewAs({ name: info[2], nature: info[3] }, "unsure"), false, false);
 			});
 			const result = await player
 				.chooseButton({
 					createDialog: ["迅击：你可以视为使用一张基本牌", [list, "vcard"]],
 					ai(button) {
-						return get.player().getUseValue({
-							name: button.link[2],
-							nature: button.link[3],
-						});
+						return get.player().getUseValue({ name: button.link[2], nature: button.link[3] });
 					},
 				})
 				.forResult();
@@ -1357,23 +1344,10 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			const { cost_data: links } = event;
-			await player
-				.chooseUseTarget(
-					get.autoViewAs(
-						{
-							name: links[0][2],
-							nature: links[0][3],
-						},
-						"unsure"
-					),
-					true,
-					false,
-					"nodistance"
-				)
-				.set("oncard", () => {
-					const event = _status.event;
-					event.directHit.addArray(game.players);
-				});
+			await player.chooseUseTarget(get.autoViewAs({ name: links[0][2], nature: links[0][3] }, "unsure"), true, false, "nodistance").set("oncard", () => {
+				const event = _status.event;
+				event.directHit.addArray(game.players);
+			});
 		},
 	},
 	peshuangfeng: {
