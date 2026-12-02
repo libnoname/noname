@@ -5138,15 +5138,9 @@ const skills = {
 			event.result = await player
 				.chooseTarget({
 					prompt: get.prompt2(event.skill),
-					filterTarget: lib.filter.all,
+					filterTarget: lib.filter.notMe,
 					ai(target) {
 						const player = get.player();
-						if (target.getHp() > 2) {
-							return 0;
-						}
-						if (target.getHp() == 2 && player.countCards("h") < 2) {
-							return 0;
-						}
 						return get.damageEffect(target, player, player, "fire");
 					},
 				})
@@ -5156,9 +5150,13 @@ const skills = {
 			const {
 				targets: [target],
 			} = event;
-			player.addTempSkill(`${event.name}_skip`);
-			player.addMark(`${event.name}_skip`, target.getHp(), false);
 			await target.damage({ nature: "fire" });
+			if (!target?.isIn()) return;
+			const xValue = target.getHp();
+			player.addTempSkill(`${event.name}_skip`);
+			player.addMark(`${event.name}_skip`, xValue, false);
+			target.addTempSkill(`${event.name}_targetSkip`, { player: "phaseAfter" });
+			target.addMark(`${event.name}_targetSkip`, xValue, false);
 		},
 		subSkill: {
 			skip: {
@@ -5184,6 +5182,32 @@ const skills = {
 					trigger.cancel();
 				},
 			},
+			targetSkip: {
+				trigger: { player: "phaseAnyBefore" },
+				forced: true,
+				charlotte: true,
+				popup: false,
+				onremove: true,
+				lastDo: true,
+				intro: {
+					name: "焰靖",
+					content(storage, player) {
+						return `即将跳过下回合第${player.countMark("olyanjing_targetSkip")}个阶段，可能是${get.translation(lib.phaseName[player.countMark("olyanjing_targetSkip") - 1])}`;
+					},
+				},
+				filter(event, player) {
+					const evt = event.getParent("phase");
+					const num1 = player.countMark("olyanjing_targetSkip") - 1,
+						num2 = evt.num - player.getHistory("skipped").length;
+					return num1 == num2;
+				},
+				async content(event, trigger, player) {
+					game.log(player, "跳过了", `#g${get.translation(trigger)}`);
+					trigger.cancel();
+					await game.delayx();
+					player.removeSkill(event.name);
+				},
+			},
 		},
 	},
 	olfenyue: {
@@ -5193,7 +5217,7 @@ const skills = {
 		marktext: "☯",
 		intro: {
 			content(storage, player) {
-				return `每回合结束时，若本回合有角色受到过属性伤害，你可以${!storage ? "摸两张牌" : "使用一张【杀】"}`;
+				return `每回合结束时，若本回合你受到过伤害，或有存活角色受到过属性伤害，你可以${!storage ? "摸两张牌" : "使用一张【杀】"}`;
 			},
 		},
 		trigger: {
@@ -5201,7 +5225,7 @@ const skills = {
 		},
 		filter(event, player) {
 			return game.hasGlobalHistory("changeHp", evt => {
-				return evt.getParent()?.name == "damage" && evt.getParent()?.hasNature();
+				return evt.getParent()?.name == "damage" && ((evt.getParent()?.hasNature() && evt.getParent().player?.isIn()) || evt.getParent()?.player === player);
 			});
 		},
 		direct: true,
