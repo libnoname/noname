@@ -22256,7 +22256,7 @@ const skills = {
 	twodcspshichou: {
 		mod: {
 			cardUsable(card, player) {
-				if (get.name(card, player) === "sha" && get.event().skill === "twodcspshichou") {
+				if (get.name(card, player) === "sha" && card.storage?.twodcspshichou) {
 					return Infinity;
 				}
 			},
@@ -22265,6 +22265,7 @@ const skills = {
 		enable: "phaseUse",
 		viewAs: {
 			name: "sha",
+			storage: { twodcspshichou: true },
 		},
 		position: "hes",
 		viewAsFilter(player) {
