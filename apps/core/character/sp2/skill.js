@@ -16076,38 +16076,64 @@ const skills = {
 	},
 	xinfu_zhenxing: {
 		audio: 2,
-		trigger: {
-			player: ["damageEnd", "phaseJieshuBegin"],
-		},
+		trigger: { player: ["damageEnd", "phaseJieshuBegin"] },
+		frequent: true,
 		async content(event, trigger, player) {
 			const cards = get.cards(3);
 			await game.cardsGotoOrdering(cards);
-			await player.viewCards("【镇行】：牌堆顶的三张牌", cards);
-			const suits = cards.map(card => get.suit(card));
-			const selectable = cards.filter(card => suits.filter(suit => suit === get.suit(card)).length === 1);
-			let gains = [];
-			if (selectable.length === 1) {
-				gains = selectable;
-			} else if (selectable.length > 1) {
-				const result = await player
-					.chooseButton({
-						createDialog: ["【镇行】：请选择要获得的牌", selectable],
-						forced: true,
-						ai: button => get.value(button.link),
-					})
-					.forResult();
-				gains = result?.links ?? [];
+			const result = await player
+				.chooseButton({
+					createDialog: ["镇行：请选择要获得的牌", cards],
+					filterButton(button) {
+						const { cards } = get.event();
+						if (cards.some(card => button.link != card && get.suit(card) == get.suit(button.link))) {
+							return false;
+						}
+						return true;
+					},
+					cards,
+					ai: button => get.value(button.link),
+				})
+				.forResult();
+			if (result?.links?.length) {
+				await player.gain({ cards: result.links, animate: "gain2" });
 			}
-			if (gains.length) {
-				await player.gain({ cards: gains, animate: "gain2" });
-			}
-			const rest = cards.filter(card => !gains.includes(card));
+			const rest = cards.filter(card => !result?.links?.includes(card));
 			if (rest.length) {
-				for (const card of rest) {
-					card.addGaintag("eternal_xinfu_qianxin_tag");
-				}
+				player.markAuto(event.name, rest);
+				game.broadcastAll(function () {
+					lib.skill.xinfu_zhenxing.createObserver();
+				});
 				await game.cardsGotoPile(rest, "insert");
 			}
+		},
+		createObserver() {
+			if (!_status.postReconnect.xinfu_zhenxing) {
+				_status.postReconnect.xinfu_zhenxing = [
+					function (list) {
+						lib.skill.xinfu_zhenxing.createObserver();
+					},
+					[],
+				];
+			}
+			ui[`xinfu_zhenxingUpdate`] = new MutationObserver(mutationsList => {
+				for (const mutation of mutationsList) {
+					if (mutation.type === "childList") {
+						mutation.addedNodes.forEach(card => {
+							if (game.hasPlayer(current => current.getStorage("xinfu_zhenxing").includes(card))) {
+								game.broadcastAll(card => {
+									card.addGaintag("xinfu_qianxin_tag");
+								}, card);
+							}
+						});
+						mutation.removedNodes.forEach(card => {
+							game.filterPlayer(current => current.getStorage("xinfu_zhenxing").includes(card)).forEach(current => current.unmarkAuto("xinfu_zhenxing", [card]));
+						});
+					}
+				}
+			});
+			const config = { childList: true, subtree: false };
+			ui[`xinfu_zhenxingUpdate`].observe(ui.cardPile, config);
 		},
 	},
 	xinfu_qianxin: {
@@ -16117,14 +16143,20 @@ const skills = {
 		usable: 1,
 		onChooseToUse(event) {
 			if (!game.online) {
-				event.set("qianxinAvailable", !Array.from(ui.cardPile.childNodes).some(card => card.hasGaintag("eternal_xinfu_qianxin_tag")));
+				event.set("qianxinAvailable", !Array.from(ui.cardPile.childNodes).some(card => card.hasGaintag("xinfu_qianxin_tag")));
 			}
 		},
 		filter(event) {
-			return event.qianxinAvailable;
+			return event.qianxinAvailable && game.hasPlayer(current => current.hasCards("h"));
 		},
+		filterTarget(card, player, target) {
+			return target.hasCards("h");
+		},
+		selectTarget: -1,
+		multitarget: true,
+		multiline: true,
 		async content(event, trigger, player) {
-			const targets = game.filterPlayer().sortBySeat();
+			const targets = event.targets.sortBySeat();
 			const result = await player
 				.chooseCardOL({
 					list: targets,
@@ -16144,64 +16176,70 @@ const skills = {
 			if (!lose_list.length) {
 				return;
 			}
-			for (const [, card] of lose_list) {
-				card.addGaintag("eternal_xinfu_qianxin_tag");
-			}
+			player.markAuto(
+				"xinfu_zhenxing",
+				lose_list.map(list => list[1])
+			);
+			game.broadcastAll(function () {
+				lib.skill.xinfu_zhenxing.createObserver();
+			});
 			for (const [target, card] of lose_list) {
 				const pile = ui.cardPile;
 				const half = Math.max(1, Math.floor(pile.childElementCount / 2));
 				const index = Math.floor(Math.random() * half);
 				await target.lose({ cards: [card], position: pile }).set("insert_index", (event, card) => pile.childNodes[index + event.cards.indexOf(card)] ?? null);
 			}
-			game.log(player, "令所有角色各将一张手牌置于牌堆上半部分，称为“信”");
 			await game.delayx();
 		},
 		ai: {
-			order: 1,
-			result: {
-				player: 1,
-			},
+			order: 6,
+			result: { player: 1 },
 		},
 		subSkill: {
-			dis: {
+			effect: {
 				mod: {
 					maxHandcard(player, num) {
-						return num - player.countMark("xinfu_qianxin_dis");
+						return num - player.countMark("xinfu_qianxin_effect");
 					},
 				},
 				charlotte: true,
 				onremove: true,
+				intro: { content: "本回合手牌上限-#" },
 			},
 			gain: {
 				audio: "xinfu_qianxin",
-				trigger: {
-					global: ["gainAfter", "loseAsyncAfter"],
-				},
-				filter(event, player) {
-					return game.hasPlayer(current => event.getg?.(current)?.some(card => card.hasGaintag("eternal_xinfu_qianxin_tag")));
+				trigger: { global: ["gainAfter", "loseAsyncAfter"] },
+				getIndex(event, player) {
+					return game
+						.filterPlayer(current => {
+							if (!event.getg?.(current)?.some(card => card.hasGaintag("xinfu_qianxin_tag"))) {
+								return false;
+							}
+							return current !== player || player.countCards("h") < 4;
+						})
+						.sortBySeat();
 				},
 				forced: true,
+				locked: false,
 				async content(event, trigger, player) {
-					const gainers = game.filterPlayer(current => trigger.getg?.(current)?.some(card => card.hasGaintag("eternal_xinfu_qianxin_tag")));
-					for (const current of gainers) {
-						if (current === player) {
-							await player.drawTo(4);
-							const target = _status.currentPhase;
-							if (target?.isIn()) {
-								const result = await player
-									.chooseBool({
-										prompt: `是否令${get.translation(target)}本回合手牌上限-2？`,
-										ai: () => true,
-									})
-									.forResult();
-								if (result?.bool) {
-									target.addTempSkill("xinfu_qianxin_dis");
-									target.addMark("xinfu_qianxin_dis", 2, false);
-								}
+					if (event.indexedData === player) {
+						await player.drawTo(4);
+						const target = _status.currentPhase;
+						if (target?.isIn()) {
+							const result = await player
+								.chooseBool({
+									prompt: `是否令${get.translation(target)}本回合手牌上限-2？`,
+									choice: get.attitude(player, target) < 0,
+								})
+								.forResult();
+							if (result?.bool) {
+								player.line(target, "green");
+								target.addTempSkill("xinfu_qianxin_effect");
+								target.addMark("xinfu_qianxin_effect", 2, false);
 							}
-						} else {
-							await player.draw(1);
 						}
+					} else {
+						await player.draw(1);
 					}
 				},
 			},
