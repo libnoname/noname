@@ -3330,7 +3330,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 
 		for (const card of cards[1]) {
 			const vcard = card[card.cardSymbol];
-			if (card.isViewAsCard && get.info(vcard, false).destroy) {
+			if (card.isViewAsCard && get.dynamicVariable(get.info(vcard, false).destroy, card, "equip", player, event)) {
 				continue;
 			}
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
@@ -3340,7 +3340,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 		}
 		for (const card of cards[0]) {
 			const vcard = card[card.cardSymbol];
-			if (card.isViewAsCard && get.info(vcard, false).destroy) {
+			if (card.isViewAsCard && get.dynamicVariable(get.info(vcard, false).destroy, card, "equip", target, event)) {
 				continue;
 			}
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
