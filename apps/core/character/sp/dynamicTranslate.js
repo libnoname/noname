@@ -10,7 +10,7 @@ const dynamicTranslates = {
 		} else {
 			yin = `<span class=bluetext>${yin}</span>`;
 		}
-		const start = "转换技，每回合结束时，若本回合有角色受到过属性伤害，你可以：",
+		const start = "转换技，每回合结束时，若本回合你受到过伤害或有存活角色受到过属性伤害，你可以：",
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
