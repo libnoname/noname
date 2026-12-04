@@ -5154,9 +5154,9 @@ const skills = {
 			if (!target?.isIn()) return;
 			const xValue = target.getHp();
 			player.addTempSkill(`${event.name}_skip`);
-			player.addMark(`${event.name}_skip`, xValue, false);
+			player.setMark(`${event.name}_skip`, xValue, false);
 			target.addTempSkill(`${event.name}_targetSkip`, { player: "phaseAfter" });
-			target.addMark(`${event.name}_targetSkip`, xValue, false);
+			target.setMark(`${event.name}_targetSkip`, xValue, false);
 		},
 		subSkill: {
 			skip: {
@@ -5197,6 +5197,7 @@ const skills = {
 				},
 				filter(event, player) {
 					const evt = event.getParent("phase");
+					if (!evt.player === player) return;
 					const num1 = player.countMark("olyanjing_targetSkip") - 1,
 						num2 = evt.num - player.getHistory("skipped").length;
 					return num1 == num2;
@@ -5247,14 +5248,7 @@ const skills = {
 			} else {
 				await player
 					.chooseToUse({
-						prompt: get.prompt(event.name),
-						prompt2: get.skillInfoTranslation(event.name, player, false),
-						filterCard(card, player) {
-							if (get.itemtype(card) != "card" || get.name(card) != "sha") {
-								return false;
-							}
-							return lib.filter.filterCard.call(this, card, player);
-						},
+						prompt: get.prompt2(event.name),
 					})
 					.set("onresult", result => {
 						const player = get.player();
