@@ -46472,10 +46472,9 @@ const skills = {
 		},
 	},
 	guanchong: {
+		audio: 2,
 		locked: true,
-		trigger: {
-			global: ["gainEnd", "loseAsyncEnd"],
-		},
+		trigger: { global: ["gainEnd", "loseAsyncEnd"] },
 		usable: 1,
 		filter(event, player) {
 			const evt = event.getParent("phaseDraw");
@@ -46539,11 +46538,7 @@ const skills = {
 					forced: true,
 				});
 			} else {
-				const card = get.cardPile(card => get.type2(card) === type, void 0, "random");
-				if (!card) {
-					return;
-				}
-				await player.gain([card], "gain2");
+				await player.draw();
 			}
 			player.addMark("guanchong", 1, false);
 		},
@@ -46554,19 +46549,16 @@ const skills = {
 				}
 			},
 		},
-		intro: {
-			content: "手牌点数+#",
-		},
+		intro: { content: "手牌点数+#" },
 	},
 	chanchu: {
-		trigger: {
-			player: "phaseBegin",
-		},
+		audio: 2,
+		trigger: { player: "phaseBegin" },
 		forced: true,
 		async content(event, trigger, player) {
 			const targets = game.filterPlayer().sortBySeat();
 			const result = await player
-				.chooseCardOL(targets, "he", true, "谗黜：选择弃置一张牌", (card, player) => {
+				.chooseCardOL(targets, "h", true, "谗黜：选择弃置一张手牌", (card, player) => {
 					return lib.filter.cardDiscardable(card, player, "chanchu");
 				})
 				.set("ai", get.unuseful)
@@ -46584,7 +46576,7 @@ const skills = {
 			await game.loseAsync({ lose_list }).setContent("discardMultiple");
 			let count = 0;
 			const target_group = [[], []];
-			const cards = [];
+			let cards = [];
 			for (const [target, [card]] of lose_list) {
 				if (!card) {
 					continue;
@@ -46593,7 +46585,7 @@ const skills = {
 				const result2 = await target
 					.chooseControl({
 						controls: ["支持", "反对"],
-						prompt: `是否支持${get.translation(player)}`,
+						prompt: `谗黜：是否支持${get.translation(player)}`,
 						choice: get.attitude(target, player) > 0 ? 0 : 1,
 					})
 					.forResult();
@@ -46611,16 +46603,19 @@ const skills = {
 				game.log(target_group[1], "选择反对");
 			}
 			await game.delayx(1);
-			if (count < 0) {
+			if (count <= 0) {
 				await player.loseHp();
-				await player.gain(cards.filterInD("d"), "gain2");
+				cards = cards.filterInD("d");
+				if (cards.length) {
+					await player.gain(cards.filter(card => !cards.some(cardx => get.number(cardx) > get.number(card))), "gain2");
+				}
 			} else {
 				const result3 = await player
 					.chooseTarget({
-						prompt: "请选择任意名其他角色",
-						prompt2: "令任意名其他角色失去1点体力并随机获得这些角色各1张牌",
-						selectTarget: [0, game.countPlayer(current => current !== player)],
-						filterTarget: (_, player, target) => player !== target,
+						prompt: "谗黜",
+						prompt2: "令至多三名其他角色失去1点体力并随机获得这些角色各1张牌",
+						selectTarget: [0, 3],
+						filterTarget: lib.filter.notMe,
 						ai: target => -get.attitude2(target),
 						forced: true,
 					})
