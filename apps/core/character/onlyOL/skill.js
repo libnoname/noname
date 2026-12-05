@@ -1812,7 +1812,7 @@ const skills = {
 	},
 	//OL界朱然 by WeiqiaoCode
 	oldanshou: {
-		audio: "xindanshou",
+		audio: 2,
 		enable: "phaseUse",
 		filter(event, player) {
 			return player.hasCards("he") && lib.skill.oldanshou.getChoices(player).length > 0;
