@@ -1,7 +1,5 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
-const potkuangguAchieveInfo = `你对距离1以内的一名角色造成伤害后，可以选择一项：1.回复1点体力；2.摸一张牌；3.${get.poptip("rule_beishui")}：弃置一张牌并令你此阶段使用【杀】的次数+1。`;
-
 const translates = {
 	pot_zhaoyun: "势赵云",
 	pot_zhaoyun_prefix: "势",
@@ -139,7 +137,7 @@ const translates = {
 	potwanglie: "往烈",
 	potwanglie_info: "出牌阶段开始时，你可以选择一张手牌，你此阶段使用此牌无距离限制且不可被响应，且你使用此牌结算结束后，你于此阶段不能对其他角色使用牌。",
 	pothongyi: "弘毅",
-	pothongyi_info: "锁定技，①游戏开始时，你获得3枚“毅”标记；当你造成或受到一点伤害后，你获得1枚“毅”标记；你至多拥有5个“毅”标记。②准备阶段，你选择一项，并于结束阶段执行另一项：1.摸X张牌（X为你当前拥有的“毅”标记数）；2.移去所有“毅”标记。",
+	pothongyi_info: "锁定技。①游戏开始时，你获得3枚“毅”标记；当你造成或受到一点伤害后，你获得1枚“毅”标记；你至多拥有5个“毅”标记。②准备阶段，你选择一项，并于结束阶段执行另一项：1.摸X张牌（X为你当前拥有的“毅”标记数）；2.移去所有“毅”标记。",
 	pothongyi_append: `<span style="font-family: yuanli"><li>该技能为海外版</span>`,
 	pangxi: "势庞羲",
 	pangxi_prefix: "势",
@@ -200,7 +198,7 @@ const translates = {
 	pot_weiyan: "势魏延",
 	pot_weiyan_prefix: "势",
 	potzhongao: "忠傲",
-	potzhongao_info: `使命技，①游戏开始时，你获得${get.poptip("potkuanggu")}。②成功：你杀死一名角色后，升级${get.poptip("potkuanggu")}为${get.poptip({ type: "skill", name: "狂骨·二级", info: potkuangguAchieveInfo })}，然后若你本阶段使用的牌数：小于因${get.poptip("potzhuangshi")}弃置的牌数，摸一张牌；小于因${get.poptip("potzhuangshi")}失去的体力值，回复1点体力（体力值已满则改为摸一张牌）。③失败：你进入濒死，或你未于出牌阶段开始时执行${get.poptip("potzhuangshi")}，失去${get.poptip("potzhuangshi")}并获得${get.poptip("kunfen")}。`,
+	potzhongao_info: `使命技，①游戏开始时，你获得${get.poptip("potkuanggu")}。②成功：你杀死一名角色后，升级${get.poptip("potkuanggu")}为${get.poptip("potkuanggu_pot_weiyan_achieve")}，然后若你本阶段使用的牌数：小于因${get.poptip("potzhuangshi")}弃置的牌数，摸一张牌；小于因${get.poptip("potzhuangshi")}失去的体力值，回复1点体力（体力值已满则改为摸一张牌）。③失败：你进入濒死，或你未于出牌阶段开始时执行${get.poptip("potzhuangshi")}，失去${get.poptip("potzhuangshi")}并获得${get.poptip("kunfen")}。`,
 	potzhuangshi: "壮誓",
 	potzhuangshi_info: "出牌阶段开始时，你可以执行任意项：1.弃置任意张手牌，令你此阶段使用的前等量张牌无距离限制且不可被响应；2.失去任意点体力，令你此阶段使用的前等量张牌不计入次数限制。",
 	potzhuangshi_tag: "已选择弃置",
@@ -209,7 +207,7 @@ const translates = {
 	potkuanggu: "狂骨",
 	potkuanggu_info: "你对距离1以内的一名角色造成伤害后，可以选择一项：1.回复1点体力；2.摸一张牌。",
 	potkuanggu_pot_weiyan_achieve: "狂骨·二级",
-	potkuanggu_pot_weiyan_achieve_info: potkuangguAchieveInfo,
+	potkuanggu_pot_weiyan_achieve_info: `你对距离1以内的一名角色造成伤害后，可以选择一项：1.回复1点体力；2.摸一张牌；3.${get.poptip("rule_beishui")}：弃置一张牌并令你此阶段使用【杀】的次数+1。`,
 	pot_lusu: "势鲁肃",
 	pot_lusu_prefix: "势",
 	pothaoshi: "好施",

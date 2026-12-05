@@ -23399,6 +23399,9 @@ const skills = {
 		filterCard(card, player) {
 			return player.getStorage("dcyitong").includes(get.suit(card));
 		},
+		viewAsFilter(player) {
+			return player.hasCards("hes", card => player.getStorage("dcyitong").includes(get.suit(card)));
+		},
 		viewAs: {
 			name: "jiu",
 			storage: { dcpeiniang: true },

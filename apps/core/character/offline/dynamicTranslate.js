@@ -28,7 +28,7 @@ const dynamicTranslates = {
 	},
 	huamao_wushen(player, skill) {
 		const suit = get.translation(get.info("wxdl_huamao").getSuit(player, skill));
-		return `锁定技，①你的${suit}手牌均视为【杀】。②你使用${suit}【杀】无距离和次数限制且不可被响应。`;
+		return `锁定技。①你的${suit}手牌均视为【杀】。②你使用${suit}【杀】无距离和次数限制且不可被响应。`;
 	},
 	huamao_liushi(player, skill) {
 		const suit = get.translation(get.info("wxdl_huamao").getSuit(player, skill));
@@ -72,7 +72,7 @@ const dynamicTranslates = {
 	},
 	huamao_jiyu(player, skill) {
 		const suit = get.translation(get.info("wxdl_huamao").getSuit(player, skill));
-		return `出牌阶段限一次，你可以令一名角色弃置一张手牌。若如此做，你不能使用与之相同花色的牌，直到回合结束。若其以此法弃置的牌为${suit}，你翻面并令其失去1点体力。若你有未被${get.poptip("huamao_jiyu")}限制的手牌，则你可以继续发动此技能，但不能选择本回合已经选择过的目标。`;
+		return `出牌阶段限一次，你可以令一名角色弃置一张手牌。若如此做，你不能使用与之相同花色的牌，直到回合结束。若其以此法弃置的牌为${suit}，你翻面并令其失去1点体力。若你有未被此技能限制的手牌，则你可以继续发动此技能，但不能选择本回合已经选择过的目标。`;
 	},
 	huamao_luoying(player, skill) {
 		const suit = get.translation(get.info("wxdl_huamao").getSuit(player, skill));
@@ -88,7 +88,7 @@ const dynamicTranslates = {
 	},
 	huamao_ninghan(player, skill) {
 		const suit = get.translation(get.info("wxdl_huamao").getSuit(player, skill));
-		return `锁定技，①所有角色手牌中的${suit}【杀】均视为冰【杀】。②当一名角色受到冰冻伤害后，你将造成此伤害的牌对应的实体牌置入“城”。`;
+		return `锁定技。①所有角色手牌中的${suit}【杀】均视为冰【杀】。②当一名角色受到冰冻伤害后，你将造成此伤害的牌对应的实体牌置入“城”。`;
 	},
 	eu_zhitong(player) {
 		const bool = player.storage.eu_zhitong;

@@ -4,7 +4,7 @@ const dynamicTranslates = {
 	olzhuohun(player, skill) {
 		const bool = player.storage[skill];
 		if (bool) {
-			return `你的回合内：你的【闪】均视为【杀】；一名角色的勾玉首次变为一个颜色后，你将手牌摸至体力上限，并执行对应效果：绿色，其本回合摸牌改为从牌堆获得等量【杀】；黄色，其本回合非锁定技失效；红色，若无角色处于濒死状态，其失去所有体力。`
+			return `你的回合内：你的【闪】均视为【杀】；一名角色的勾玉首次变为一个颜色后，你将手牌摸至体力上限，并执行对应效果：绿色，其本回合摸牌改为从牌堆获得等量【杀】；黄色，其本回合非锁定技失效；红色，若无角色处于濒死状态，其失去所有体力。`;
 		}
 		return lib.translate[skill + "_info"];
 	},
@@ -39,14 +39,14 @@ const dynamicTranslates = {
 	},
 	olsbzhijue(player) {
 		const bool = player.storage.olsbzhijue;
-		let yang = "出牌阶段，你可将牌堆顶的一张牌当【火攻】使用",
+		let yang = "将牌堆顶的一张牌当【火攻】使用",
 			yin = "将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后可视为使用其中一张基本牌或普通锦囊牌";
 		if (bool) {
 			yin = `<span class='bluetext'>${yin}</span>`;
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，",
+		let start = "转换技，出牌阶段，你可以：",
 			end = `。若你以此法未造成伤害，你令${get.poptip("olsbzhitian")}可见牌与观看牌数-1（至少减至1），然后你摸两张牌。`;
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -58,7 +58,7 @@ const dynamicTranslates = {
 			}
 			str += i;
 		}
-		str += `然后本回合结束时你摸X张牌，若未满足选择的条件，则删除此选项（X为你最后一次发动${get.poptip("olsbjinming")}选择的选项序号）。`;
+		str += `然后本回合结束时你摸X张牌，若未满足选择的条件，则删除此选项（X为你最后一次发动此技能选择的选项序号）。`;
 		return str;
 	},
 	old_oljiaozhao(player) {
