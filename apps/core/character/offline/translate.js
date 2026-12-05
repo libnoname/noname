@@ -1,6 +1,14 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	ps_devil_pangtong: "★魔庞统",
+	ps_devil_pangtong_prefix: "★|魔",
+	psptranjin: "燃烬",
+	psptranjin_info: "你的回合开始时，你可横置任意名角色，然后选择一项：1.摸未横置角色数张牌；2.对一名未横置角色造成X点火焰伤害（X为你的体力值）。",
+	psfengxi: "凤息",
+	psfengxi_info: "锁定技，每轮限一次，当你进入濒死状态时，你将体力值和手牌数调整至与场上横置角色相同。",
+	psyinfen: "隐焚",
+	psyinfen_info: "限定技，一名角色造成属性伤害时，你可令此伤害在未横置的角色间传导（每名角色至多传导一次）。",
 	wxdl_old_zhonghui: "牢钟会",
 	wxdl_old_zhonghui_prefix: "牢",
 	wxdlzhenggong: "争功",

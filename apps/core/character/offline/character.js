@@ -1,4 +1,11 @@
 const characters = {
+	ps_devil_pangtong: {
+		sex: "male",
+		group: "devil",
+		hp: 3,
+		maxHp: 9,
+		skills: ["psptranjin", "psfengxi", "psyinfen"],
+	},
 	wxdl_old_zhonghui: {
 		sex: "male",
 		group: "wei",
