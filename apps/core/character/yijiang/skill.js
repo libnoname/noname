@@ -28,7 +28,6 @@ const skills = {
 					return button.link !== 0 || get.event().bool1;
 				},
 				selectButton: [1, 2],
-				forced: true,
 				ai(button) {
 					const player = get.player();
 					const event = get.event().getTrigger();
@@ -978,7 +977,6 @@ const skills = {
 			const next = player.chooseButton({
 				createDialog: ["奔袭：请选择一至两项", [list.slice(0, 2), "tdnodes"], [list.slice(2, 4), "tdnodes"]],
 			});
-			next.set("forced", true);
 			next.set("selectButton", [1, 2]);
 			next.set("filterButton", button => {
 				if (button.link == 0) {
