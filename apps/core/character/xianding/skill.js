@@ -2442,10 +2442,9 @@ const skills = {
 		},
 	},
 	dcsbzhubo: {
+		audio: 2,
 		usable: 1,
-		trigger: {
-			global: ["damageBegin1", "damageBegin3"],
-		},
+		trigger: { global: ["damageBegin1", "damageBegin3"] },
 		filter(event, player, name) {
 			const target = name === "damageBegin1" ? event.source : event.player;
 			if (!target?.isIn() || target.isPhaseUsing()) {
@@ -2501,12 +2500,11 @@ const skills = {
 		},
 	},
 	dcsbqijue: {
+		audio: 2,
 		limited: true,
 		skillAnimation: true,
 		animationColor: "gray",
-		trigger: {
-			global: "dying",
-		},
+		trigger: { global: "dying" },
 		check(event, player) {
 			return get.attitude(player, event.player) > 0;
 		},
