@@ -198,7 +198,7 @@ const translates = {
 	clandandao: "耽道",
 	clandandao_info: "锁定技，每名角色首次判定后，你的体力上限+1。",
 	clanqingli: "清励",
-	clanqingli_info: "锁定技，每回合结束时，你将手牌摸至已损失体力值（至多摸至5）。",
+	clanqingli_info: "锁定技，每回合结束时，你将手牌摸至X（X为你的已损失体力值，且至多为5）。",
 	clan_yangzhong: "族杨众",
 	clan_yangzhong_prefix: "族",
 	clanjuetu: "绝途",
