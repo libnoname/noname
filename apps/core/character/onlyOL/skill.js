@@ -1046,8 +1046,7 @@ const skills = {
 	},
 	//界刘封
 	olxiansi: {
-		audio: 4,
-		logAudio: () => 2,
+		audio: 2,
 		trigger: { player: "phaseZhunbeiBegin" },
 		filter(event, player) {
 			return game.hasPlayer(current => current.hasCards("he"));
@@ -1127,14 +1126,10 @@ const skills = {
 			content: "expansion",
 			markcount: "expansion",
 		},
-		ai: {
-			threaten: 2,
-		},
+		ai: { threaten: 2 },
 		subSkill: {
 			x: {},
 			sha: {
-				audio: "olxiansi",
-				logAudio: () => ["olxiansi3.mp3", "olxiansi4.mp3"],
 				enable: "chooseToUse",
 				viewAs: {
 					name: "sha",
@@ -1840,7 +1835,11 @@ const skills = {
 				return;
 			}
 			const controls = choices.map(choice => choice[0]);
-			const controlResult = await player.chooseControl(controls).set("prompt", "胆守：请选择一项").set("ai", () => get.event().controls[0]).forResult();
+			const controlResult = await player
+				.chooseControl(controls)
+				.set("prompt", "胆守：请选择一项")
+				.set("ai", () => get.event().controls[0])
+				.forResult();
 			const choice = choices.find(item => item[0] == controlResult.control);
 			if (!choice) {
 				return;
