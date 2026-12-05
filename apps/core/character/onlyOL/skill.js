@@ -22,21 +22,33 @@ const skills = {
 				return;
 			}
 			const hs = target.getCards("h");
-			if (!hs.length) {
-				return;
+			let result;
+			if (hs.length) {
+				result =
+					hs.length == 1
+						? { bool: true, cards: hs }
+						: await target
+								.chooseCard({
+									position: "h",
+									forced: true,
+									prompt: `权计：将一张手牌作为“权”置于${get.translation(player)}武将牌上`,
+								})
+								.forResult();
+				if (result?.bool && result?.cards?.length) {
+					await player.addToExpansion({ cards: result.cards, source: target, animate: "give", gaintag: [event.name] });
+				}
 			}
-			const result =
-				hs.length == 1
-					? { bool: true, cards: hs }
-					: await target
-							.chooseCard({
-								position: "h",
-								forced: true,
-								prompt: `权计：将一张牌作为“权”置于${get.translation(player)}武将牌上`,
-							})
-							.forResult();
-			if (result?.bool && result?.cards?.length) {
-				await player.addToExpansion({ cards: result.cards, source: target, animate: "give", gaintag: [event.name] });
+			if (player.isMaxHandcard() && player.hasCards("h")) {
+				result = await player
+					.chooseCard({
+						position: "h",
+						forced: true,
+						prompt: `权计：将一张手牌作为“权”置于武将牌上`,
+					})
+					.forResult();
+				if (result?.bool && result?.cards?.length) {
+					await player.addToExpansion({ cards: result.cards, source: player, animate: "give", gaintag: [event.name] });
+				}
 			}
 		},
 		intro: {
@@ -90,9 +102,7 @@ const skills = {
 		animationColor: "thunder",
 		audio: 2,
 		juexingji: true,
-		trigger: {
-			global: "phaseZhunbeiBegin",
-		},
+		trigger: { global: "phaseZhunbeiBegin" },
 		forced: true,
 		derivation: "olpaiyi",
 		filter(event, player) {
@@ -114,9 +124,7 @@ const skills = {
 			await player.loseMaxHp();
 			await player.addSkills("olpaiyi");
 		},
-		ai: {
-			combo: "olquanji",
-		},
+		ai: { combo: "olquanji" },
 	},
 	olpaiyi: {
 		enable: "phaseUse",
@@ -125,11 +133,16 @@ const skills = {
 			return player.hasSkill("olpaiyi_twice") ? 2 : 1;
 		},
 		filter(event, player) {
-			return player.countExpansions("olquanji") > 0;
+			return player.hasExpansions("olquanji");
 		},
 		chooseButton: {
 			dialog(event, player) {
 				return ui.create.dialog("排异", player.getExpansions("olquanji"), "hidden");
+			},
+			select() {
+				const player = get.player();
+				const num = Math.ceil(player.countExpansions("olquanji") / 2);
+				return num;
 			},
 			backup(links, player) {
 				return {
@@ -139,7 +152,7 @@ const skills = {
 						return false;
 					},
 					selectCard: -1,
-					card: links[0],
+					cards: links,
 					delay: false,
 					content: lib.skill.olpaiyi.contentx,
 					ai: {
@@ -164,8 +177,8 @@ const skills = {
 		},
 		async contentx(event, trigger, player) {
 			const { target } = event;
-			const card = lib.skill.olpaiyi_backup.card;
-			await player.loseToDiscardpile(card);
+			const cards = lib.skill.olpaiyi_backup.cards;
+			await player.loseToDiscardpile(cards);
 			const result = await player
 				.chooseControl({
 					prompt: `权计：令${get.translation(target)}摸两张牌或对其造成一点伤害`,
@@ -1046,8 +1059,7 @@ const skills = {
 	},
 	//界刘封
 	olxiansi: {
-		audio: 4,
-		logAudio: () => 2,
+		audio: 2,
 		trigger: { player: "phaseZhunbeiBegin" },
 		filter(event, player) {
 			return game.hasPlayer(current => current.hasCards("he"));
@@ -1127,14 +1139,10 @@ const skills = {
 			content: "expansion",
 			markcount: "expansion",
 		},
-		ai: {
-			threaten: 2,
-		},
+		ai: { threaten: 2 },
 		subSkill: {
 			x: {},
 			sha: {
-				audio: "olxiansi",
-				logAudio: () => ["olxiansi3.mp3", "olxiansi4.mp3"],
 				enable: "chooseToUse",
 				viewAs: {
 					name: "sha",
@@ -1812,7 +1820,7 @@ const skills = {
 	},
 	//OL界朱然 by WeiqiaoCode
 	oldanshou: {
-		audio: "xindanshou",
+		audio: 2,
 		enable: "phaseUse",
 		filter(event, player) {
 			return player.hasCards("he") && lib.skill.oldanshou.getChoices(player).length > 0;
@@ -1840,7 +1848,11 @@ const skills = {
 				return;
 			}
 			const controls = choices.map(choice => choice[0]);
-			const controlResult = await player.chooseControl(controls).set("prompt", "胆守：请选择一项").set("ai", () => get.event().controls[0]).forResult();
+			const controlResult = await player
+				.chooseControl(controls)
+				.set("prompt", "胆守：请选择一项")
+				.set("ai", () => get.event().controls[0])
+				.forResult();
 			const choice = choices.find(item => item[0] == controlResult.control);
 			if (!choice) {
 				return;
