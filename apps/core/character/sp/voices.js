@@ -1,4 +1,9 @@
 export default {
+	"#olshilun1": "君之才学，不过吾口中三五字评耳。",
+	"#olshilun2": "月旦雅评，观行辨心，以定一世之论。",
+	"#olzhuoming1": "天下方乱，吾欲濯君清名，以彰道业。",
+	"#olzhuoming2": "荐之如龙之升，恶之似堕于渊。",
+	"#ol_xushao:die": "一言难尽天下事，此身去后，谁复月旦评？",
 	"#olhuaguang1": "沧海三变，桑田九迁，世事之易，惟不改此心。",
 	"#olhuaguang2": "莲华施济惠，善恶自昭明。",
 	"#ol_sunhanhua:die": "天有寒暑，人有死生，道本如是。",

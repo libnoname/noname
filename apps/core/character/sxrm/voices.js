@@ -1,4 +1,9 @@
 const voices = {
+	"#sxrmchanyu1": "若无君侯镇此，吴人何以安此隅？",
+	"#sxrmchanyu2": "我辈欲眠卧榻，皆仰君侯鼻息。",
+	"#sxrmcongfeng1": "议本豪族，又赘孙氏，何谓之无能之辈？",
+	"#sxrmcongfeng2": "议得重任，此来陆口，实江东再无人矣！",
+	"#sxrm_luxun:die": "君侯逢战则胜，非吾等鼠辈能敌……",
 	"#sxrmyinmou1": "权子若想娶我，聘礼当为江东！",
 	"#sxrmyinmou2": "尔等倾服我父，何不拱手臣服？",
 	"#sxrmquchi1": "犬儿得虎女？梦中亦休要思！",
