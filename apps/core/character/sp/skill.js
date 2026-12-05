@@ -7248,9 +7248,8 @@ const skills = {
 	},
 	//OL蔡贞姬
 	olkedi: {
-		trigger: {
-			player: "useCardAfter",
-		},
+		audio: 2,
+		trigger: { player: "useCardAfter" },
 		filter(event, player) {
 			if (!player.hasHistory("lose", evtx => evtx?.hs?.length && (evtx.relatedEvent || evtx.getParent()) == event)) {
 				return false;
@@ -7308,9 +7307,8 @@ const skills = {
 		},
 	},
 	olcunze: {
-		trigger: {
-			player: "phaseJieshuBegin",
-		},
+		audio: 2,
+		trigger: { player: "phaseJieshuBegin" },
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseTarget(get.prompt2(event.skill))
