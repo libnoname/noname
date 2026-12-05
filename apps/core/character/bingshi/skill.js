@@ -1297,6 +1297,14 @@ const skills = {
 		},
 	},
 	potpoxi: {
+		onChooseTarget(event, player) {
+			event.targetprompt2.add(target => {
+				if (event.getParent(2).name !== "potpoxi" || !target.classList.contains("selectable") || target.countCards("h") > player.countCards("h")) {
+					return;
+				}
+				return "不可响应";
+			});
+		},
 		audio: 2,
 		locked: true,
 		trigger: {
@@ -1316,17 +1324,15 @@ const skills = {
 			if (!cards.length) {
 				return;
 			}
-			const result =
-				cards.length > 1
-					? await player
-							.chooseButton({
-								createDialog: ["迫袭：选择使用一张【杀】", cards],
-								forced: true,
-								ai: button => get.player().getUseValue(button.link, false, false),
-							})
-							.forResult()
-					: { bool: true, links: cards };
-			if (result.bool) {
+			const result = await player
+				.chooseButton({
+					createDialog: ["迫袭：选择使用一张【杀】", cards],
+					forced: true,
+					ai: button => get.player().getUseValue(button.link, false, false),
+				})
+				.set("direct", true)
+				.forResult();
+			if (result?.bool) {
 				const card = result.links[0];
 				await player
 					.chooseUseTarget({
