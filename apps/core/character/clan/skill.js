@@ -1971,15 +1971,13 @@ const skills = {
 				}
 			}
 			if (event.cost_data) {
-				await player.chooseToDiscard({ selectCard: event.cost_data, forced: true, position: "he" });
+				await player.chooseToDiscard({ selectCard: event.cost_data, forced: true, position: "he", allowChooseAll: true });
 			}
 		},
 	},
 	clanyingxiang: {
 		audio: 3,
-		trigger: {
-			player: "phaseJieshuBegin",
-		},
+		trigger: { player: "phaseJieshuBegin" },
 		filter(event, player) {
 			return game.hasPlayer(current => player.canCompare(current));
 		},
@@ -1995,6 +1993,7 @@ const skills = {
 						return player.canCompare(target);
 					},
 					ai1(button) {
+						const player = get.player();
 						const card = player.getCards("h").maxBy(
 							card => {
 								return get.number(card);
@@ -2027,17 +2026,11 @@ const skills = {
 			game.log(player, "声明的牌名为", `#y${get.translation(name)}`);
 			player.chat(get.translation(name));
 			const result = await player.chooseToCompare(target).forResult();
-			if (!result.player || !result.target) {
-				return;
+			const card = new lib.element.VCard({ name: name, isCard: true });
+			if (result?.winner?.isIn() && result.winner.hasUseTarget(card)) {
+				await result.winner.chooseUseTarget({ card });
 			}
-			if (!result.tie) {
-				const winner = result.bool ? player : target,
-					card = new lib.element.VCard({ name: name, isCard: true });
-				if (winner.hasUseTarget(card)) {
-					await winner.chooseUseTarget({ card });
-				}
-			}
-			const cards = [result.player, result.target];
+			const cards = [result?.player, result?.target];
 			const available = cards.filterInD("od");
 			if (available.length) {
 				await player.gain({ cards: available, animate: "gain2" });
@@ -2055,23 +2048,21 @@ const skills = {
 					}
 					return true;
 				});
-				const result2 =
-					skills.length > 1
-						? await player
-								.chooseButton(["迎乡：失去一个技能", [skills, "skill"]], true)
-								.set("ai", button => {
-									const { link } = button;
-									const info = get.info(link);
-									if (info?.ai?.neg || info?.ai?.halfneg) {
-										return 3;
-									}
-									return ["clanyingxiang", "clanxumin"].indexOf(link) + 1;
-								})
-								.forResult()
-						: {
-								bool: true,
-								links: skills,
-							};
+				if (!skills.length) {
+					return;
+				}
+				const result2 = await player
+					.chooseButton(["迎乡：失去一个技能", [skills, "skill"]], true)
+					.set("ai", button => {
+						const { link } = button;
+						const info = get.info(link);
+						if (info?.ai?.neg || info?.ai?.halfneg) {
+							return 3;
+						}
+						return ["clanyingxiang", "clanxumin"].indexOf(link) + 1;
+					})
+					.set("direct", true)
+					.forResult();
 				if (result2?.bool && result2?.links?.length) {
 					await player.removeSkills(result2.links);
 				}
