@@ -6450,10 +6450,7 @@ const skills = {
 			next.forceDie = true;
 			trigger.after.push(next);
 			next.setContent(async (event, trigger, player) => {
-				if (
-					player.isIn() &&
-					player.getHistory("sourceDamage", evt => evt.getParent(2) === event.parent).length > 0
-				) {
+				if (player.isIn() && player.getHistory("sourceDamage", evt => evt.getParent(2) === event.parent).length > 0) {
 					player.loseHp();
 				}
 				game.setNature(event.card, [], true);
@@ -8588,6 +8585,10 @@ const skills = {
 			if (event.getParent().triggeredTargets3.length > 1) {
 				return false;
 			}
+			const phaseUse = event.getParent("phaseUse", true, true);
+			if (phaseUse?.name !== "phaseUse") {
+				return false;
+			}
 			return (
 				get.suit(event.card) == "spade" &&
 				_status.currentPhase == event.player &&
@@ -8595,9 +8596,9 @@ const skills = {
 				event.player.isPhaseUsing() &&
 				event.targets.length &&
 				event.player != player &&
-				game.countPlayer2(function (current) {
-					return current.getHistory("damage").length > 0;
-				}) == 0
+				!game.hasPlayer2(function (current) {
+					return current.hasHistory("damage", evt => evt.getParent("phaseUse") === phaseUse);
+				})
 			);
 		},
 		async cost(event, trigger, player) {
