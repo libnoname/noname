@@ -1,4 +1,11 @@
 const characters = {
+	wxdl_old_zhonghui: {
+		sex: "male",
+		group: "wei",
+		hp: 4,
+		skills: ["wxdlzhenggong", "zquanji", "wxdlbaijiang", "wxdlzili"],
+		clans: ["颍川钟氏"],
+	},
 	ps_shen_diaochan: {
 		sex: "female",
 		group: "shen",

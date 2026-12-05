@@ -1,6 +1,18 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	wxdl_old_zhonghui: "牢钟会",
+	wxdl_old_zhonghui_prefix: "牢",
+	wxdlzhenggong: "争功",
+	wxdlzhenggong_info: "当你受到伤害后，你可以获得伤害来源装备区里的一张牌并使用之。",
+	wxdlbaijiang: "拜将",
+	wxdlbaijiang_info: `觉醒技，准备阶段，若你装备区内的牌数不小于3，你加1点体力上限，失去${get.poptip("zquanji")}和${get.poptip("wxdlzhenggong")}，获得${get.poptip("wxdlyexin")}。`,
+	wxdlzili: "自立",
+	wxdlzili_info: `觉醒技，准备阶段，若“心”的数量不小于3，你减1点体力上限，获得${get.poptip("wxdlpaiyi")}。`,
+	wxdlyexin: "野心",
+	wxdlyexin_info: "当你造成或受到伤害后，你可以摸一张牌，然后将一张手牌置于武将牌上称为“心”；你的手牌上限+X（X为你的“心”数）。",
+	wxdlpaiyi: "排异",
+	wxdlpaiyi_info: "你可以将一张“心”当做【无中生有】使用。",
 	ps_shen_diaochan: "★神貂蝉",
 	ps_shen_diaochan_prefix: "★|神",
 	psmeihun: "魅魂",
