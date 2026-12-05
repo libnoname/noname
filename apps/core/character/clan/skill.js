@@ -1680,7 +1680,7 @@ const skills = {
 	clanshize: {
 		audio: 2,
 		clanSkill: true,
-		audioname: ["clan_chenqun"],
+		audioname: ["clan_chenqun", "clan_chentai"],
 		trigger: {
 			global: ["useCard", "respond"],
 		},
