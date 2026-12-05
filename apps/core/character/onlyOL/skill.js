@@ -22,21 +22,21 @@ const skills = {
 				return;
 			}
 			const hs = target.getCards("h");
-			if (!hs.length) {
-				return;
-			}
-			let result =
-				hs.length == 1
-					? { bool: true, cards: hs }
-					: await target
-							.chooseCard({
-								position: "h",
-								forced: true,
-								prompt: `权计：将一张手牌作为“权”置于${get.translation(player)}武将牌上`,
-							})
-							.forResult();
-			if (result?.bool && result?.cards?.length) {
-				await player.addToExpansion({ cards: result.cards, source: target, animate: "give", gaintag: [event.name] });
+			let result;
+			if (hs.length) {
+				result =
+					hs.length == 1
+						? { bool: true, cards: hs }
+						: await target
+								.chooseCard({
+									position: "h",
+									forced: true,
+									prompt: `权计：将一张手牌作为“权”置于${get.translation(player)}武将牌上`,
+								})
+								.forResult();
+				if (result?.bool && result?.cards?.length) {
+					await player.addToExpansion({ cards: result.cards, source: target, animate: "give", gaintag: [event.name] });
+				}
 			}
 			if (player.isMaxHandcard() && player.hasCards("h")) {
 				result = await player
