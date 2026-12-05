@@ -1,4 +1,9 @@
 export default {
+	"#olyanjing1": "四面俱合，可成田单之功！",
+	"#olyanjing2": "蛾贼妖风，怎摧炎汉之火！",
+	"#olfenyue1": "格黄天易，然格苍天难。",
+	"#olfenyue2": "黄贼可伐，而善不可伐！",
+	"#ol_huangfusong:die": "杖钺振旅，只堪一用……",
 	"#qinmian1": "巾帼善技击，只以武道论高低。",
 	"#qinmian2": "心慎身稳，交手便见真章。",
 	"#wangai:die": "武道漫漫，今日妾至半途。",
