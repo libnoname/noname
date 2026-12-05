@@ -6862,31 +6862,23 @@ const skills = {
 			return player.hasCards(lib.skill.sblianhuan.position, card => filterCard(card, player));
 		},
 		filterTarget(card, player, target) {
-			if (player.hasSkill("sblianhuan_blocker")) {
-				return false;
-			}
 			if (!ui.selected.cards.length) {
 				return false;
 			}
 			const vcard = get.autoViewAs({ name: "tiesuo" }, [ui.selected.cards[0]]);
 			return player.canUse(vcard, target);
 		},
-		filterCard: (card, player) => get.suit(card) === "club" && (!player.hasSkill("sblianhuan_blocker") || player.canRecast(card)),
+		filterCard: (card, player) => get.suit(card) === "club",
 		selectCard: 1,
-		position: "hs",
-		derivation: "sblianhuan_lv2",
+		position: "hes",
 		selectTarget() {
 			const card = get.card();
-			const player = get.player();
-			if (player.hasSkill("sblianhuan_blocker")) {
-				return 0;
-			}
 			if (card === undefined) {
 				return 0;
 			}
 			/** @type { Select } */
 			const range = [0, 2];
-			game.checkMod(card, player, range, "selectTarget", player);
+			game.checkMod(card, _status.event.player, range, "selectTarget", _status.event.player);
 			return range;
 		},
 		filterOk() {
@@ -6903,11 +6895,9 @@ const skills = {
 			return 6 - get.value(card);
 		},
 		prompt() {
-			const player = _status.event.player;
-			const use = !player.hasSkill("sblianhuan_blocker");
-			return `重铸一张♣手牌${use ? "；或将一张♣手牌当【铁索连环】使用" : ""}`;
+			return "重铸一张♣牌；或将一张♣牌当【铁索连环】使用";
 		},
-		group: ["sblianhuan_use", "sblianhuan_add", "sblianhuan_discard2"],
+		group: ["sblianhuan_add"],
 		multitarget: true,
 		multiline: true,
 		discard: false,
@@ -6921,9 +6911,7 @@ const skills = {
 			const result = event.result;
 			if (!result?.targets?.length) {
 				delete result.card;
-				return;
 			}
-			player.addTempSkill("sblianhuan_blocker", "phaseUseAfter");
 		},
 		async content(event, trigger, player) {
 			await player.recast(event.cards);
@@ -6933,111 +6921,42 @@ const skills = {
 			result: {
 				player: 1,
 				target(player, target) {
-					if (player.hasSkill("sblianhuan_blocker")) {
-						return 0;
-					}
 					return lib.card.tiesuo.ai.result.target(player, target);
 				},
 			},
 		},
 		subSkill: {
-			blocker: { charlotte: true },
-			use: {
-				audio: "sblianhuan",
-				trigger: { player: "useCard" },
-				filter(event, player) {
-					return event.card.name === "tiesuo" && !player.storage.sblianhuan;
-				},
-				check(event, player) {
-					let eff = 0;
-					const targets = event.targets.filter(target => !target.isLinked());
-					for (const target of targets) {
-						eff += get.attitude(player, target);
-					}
-					return eff < -1;
-				},
-				prompt2: "失去1点体力，然后当此牌指定第一个目标后，你随机弃置所有不处于连环状态的目标角色各一张手牌",
-				async content(event, trigger, player) {
-					await player.loseHp();
-					if (!trigger.card.storage) {
-						trigger.card.storage = {};
-					}
-					trigger.card.storage.sblianhuan = true;
-					trigger._sblianhuan = true;
-					player.addTempSkill("sblianhuan_discard", "phaseUseAfter");
-				},
-			},
-			discard: {
-				trigger: { global: "useCardToPlayered" },
-				forced: true,
-				locked: false,
-				popup: false,
-				charlotte: true,
-				filter(event, player) {
-					return event.isFirstTarget && event.card.storage && event.card.storage.sblianhuan;
-				},
-				async content(event, trigger, player) {
-					const targets = trigger.targets.filter(target => !target.isLinked());
-					if (!targets.length) {
-						return;
-					}
-					player.logSkill("sblianhuan_discard", targets);
-					for (const target of targets) {
-						const cards = target.getCards("h", card => lib.filter.cardDiscardable(card, player, "sblianhuan"));
-						if (!cards.length) {
-							continue;
-						}
-						player.line(target);
-						await target.discard({ cards: [cards.randomGet()] });
-					}
-				},
-			},
+			added: { charlotte: true },
 			add: {
 				trigger: { player: "useCard2" },
+				direct: true,
 				filter(event, player) {
-					return event.card.name === "tiesuo" && player.storage.sblianhuan && game.hasPlayer(current => !event.targets.includes(current) && player.canUse(event.card, current));
-				},
-				async cost(event, trigger, player) {
-					event.result = await player
-						.chooseTarget({
-							prompt: get.prompt("sblianhuan_add"),
-							prompt2: `为${get.translation(trigger.card)}额外指定任意个目标`,
-							selectTarget: [1, Infinity],
-							filterTarget: (card, player, target) => !_status.event.sourcex.includes(target) && player.canUse(_status.event.card, target),
-							ai: target => get.effect(target, _status.event.card, _status.event.player, _status.event.player),
-						})
-						.set("sourcex", trigger.targets)
-						.set("card", trigger.card)
-						.forResult();
+					return !player.hasSkill("sblianhuan_added") && event.targets?.some(target => target.isLinked());
 				},
 				async content(event, trigger, player) {
-					if (!event.isMine() && !event.isOnline()) {
-						await game.delayx();
-					}
-					trigger.targets.addArray(event.targets);
-				},
-			},
-			discard2: {
-				trigger: { player: "useCardToPlayered" },
-				forced: true,
-				locked: false,
-				popup: false,
-				filter(event, player) {
-					return event.isFirstTarget && event.card.name === "tiesuo" && player.storage.sblianhuan && !event.getParent()._sblianhuan;
-				},
-				async content(event, trigger, player) {
-					const targets = trigger.targets.filter(target => !target.isLinked());
-					if (!targets.length) {
+					player.addTempSkill("sblianhuan_added");
+					const info = get.info(trigger.card);
+					if (info.multitarget || info.allowMultiple === false) {
 						return;
 					}
-					player.logSkill("sblianhuan_discard2", targets);
-					for (const target of targets) {
-						const cards = target.getCards("h", card => lib.filter.cardDiscardable(card, player, "sblianhuan"));
-						if (!cards.length) {
-							continue;
-						}
-						player.line(target);
-						await target.discard({ cards: [cards.randomGet()] });
+					const candidates = game.filterPlayer(target => target.isLinked() && !trigger.targets.includes(target) && player.canUse(trigger.card, target));
+					if (!candidates.length) {
+						return;
+					}
+					const result = await player
+						.chooseTarget({
+							prompt: get.prompt("sblianhuan"),
+							prompt2: `为${get.translation(trigger.card)}额外指定任意名处于连环状态的角色为目标`,
+							selectTarget: [1, candidates.length],
+							filterTarget: (card, player, target) => get.event().candidates.includes(target),
+							ai: target => get.effect(target, get.event().cardx, get.player(), get.player()),
+						})
+						.set("candidates", candidates)
+						.set("cardx", trigger.card)
+						.forResult();
+					if (result.bool) {
+						player.logSkill("sblianhuan", result.targets);
+						trigger.targets.addArray(result.targets);
 					}
 				},
 			},
@@ -7051,19 +6970,48 @@ const skills = {
 		limited: true,
 		animationColor: "orange",
 		filter(event, player) {
-			return event.type === "dying" && player === event.dying;
+			if (event.type === "dying") {
+				return player === event.dying;
+			}
+			return event.type === "phase";
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
 			await player.discard({ cards: player.getCards("hej") });
-			await player.draw(2);
-			if (player.hp < 2) {
-				await player.recover(2 - player.hp);
+			await player.draw(3);
+			if (player.hp < 3) {
+				await player.recover(3 - player.hp);
 			}
 			await player.turnOver(false);
 			await player.link(false);
-			player.storage.sblianhuan = true;
-			game.log(player, "修改了", "#g【连环】");
+			player.addSkill(["sbniepan_fire", "sbniepan_fireSource"]);
+		},
+		subSkill: {
+			fire: {
+				audio: "sbniepan",
+				charlotte: true,
+				forced: true,
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.nature === "fire";
+				},
+				async content(event, trigger, player) {
+					await player.draw();
+				},
+			},
+			fireSource: {
+				audio: "sbniepan",
+				charlotte: true,
+				forced: true,
+				sourceSkill: "sbniepan",
+				trigger: { source: "damageSource" },
+				filter(event, player) {
+					return event.nature === "fire" && event.player !== player;
+				},
+				async content(event, trigger, player) {
+					await player.draw();
+				},
+			},
 		},
 		ai: {
 			order: 1,

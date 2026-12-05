@@ -26,18 +26,16 @@ const dynamicTranslates = {
 		start += "转换技。" + (player.storage.duanwan ? "每回合限一次，" : "");
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
-	spshidi(player) {
-		const bool = player.countMark("spshidi") % 2 != 0;
-		let yang = "②若你的“☯”数为偶数，则你至其他角色的距离-1，且你使用的黑色【杀】不可被响应",
-			yin = "③若你的“☯”数为奇数，则其他角色至你的距离+1，且你不可响应红色【杀】";
+	weifeng(player, skill) {
+		const bool = player.storage[skill];
+		let yang = "令任意名目标角色下次受到的伤害+1直到你下个回合开始",
+			yin = "获得一名目标角色的一张牌";
 		if (bool) {
 			yin = `<span class='bluetext'>${yin}</span>`;
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，锁定技。①准备阶段/结束阶段开始时，若你发动此分支的累计次数为奇数/偶数，则你获得一个“☯”。",
-			end = "。";
-		return `${start}阳：${yang}；阴：${yin}${end}`;
+		return `转换技，你使用伤害牌指定目标后，你可：阳：${yang}；阴：${yin}。`;
 	},
 	xianmou(player) {
 		const bool = player.storage.xianmou;

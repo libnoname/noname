@@ -41,7 +41,7 @@ const characters = {
 		sex: "male",
 		group: "wu",
 		hp: 4,
-		skills: ["olyaoming"],
+		skills: ["olyaoming", "olzhenshan"],
 	},
 	ol_caoxiu: {
 		sex: "male",

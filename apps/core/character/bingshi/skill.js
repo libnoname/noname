@@ -1297,6 +1297,14 @@ const skills = {
 		},
 	},
 	potpoxi: {
+		onChooseTarget(event, player) {
+			event.targetprompt2.add(target => {
+				if (event.getParent(2).name !== "potpoxi" || !target.classList.contains("selectable") || target.countCards("h") > player.countCards("h")) {
+					return;
+				}
+				return "不可响应";
+			});
+		},
 		audio: 2,
 		locked: true,
 		trigger: {
@@ -1308,17 +1316,24 @@ const skills = {
 				return false;
 			}
 			const evt = event.getl?.(player);
-			return evt?.cards2?.some(card => card.name == "sha");
-		},
-		getIndex(event, player) {
-			const evt = event.getl(player),
-				cards = evt.cards2.filter(card => card.name == "sha" && player.hasUseTarget(card, false, false));
-			return cards;
+			return evt?.cards2?.some(card => card.name == "sha" && get.position(card) == "d" && player.hasUseTarget(card, false, false));
 		},
 		direct: true,
 		async content(event, trigger, player) {
-			const card = event.indexedData;
-			if (player.hasUseTarget(card, false, false)) {
+			const cards = trigger.getl(player).cards2.filter(card => card.name == "sha" && get.position(card) == "d" && player.hasUseTarget(card, false, false));
+			if (!cards.length) {
+				return;
+			}
+			const result = await player
+				.chooseButton({
+					createDialog: ["迫袭：选择使用一张【杀】", cards],
+					forced: true,
+					ai: button => get.player().getUseValue(button.link, false, false),
+				})
+				.set("direct", true)
+				.forResult();
+			if (result?.bool) {
+				const card = result.links[0];
 				await player
 					.chooseUseTarget({
 						card,

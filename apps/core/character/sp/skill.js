@@ -5138,7 +5138,7 @@ const skills = {
 			event.result = await player
 				.chooseTarget({
 					prompt: get.prompt2(event.skill),
-					filterTarget: lib.filter.all,
+					filterTarget: lib.filter.notMe,
 					ai(target) {
 						const player = get.player();
 						if (target.getHp() > 2) {
@@ -5156,9 +5156,16 @@ const skills = {
 			const {
 				targets: [target],
 			} = event;
-			player.addTempSkill(`${event.name}_skip`);
-			player.addMark(`${event.name}_skip`, target.getHp(), false);
 			await target.damage({ nature: "fire" });
+			const num = target.getHp();
+			if (num <= 0) {
+				return;
+			}
+			player.addTempSkill(`${event.name}_skip`);
+			player.addMark(`${event.name}_skip`, num, false);
+			target.addSkill(`${event.name}_target`);
+			target.addMark(`${event.name}_target`, num, false);
+			target.storage.olyanjing_target_turn = trigger.getParent("phase", true);
 		},
 		subSkill: {
 			skip: {
@@ -5182,6 +5189,34 @@ const skills = {
 						player.removeSkill(event.name);
 					}
 					trigger.cancel();
+				},
+			},
+			target: {
+				charlotte: true,
+				forced: true,
+				popup: false,
+				onremove(player, skill) {
+					delete player.storage[skill];
+					delete player.storage.olyanjing_target_turn;
+				},
+				intro: {
+					content: "将于下回合跳过第#个阶段",
+				},
+				mark: true,
+				trigger: { player: ["phaseAnyBefore", "phaseAfter", "phaseCancelled", "phaseSkipped"] },
+				filter(event, player) {
+					const turn = event.name === "phase" ? event : event.getParent();
+					if (turn.name !== "phase" || turn === player.storage.olyanjing_target_turn) {
+						return false;
+					}
+					return event === turn || event.phaseIndex + 1 === player.countMark("olyanjing_target");
+				},
+				async content(event, trigger, player) {
+					player.removeSkill(event.name);
+					if (trigger.name !== "phase") {
+						game.log(player, "跳过了", `#g${get.translation(trigger)}`);
+						trigger.cancel();
+					}
 				},
 			},
 		},
@@ -7245,22 +7280,10 @@ const skills = {
 	},
 	//OL蔡贞姬
 	olkedi: {
-		trigger: {
-			player: "useCardAfter",
-		},
+		audio: 2,
+		trigger: { player: "useCardAfter" },
 		filter(event, player) {
-			if (!player.hasHistory("lose", evtx => evtx?.hs?.length && (evtx.relatedEvent || evtx.getParent()) == event)) {
-				return false;
-			}
-			return (
-				player.getHistory(
-					"useCard",
-					evt => {
-						return player.hasHistory("lose", evtx => evtx?.hs?.length && (evtx.relatedEvent || evtx.getParent()) == evt);
-					},
-					event
-				).length <= 2
-			);
+			return player.getHistory("useCard").slice(0, 2).includes(event) && game.hasPlayer(target => target.hasCards("he", card => target.canRecast(card)));
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -7268,98 +7291,200 @@ const skills = {
 					prompt: get.prompt2(event.skill),
 					filterTarget: (card, player, target) => target.hasCards("he", card => target.canRecast(card)),
 					ai(target) {
-						const player = get.player();
-						return get.attitude(player, target) * target.countCards("he");
+						return get.attitude(get.player(), target);
 					},
 				})
 				.forResult();
 		},
 		async content(event, trigger, player) {
-			const target = event.targets[0],
-				prompt = `柯笛：重铸一张牌`,
-				result = await target
-					.chooseCard({
-						position: "he",
-						prompt,
-						filterCard: lib.filter.cardRecastable,
-						ai(card) {
-							const { suit, source, player } = get.event(),
-								bool1 = get.suit(card) == suit && source.hasValueTarget(card),
-								bool2 = get.attitude(player, source) > 0;
-							if (bool1 == bool2) {
-								return 20 - get.value(card);
-							}
-							return 7 - get.value(card);
-						},
-					})
-					.set("suit", get.suit(trigger.card))
-					.set("source", player)
-					.forResult();
-			if (result?.cards) {
-				await target.recast(result.cards);
-				const card = result.cards[0];
-				if (player.hasUseTarget(card) || (get.info(card).notarget && lib.filter.cardEnabled(card, player))) {
-					await player.chooseUseTarget({ card, addCount: false });
+			const [target] = event.targets;
+			const result = await target
+				.chooseCard({
+					position: "he",
+					prompt: "柯笛：重铸一张牌",
+					forced: true,
+					filterCard: lib.filter.cardRecastable,
+					ai: card => 7 - get.value(card),
+				})
+				.forResult();
+			if (result.bool) {
+				const [card] = result.cards;
+				await target.recast([card]);
+				if (get.position(card, true) === "d") {
+					player.addTempSkill("olkedi_use", { player: "phaseBeforeStart" });
+					player.markAuto("olkedi_use", [card]);
 				}
 			}
 		},
+		subSkill: {
+			use: {
+				charlotte: true,
+				onremove: true,
+				intro: { content: "cards" },
+				enable: "chooseToUse",
+				onChooseToUse(event) {
+					if (!game.online) {
+						event.set("olkediCards", lib.skill.olkedi_use.getCards(event.player, event));
+					}
+				},
+				getCards(player, event = get.event()) {
+					if (game.online) {
+						const choice = event.getParent(evt => evt.name === "chooseToUse" && evt.player === player, true, true);
+						return choice?.olkediCards ?? [];
+					}
+					return player.getStorage("olkedi_use").filterInD("d");
+				},
+				hiddenCard(player, name) {
+					return lib.skill.olkedi_use.getCards(player).some(card => get.name(card, player) === name);
+				},
+				filter(event, player) {
+					return lib.skill.olkedi_use.getCards(player, event).some(card => {
+						return event.filterCard(get.autoViewAs(card, [card]), player, event);
+					});
+				},
+				chooseButton: {
+					dialog(event, player) {
+						return ui.create.dialog("柯笛：选择要使用的牌", lib.skill.olkedi_use.getCards(player, event));
+					},
+					filter(button, player) {
+						const event = get.event().getParent();
+						return event.filterCard(get.autoViewAs(button.link, [button.link]), player, event);
+					},
+					check(button) {
+						return get.player().getUseValue(button.link);
+					},
+					backup([card]) {
+						return {
+							audio: "olkedi",
+							card,
+							viewAs: get.autoViewAs(card, [card]),
+							selectCard: -1,
+							filterCard: () => false,
+							async precontent(event, trigger, player) {
+								const { card } = lib.skill.olkedi_use_backup;
+								if (get.position(card, true) !== "d" || !player.getStorage("olkedi_use").includes(card)) {
+									event.result.cancel = true;
+									return;
+								}
+								event.result.cards = [card];
+								event.result.card = get.autoViewAs(card, [card]);
+								player.unmarkAuto("olkedi_use", [card]);
+							},
+						};
+					},
+					prompt([card]) {
+						return `柯笛：选择【${get.translation(card.name)}】的目标`;
+					},
+				},
+				mod: {
+					cardUsable(card, player) {
+						if (card.cards?.length === 1 && lib.skill.olkedi_use.getCards(player).includes(card.cards[0])) {
+							return Infinity;
+						}
+					},
+				},
+			},
+		},
 	},
 	olcunze: {
-		trigger: {
-			player: "phaseJieshuBegin",
-		},
-		async cost(event, trigger, player) {
-			event.result = await player
-				.chooseTarget(get.prompt2(event.skill))
-				.set("ai", target => {
-					let att = get.attitude(get.player(), target);
-					if (att > 0) {
-						return att + 1;
-					}
-					if (att == 0) {
-						return Math.random();
-					}
-					return att;
+		audio: 2,
+		forced: true,
+		global: "olcunze_tao",
+		trigger: { player: "phaseJieshuBegin" },
+		async content(event, trigger, player) {
+			const result = await player
+				.chooseTarget({
+					prompt: get.prompt2(event.name),
+					forced: true,
+					ai(target) {
+						return get.attitude(get.player(), target) + target.countCards("h") / 4;
+					},
 				})
 				.forResult();
-		},
-		async content(event, trigger, player) {
-			player.removeSkill(event.name + "_effect");
-			const target = event.targets[0];
-			player.addTempSkill(event.name + "_effect", { player: "dieAfter" });
-			player.markAuto(event.name + "_effect", target);
+			const [target] = result.targets;
+			player.removeSkill("olcunze_effect");
+			player.addTempSkill("olcunze_effect", { player: "phaseBeforeStart" });
+			player.markAuto("olcunze_effect", [target]);
+			const num = target.countCards("h", "tao");
+			if (num) {
+				await player.draw(num);
+			}
 		},
 		subSkill: {
+			tao: {
+				charlotte: true,
+				weight(card, player) {
+					if (player.canIgnoreHandcard(card)) {
+						return 0;
+					}
+					return get.name(card, player) === "tao" ? 2 : 1;
+				},
+				mod: {
+					maxHandcard(player, num) {
+						if (_status.event?.name === "phaseDiscard" && _status.event.player === player) {
+							return num - player.countCards("h", card => lib.skill.olcunze_tao.weight(card, player) === 2);
+						}
+					},
+				},
+				trigger: { player: "chooseToDiscardBegin" },
+				filter(event, player) {
+					return event.getParent().name === "phaseDiscard" && event.getParent().num > 0 && player.hasCards("h", card => lib.skill.olcunze_tao.weight(card, player) === 2);
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					const { weight } = lib.skill.olcunze_tao;
+					const cards = player.getCards("h");
+					const total = cards.reduce((sum, card) => sum + weight(card, player), 0);
+					const discardable = cards.filter(card => lib.filter.cardDiscardable(card, player, trigger));
+					const available = discardable.reduce((sum, card) => sum + weight(card, player), 0);
+					trigger.olcunzeExcess = Math.min(total - player.getHandcardLimit(), available);
+					trigger.prompt = "弃牌阶段：每张【桃】双倍计入手牌上限";
+					trigger.complexCard = true;
+					trigger.filterCard = (card, player) => lib.skill.olcunze_tao.weight(card, player) > 0;
+					trigger.selectCard = () => {
+						const { player, olcunzeExcess } = get.event();
+						const selected = ui.selected.cards;
+						const weight = selected.reduce((sum, card) => sum + lib.skill.olcunze_tao.weight(card, player), 0);
+						const num = selected.length + Number(weight < olcunzeExcess);
+						return [num, num];
+					};
+				},
+			},
 			effect: {
 				audio: "olcunze",
 				onremove: true,
 				charlotte: true,
-				mod: {
-					playerEnabled(card, player, target) {
-						if (get.name(card) == "tao" && player != target) {
-							return false;
-						}
-					},
-				},
-				trigger: {
-					global: "dying",
-				},
+				trigger: { global: "dying" },
 				filter(event, player) {
 					return player.getStorage("olcunze_effect").includes(event.player) && event.player.hp < 1;
 				},
 				forced: true,
 				logTarget: "player",
 				async content(event, trigger, player) {
-					//player.unmarkAuto(event.name, [trigger.player]);
-					player.removeSkill(event.name);
-					await trigger.player.recoverTo(1);
+					if (player.hasSkill("olcunze_saved")) {
+						(trigger.olcunzeBlocked ??= []).push(player);
+					} else {
+						player.addTempSkill("olcunze_saved", { player: "phaseBeforeStart" });
+						await trigger.player.recoverTo(1);
+					}
+				},
+				mod: {
+					cardEnabled(card, player) {
+						if (get.name(card, player) === "tao" && get.event().getParent("dying")?.olcunzeBlocked?.includes(player)) {
+							return false;
+						}
+					},
+					cardSavable(card, player) {
+						if (get.name(card, player) === "tao" && get.event().getParent("dying")?.olcunzeBlocked?.includes(player)) {
+							return false;
+						}
+					},
 				},
 				marktext: "存",
-				intro: {
-					name: "存择",
-					content: "$下次进入濒死时，你令其回复体力至1点且期间你不能对其他角色使用【桃】",
-				},
+				intro: { content: "存择选择的角色：$" },
 			},
+			saved: { charlotte: true },
 		},
 	},
 	//OL张曼成
@@ -27087,45 +27212,17 @@ const skills = {
 		audio: "zhuiji",
 		trigger: { player: "useCardToPlayered" },
 		filter(event, player) {
-			return event.card.name == "sha" && event.target.countCards("he") > 0 && get.distance(player, event.target) == 1;
+			const suit = get.suit(event.card, player);
+			return event.card.name === "sha" && lib.suit.includes(suit) && event.target.hasCards("he", card => get.suit(card, event.target) === suit && lib.filter.canBeDiscarded(card, player, event.target));
 		},
 		forced: true,
 		logTarget: "target",
 		async content(event, trigger, player) {
 			const target = trigger.target;
-			event.target = target;
-			let result;
-			if (target.countCards("e") == 0) {
-				event._result = { index: 0 };
-				result = event._result;
-			} else {
-				result = await target
-					.chooseControl()
-					.set("choiceList", ["弃置一张牌", "重铸装备区的所有牌"])
-					.set("ai", function (card) {
-						var min = Infinity,
-							equ = 0,
-							es = player.getCards("e"),
-							hs = player.getCards("he");
-						for (var i of hs) {
-							var val = get.value(i);
-							min = Math.min(min, val);
-							if (es.includes(i)) {
-								equ += val;
-							}
-						}
-						equ /= es.length;
-						if (min < equ - 1) {
-							return 0;
-						}
-						return 1;
-					})
-					.forResult();
-			}
-			if (result.index == 0) {
-				await target.chooseToDiscard("he", true);
-			} else {
-				await target.recast(target.getCards("e", lib.filter.cardRecastable));
+			const suit = get.suit(trigger.card, player);
+			const cards = target.getDiscardableCards(player, "he", card => get.suit(card, target) === suit);
+			if (cards.length) {
+				await target.discard({ cards, discarder: player, notBySelf: true });
 			}
 		},
 	},
@@ -34808,26 +34905,46 @@ const skills = {
 		audio: 2,
 		trigger: { player: "useCard2" },
 		filter(event, player) {
-			return event.card && event.card.name == "sha";
+			return event.card.name === "sha" && player.isDamaged() && game.hasPlayer(target => lib.skill.ol_shichou.canAdd(event, player, target));
 		},
-		direct: true,
-		async content(event, trigger, player) {
-			const num = player.getDamagedHp() + 1;
-			const result = await player
-				.chooseTarget("是否发动【誓仇】？", "为" + get.translation(trigger.card) + "添加至多" + get.cnNumber(num) + "个目标", [1, num], function (card, player, target) {
-					var evt = _status.event.getTrigger();
-					return target != player && !evt.targets.includes(target) && lib.filter.targetEnabled2(evt.card, player, target) && lib.filter.targetInRange(evt.card, player, target);
-				})
-				.set("ai", function (target) {
-					return get.effect(target, _status.event.getTrigger().card, _status.event.player);
+		canAdd(event, player, target) {
+			return !event.targets.includes(target) && lib.filter.targetEnabled2(event.card, player, target) && lib.filter.targetInRange(event.card, player, target);
+		},
+		async cost(event, trigger, player) {
+			event.result = await player
+				.chooseTarget({
+					prompt: get.prompt2(event.skill),
+					selectTarget: [1, player.getDamagedHp()],
+					filterTarget(card, player, target) {
+						return lib.skill.ol_shichou.canAdd(get.event().getTrigger(), player, target);
+					},
+					ai(target) {
+						const { player } = get.event();
+						return get.effect(target, get.event().getTrigger().card, player, player);
+					},
 				})
 				.forResult();
-			if (result.bool && result.targets && result.targets.length) {
-				const targets = result.targets;
-				player.logSkill("ol_shichou", targets);
-				player.line(targets, trigger.card.nature);
-				trigger.targets.addArray(targets);
-			}
+		},
+		async content(event, trigger, player) {
+			trigger.targets.addArray(event.targets);
+		},
+		group: "ol_shichou_draw",
+		subSkill: {
+			draw: {
+				audio: "ol_shichou",
+				trigger: { player: "useCardAfter" },
+				filter(event, player) {
+					if (event.card.name !== "sha") {
+						return false;
+					}
+					const damage = player.getHistory("sourceDamage", evt => evt.card === event.card && evt.getParent("useCard") === event);
+					return damage.reduce((num, evt) => num + evt.num, 0) >= player.getDamagedHp();
+				},
+				prompt: "是否发动〖誓仇〗摸一张牌？",
+				async content(event, trigger, player) {
+					await player.draw();
+				},
+			},
 		},
 	},
 	dc_olshichou: {
@@ -37592,83 +37709,79 @@ const skills = {
 	},
 	fuhan: {
 		audio: 2,
-		trigger: { player: "phaseBegin" },
-		limited: true,
-		skillAnimation: true,
-		animationColor: "orange",
+		forced: true,
+		trigger: { player: "phaseZhunbeiBegin", global: "dieAfter" },
 		filter(event, player) {
-			return player.storage.fanghun2 > 0;
+			if (event.name === "die") {
+				return event.player !== player && event.player.group === "shu";
+			}
+			return !player.storage.fuhan_prepared || lib.skill.fuhan.isLoneShu(player);
 		},
-		prompt(event, player) {
-			var num = Math.max(2, player.storage.fanghun2 || 0);
-			num = Math.min(num, 8);
-			return get.prompt("fuhan") + "（体力上限：" + num + "）";
-		},
-		check(event, player) {
-			var num = Math.max(2, player.storage.fanghun2 || 0);
-			if (num == 1) {
-				return false;
-			}
-			if (player.hp <= 1) {
-				return true;
-			}
-			if (num == 2) {
-				return false;
-			}
-			if (num == 3) {
-				return player.hp < 3 && player.isMinHp();
-			}
-			return true;
+		isLoneShu(player) {
+			return player.group === "shu" && !game.hasPlayer(target => target !== player && target.group === "shu");
 		},
 		async content(event, trigger, player) {
-			let num = player.storage.fanghun;
-			player.removeMark("fanghun", num);
-			player.awakenSkill(event.name);
-			num = Math.max(2, player.storage.fanghun2 || 0);
-			let list;
-			if (_status.characterlist) {
-				list = [];
-				for (let i = 0; i < _status.characterlist.length; i++) {
-					var name = _status.characterlist[i];
-					if (lib.character[name][1] == "shu") {
-						list.push(name);
-					}
+			const prepare = trigger.name === "phaseZhunbei";
+			if (!prepare || !player.storage.fuhan_prepared) {
+				if (prepare) {
+					player.storage.fuhan_prepared = true;
 				}
-			} else if (_status.connectMode) {
-				list = get.charactersOL(function (i) {
-					return lib.character[i][1] != "shu";
-				});
-			} else {
-				list = get.gainableCharacters(function (info) {
-					return info[1] == "shu";
-				});
+				await player.gainMaxHp();
+				const skills = player
+					.getStorage("fuhan_init")
+					.flatMap(name => get.character(name, 3))
+					.unique()
+					.filter(skill => lib.skill[skill] && !player.getSkills().includes(skill));
+				if (skills.length) {
+					const result = await player
+						.chooseControl({
+							controls: skills,
+							prompt: "扶汉：选择获得一个武将牌上的技能",
+							choiceList: skills.map(skill => `【${get.translation(skill)}】${get.skillInfoTranslation(skill, player)}`),
+							ai() {
+								const { controls, player } = get.event();
+								return controls.slice().sort((a, b) => get.skillRank(b, "in", player) - get.skillRank(a, "in", player))[0];
+							},
+						})
+						.forResult();
+					await player.addSkills(result.control);
+					player.markAuto("fuhan", [result.control]);
+				}
 			}
-			var players = game.players.concat(game.dead);
-			for (let i = 0; i < players.length; i++) {
-				list.remove(players[i].name);
-				list.remove(players[i].name1);
-				list.remove(players[i].name2);
-			}
-			list.remove("zhaoyun");
-			list.remove("re_zhaoyun");
-			list.remove("ol_zhaoyun");
-			const result = await player
-				.chooseButton(true)
-				.set("ai", function (button) {
-					return get.rank(button.link, true) - lib.character[button.link][2];
-				})
-				.set("createDialog", ["将武将牌替换为一名角色", [list.randomGets(5), "character"]])
-				.forResult();
-			if (result?.links?.length) {
-				num = Math.min(num, 8);
-				await player.reinitCharacter(get.character(player.name2, 3).includes("fuhan") ? player.name2 : player.name1, result.links[0]);
-				num = num - player.maxHp;
-				await player[num > 0 ? "gainMaxHp" : "loseMaxHp"](Math.abs(num));
-				await player.recover();
+			const num = player.getStorage("fuhan").length;
+			if (prepare && num && lib.skill.fuhan.isLoneShu(player)) {
+				await player.draw(num);
 			}
 		},
-		ai: {
-			combo: "fanghun",
+		intro: {
+			content: "已因扶汉获得技能：$",
+		},
+		group: "fuhan_init",
+		subSkill: {
+			init: {
+				charlotte: true,
+				trigger: { global: "phaseBefore", player: "enterGame" },
+				filter(event, player) {
+					return !player.storage.fuhan_init && (event.name !== "phase" || game.phaseNumber === 0);
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					if (!_status.characterlist) {
+						game.initCharacterList();
+					}
+					const used = game.players.concat(game.dead).flatMap(target => [target.name, target.name1, target.name2]);
+					const names = _status.characterlist.filter(name => get.character(name, 1) === "shu" && !used.includes(name)).randomGets(5);
+					player.markAuto("fuhan_init", names);
+				},
+				marktext: "汉",
+				intro: {
+					name: "扶汉",
+					mark(dialog, storage) {
+						dialog.add([storage, "character"]);
+					},
+				},
+			},
 		},
 	},
 	/*赵元帅扶汉样式美化（星语的任务喵）
@@ -37857,6 +37970,21 @@ const skills = {
 		trigger: {
 			player: "useCardToPlayered",
 			target: "useCardToTargeted",
+		},
+	},
+	spfanghun: {
+		inherit: "fanghun",
+		audio: "fanghun",
+		trigger: { player: "useCard", target: "useCardToTargeted" },
+		filter(event, player) {
+			return get.type(event.card) === "basic" && !player.hasSkill("spfanghun_used");
+		},
+		async content(event, trigger, player) {
+			player.addTempSkill("spfanghun_used");
+			player.addMark("fanghun", 1);
+		},
+		subSkill: {
+			used: { charlotte: true },
 		},
 	},
 	fanghun: {
@@ -43749,6 +43877,89 @@ const skills = {
 			},
 		},
 	},
+	spshenxian: {
+		audio: "shenxian",
+		forced: true,
+		trigger: { global: ["loseAfter", "loseAsyncAfter"] },
+		filter(event) {
+			return event.type === "discard" && event.getlx !== false && event.cards.filterInD("d").some(card => get.type(card, null, false) === "basic");
+		},
+		async content(event, trigger, player) {
+			await player.draw();
+		},
+	},
+	spqiangwu: {
+		audio: "qiangwu",
+		enable: "phaseUse",
+		usable: 1,
+		async content(event, trigger, player) {
+			let card;
+			if (player.countDiscardableCards(player, "h")) {
+				const result = await player
+					.chooseControl({
+						controls: ["弃置一张手牌", "弃置牌堆顶的一张牌"],
+						prompt: "枪舞：选择弃置方式",
+						ai: () => 1,
+					})
+					.forResult();
+				if (result.index === 0) {
+					const discard = await player
+						.chooseToDiscard({
+							position: "h",
+							forced: true,
+							ai: card => get.number(card) - get.value(card),
+						})
+						.forResult();
+					[card] = discard.cards ?? [];
+				}
+			}
+			if (!card) {
+				[card] = get.cards(1);
+				await game.cardsDiscard(card);
+			}
+			player.addTempSkill("spqiangwu_effect", "phaseUseAfter");
+			player.storage.spqiangwu_effect = get.number(card, false);
+		},
+		ai: { order: 11, result: { player: 1 } },
+		subSkill: {
+			effect: {
+				charlotte: true,
+				onremove: true,
+				mod: {
+					targetInRange(card, player) {
+						if (card.name === "sha" && get.number(card) <= player.storage.spqiangwu_effect) {
+							return true;
+						}
+					},
+					cardUsable(card, player) {
+						if (card.name === "sha" && get.number(card) >= player.storage.spqiangwu_effect) {
+							return Infinity;
+						}
+					},
+				},
+				trigger: { player: "useCard1" },
+				filter(event) {
+					return event.card.name === "sha";
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					const num = get.number(trigger.card);
+					const limit = player.storage.spqiangwu_effect;
+					if (num <= limit) {
+						trigger.directHit.addArray(game.players);
+					}
+					if (num >= limit && trigger.addCount !== false) {
+						trigger.addCount = false;
+						player.getStat().card.sha--;
+					}
+					if (num === limit) {
+						trigger.baseDamage++;
+					}
+				},
+			},
+		},
+	},
 	shenxian: {
 		audio: 2,
 		trigger: { global: ["loseAfter", "loseAsyncAfter"] },
@@ -45710,6 +45921,23 @@ const skills = {
 			},
 		},
 	},
+	spchongzhen: {
+		inherit: "chongzhen",
+		audio: "chongzhen",
+		filter(event, player) {
+			const target = lib.skill.spchongzhen.logTarget(event, player);
+			return !!target?.isIn();
+		},
+		logTarget(event, player) {
+			if (event.card.name === "tao" && event.name === "useCard" && event.skill?.includes("ollongdan")) {
+				const [target] = event.targets;
+				return target !== player ? target : null;
+			}
+			if (lib.skill.chongzhen.filter(event, player)) {
+				return lib.skill.chongzhen.logTarget(event, player);
+			}
+		},
+	},
 	chongzhen: {
 		audio: 2,
 		audioname: ["huan_zhaoyun"],
@@ -45731,10 +45959,10 @@ const skills = {
 			if (event.card.name == "sha") {
 				return event.targets[0];
 			}
-			return event.respondTo[0];
+			return event.respondTo?.[0];
 		},
 		async cost(event, trigger, player) {
-			const target = lib.skill.chongzhen.logTarget(trigger, player);
+			const target = lib.skill[event.skill].logTarget(trigger, player);
 			const canGain = target.countGainableCards(player, "h") > 0;
 			const controls = [];
 			if (canGain) {
@@ -45758,12 +45986,13 @@ const skills = {
 			if (typeof result?.control == "string" && result.control != "cancel2") {
 				event.result = {
 					bool: true,
+					targets: [target],
 					cost_data: result.control,
 				};
 			}
 		},
 		async content(event, trigger, player) {
-			const target = lib.skill.chongzhen.logTarget(trigger, player);
+			const [target] = event.targets;
 			let draw = false;
 			if (event.cost_data == "获得其一张手牌") {
 				const count = target.countCards("h");

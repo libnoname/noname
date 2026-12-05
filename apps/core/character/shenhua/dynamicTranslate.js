@@ -48,16 +48,14 @@ const dynamicTranslates = {
 	},
 	nzry_shenshi(player) {
 		const bool = player.storage.nzry_shenshi;
-		let yang = "出牌阶段限一次，你可以将一张牌交给一名手牌数最多的角色，然后对其造成1点伤害，若该角色因此死亡，则你可以令一名角色将手牌摸至四张",
-			yin = "其他角色对你造成伤害后，你可以观看该角色的手牌，然后交给其一张牌，当前角色回合结束时，若此牌仍在该角色的手牌区或装备区，你将手牌摸至四张";
+		let yang = "你令任意名角色各将手牌摸至5-X张（X为所选角色数）",
+			yin = "你弃置任意名角色各一张牌，然后对其中手牌数唯一最多的角色造成1点伤害";
 		if (bool) {
 			yin = `<span class='bluetext'>${yin}</span>`;
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，",
-			end = "。";
-		return `${start}阳：${yang}；阴：${yin}${end}`;
+		return `转换技，出牌阶段限一次，阳：${yang}；阴：${yin}。`;
 	},
 };
 export default dynamicTranslates;
