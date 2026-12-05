@@ -1112,39 +1112,81 @@ const skills = {
 	//族陈泰
 	clanfenjian: {
 		audio: 2,
+		onChooseToUse(event) {
+			const { player } = event;
+			if (!game.online) {
+				event.targetprompt2.push(target => {
+					if (!target.classList.contains("selectable") || event.skill !== "clanfenjian") {
+						return false;
+					}
+					const num = target.getAttackRange() - get.event().player.getAttackRange();
+					if (num < 0) {
+						return "小于你";
+					} else if (num > 0) {
+						return "大于你";
+					} else {
+						return "等于你";
+					}
+				});
+			}
+		},
 		enable: "phaseUse",
 		filter(event, player) {
 			return game.hasPlayer(target => lib.skill.clanfenjian.filterTarget(null, player, target));
 		},
+		filterCard: lib.filter.cardDiscardable,
+		position: "he",
+		selectCard: [0, 1],
 		filterTarget(card, player, target) {
 			const last = player.storage.clanfenjian_last;
-			return target !== player && (!last || last === target || player.countDiscardableCards(player, "he") > 0) && !player.getStorage("clanfenjian_used").includes(Math.sign(target.getAttackRange() - player.getAttackRange())) && player.canUse({ name: "sha", isCard: true }, target, undefined, true);
+			if (player.getStorage("clanfenjian_used").includes(Math.sign(target.getAttackRange() - player.getAttackRange())) || !player.canUse({ name: "sha", isCard: true }, target, false)) {
+				return false;
+			}
+			return true;
+		},
+		filterOk() {
+			const player = get.player();
+			const target = ui.selected.targets[0];
+			const last = player.storage.clanfenjian_last;
+			if (!last || last === target) {
+				return !ui.selected.cards.length;
+			}
+			return ui.selected.cards.length;
+		},
+		check(card) {
+			const player = get.player();
+			const target = player.storage.clanfenjian_last;
+			if (!target) {
+				return 0;
+			}
+			if (!player.getStorage("clanfenjian_used").includes(Math.sign(target.getAttackRange() - player.getAttackRange())) && player.canUse({ name: "sha", isCard: true }, target, false) && get.effect(target, { name: "sha", isCard: true }, player, player) > 0) {
+				return 0;
+			}
+			return 1 / (get.value(card) || 0.5);
 		},
 		async content(event, trigger, player) {
 			const { target } = event;
 			const type = Math.sign(target.getAttackRange() - player.getAttackRange());
-			const last = player.storage.clanfenjian_last;
-			if (last && last !== target) {
-				const result = await player
-					.chooseToDiscard({
-						position: "he",
-						prompt: "奋剑：弃置一张牌",
-						forced: true,
-						ai: card => 7 - get.value(card),
-					})
-					.forResult();
-				if (!result.bool) {
-					return;
-				}
-			}
-			player.storage.clanfenjian_last = target;
 			player.addTempSkill("clanfenjian_used", "phaseUseAfter");
 			player.markAuto("clanfenjian_used", [type]);
-			await player.useCard({ card: { name: "sha", isCard: true, storage: { clanfenjian: true } }, targets: [target] });
+			player.storage.clanfenjian_last = target;
+			const card = get.autoViewAs({ name: "sha", isCard: true, storage: { clanfenjian: true } });
+			if (player.canUse(card, target, false)) {
+				await player.useCard({ card, targets: [target], addCount: false });
+			}
 		},
 		ai: {
-			order: 3,
+			order(item, player) {
+				return get.order({ name: "sha" }) - 0.1;
+			},
 			result: {
+				player(player, target) {
+					const last = player.storage.clanfenjian_last;
+					if (!ui.selected.cards.length && (!last || last === target)) {
+						return 1;
+					}
+					return 0;
+				},
 				target(player, target) {
 					return get.effect(target, { name: "sha" }, player, target);
 				},
@@ -1224,7 +1266,7 @@ const skills = {
 			if (!get.player().storage.clandongxu) {
 				return 1;
 			}
-			return -1;
+			return [0, 0];
 		},
 		filterTarget(card, player, target) {
 			const vcard = get.autoViewAs(get.info("clandongxu").viewAs);
@@ -1239,6 +1281,7 @@ const skills = {
 			}
 			return target != player && target.canEquip(cardx, true);
 		},
+		manualConfirm: true,
 		async precontent(event, trigger, player) {
 			const name = event.name.slice(4);
 			const bool = player.storage[name];
@@ -1294,7 +1337,7 @@ const skills = {
 						event.result = await player
 							.chooseCardTarget({
 								prompt: get.prompt(event.skill, target),
-								prompt2: `将一张装备牌置于其他角色装备区（替换原装备），然后此杀依然造成伤害`,
+								prompt2: `将一张装备牌置于其他角色装备区（替换原装备），然后${get.translation(card)}依然对${get.translation(target)}造成伤害`,
 								filterCard(card, player) {
 									return get.type(card) == "equip";
 								},
@@ -1319,16 +1362,15 @@ const skills = {
 						event.result = await player
 							.chooseBool({
 								prompt: get.prompt(event.skill, target),
-								prompt2: `将手牌摸至${num}，然后此杀依然造成伤害`,
+								prompt2: `将手牌摸至${num}，然后${get.translation(card)}依然对${get.translation(target)}造成伤害`,
 								choice: get.effect(target, card, player, player) > 0,
 							})
 							.forResult();
 					}
 				},
 				async content(event, trigger, player) {
-					const bool = player.storage.clandongxu;
 					player.changeZhuanhuanji("clandongxu");
-					if (!bool) {
+					if (event.cards?.length) {
 						const {
 							cards: [card],
 							targets: [target],
@@ -2038,7 +2080,7 @@ const skills = {
 			if (cards.some(card => card.name == name)) {
 				if (player.awakenedSkills.includes("clanxumin")) {
 					player.restoreSkill("clanxumin");
-					game.log(player, "重置了", "【恤民】");
+					game.log(player, "重置了", "#g【恤民】");
 				}
 			} else {
 				const skills = player.getSkills(null, false, false).filter(skill => {
