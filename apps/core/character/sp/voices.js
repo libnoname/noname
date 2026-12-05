@@ -1,4 +1,7 @@
 export default {
+	"#olhuaguang1": "沧海三变，桑田九迁，世事之易，惟不改此心。",
+	"#olhuaguang2": "莲华施济惠，善恶自昭明。",
+	"#ol_sunhanhua:die": "天有寒暑，人有死生，道本如是。",
 	"#olyanjing1": "四面俱合，可成田单之功！",
 	"#olyanjing2": "蛾贼妖风，怎摧炎汉之火！",
 	"#olfenyue1": "格黄天易，然格苍天难。",

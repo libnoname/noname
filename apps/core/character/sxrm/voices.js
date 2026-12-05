@@ -1,4 +1,9 @@
 const voices = {
+	"#sxrmyinmou1": "权子若想娶我，聘礼当为江东！",
+	"#sxrmyinmou2": "尔等倾服我父，何不拱手臣服？",
+	"#sxrmquchi1": "犬儿得虎女？梦中亦休要思！",
+	"#sxrmquchi2": "吾父天神之姿，岂得小犬为婿？",
+	"#sxrm_guanyinping:die": "鼠辈…竟敢偷袭荆州……",
 	"#sxrmqingjun1": "小阿瞒，叔父今天定要好好招待你。",
 	"#sxrmqingjun2": "厨刀利、镬釜沸，烹猪宰羊，待老夫打酒而归！嘿嘿嘿！",
 	"#sxrm_lvboshe:die": "我未尽地主之谊，小阿瞒何故急行？啊！",
