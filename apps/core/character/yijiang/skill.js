@@ -5930,7 +5930,7 @@ const skills = {
 			} else {
 				result = await trigger.target
 					.chooseToDiscard({
-						prompt: "弃置" + get.cnNumber(num) + "张手牌，或令" + get.translation(trigger.card) + "的伤害+1",
+						prompt: "弃置" + get.cnNumber(num) + "张手牌，或令" + get.translation(trigger.card) + "对" + get.translation(trigger.target) + "的伤害+1",
 						selectCard: num,
 						ai(card) {
 							const player = get.player();
@@ -5958,17 +5958,9 @@ const skills = {
 				}
 				return;
 			}
-			const id = trigger.target.playerid;
-			if (id != null) {
-				const map = trigger.customArgs;
-				if (!map[id]) {
-					map[id] = {};
-				}
-				if (!map[id].extraDamage) {
-					map[id].extraDamage = 0;
-				}
-				map[id].extraDamage++;
-			}
+			trigger.card.storage ??= {};
+			trigger.card.storage[event.name] = true;
+			player.addTempSkill("reqingxi_damage");
 			result = await player
 				.judge({
 					judge(card) {
@@ -5985,6 +5977,22 @@ const skills = {
 			if (result.color == "red" && typeof trigger.directHit !== "boolean") {
 				trigger.directHit.add(trigger.target);
 			}
+		},
+		subSkill: {
+			damage: {
+				charlotte: true,
+				trigger: {
+					source: "daamgeBegin1",
+				},
+				filter(event, player) {
+					return event.player !== player && event.card?.storage?.["reqingxi"];
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					trigger.num++;
+				},
+			},
 		},
 	},
 	reqingxi2: {
