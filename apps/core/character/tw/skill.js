@@ -536,7 +536,7 @@ const skills = {
 					player.removeTip(skill);
 					player.removeSkill("twshuyin_used");
 				},
-				trigger: {player: "useCard"},
+				trigger: { player: "useCard" },
 				filter(event, player) {
 					return !player.getStorage("twshuyin_used").includes(get.suit(event.card, player));
 				},
@@ -8742,7 +8742,7 @@ const skills = {
 		},
 		frequent: true,
 		filter(event, player) {
-			if(!event.getl(player).cards2.length && !event.getg(player).length) {
+			if (!event.getl(player).cards2.length && !event.getg(player).length) {
 				return false;
 			}
 			const rawEvts = game.getAllGlobalHistory("everything", evt => {
@@ -8815,16 +8815,16 @@ const skills = {
 						forced: true,
 					})
 					.forResult();
-				const thisTarget = targetResult.targets[0];
+				const thisTarget = targetResult.targets?.[0];
 				const phase = get.copy(event.getParent("phase"));
 				if (thisTarget !== player) player.setStorage("twdumou", [thisTarget, phase]);
 				if (!targetResult || !thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player))) {
 					return;
 				}
 				let cards;
-				if(thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player)) <=3){
+				if (thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player)) <= 3) {
 					cards = thisTarget.getCards("he", card => lib.filter.cardRecastable(card, player));
-				}else{
+				} else {
 					const cardResult = await player
 						.choosePlayerCard({
 							forced: true,
