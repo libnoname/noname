@@ -31091,35 +31091,26 @@ const skills = {
 			return player != event.player && event.targets?.includes(player) && player.hasCards("h");
 		},
 		prompt2(event, player) {
-			const hssuits = player.getCards("h").map(card => get.suit(card)),
-				cards = event.cards.filterInD(),
-				suits = cards.map(card => get.suit(card));
+			const hssuits = player.getCards("h").map(card => get.suit(card));
+			const cards = event.cards.filterInD().filter(card => !hssuits.includes(get.suit(card)));
 			if (!cards.length) {
-				return "展示所有手牌，然后无事发生";
-			}
-			if (!suits.some(suit => !hssuits.includes(suit))) {
 				return "展示所有手牌，然后无事发生";
 			}
 			return '展示所有手牌，然后<span class="yellowtext">获得' + get.translation(cards) + "</span>";
 		},
 		check(event, player) {
-			const hssuits = player.getCards("h").map(card => get.suit(card)),
-				cards = event.cards.filterInD(),
-				suits = cards.map(card => get.suit(card));
+			const hssuits = player.getCards("h").map(card => get.suit(card));
+			const cards = event.cards.filterInD().filter(card => !hssuits.includes(get.suit(card)));
 			if (!cards.length) {
-				return false;
-			}
-			if (!suits.some(suit => !hssuits.includes(suit))) {
 				return false;
 			}
 			return true;
 		},
 		async content(event, trigger, player) {
 			await player.showHandcards(get.translation(player) + "发动了【约俭】");
-			const hssuits = player.getCards("h").map(card => get.suit(card)),
-				cards = trigger.cards.filterInD(),
-				suits = cards.map(card => get.suit(card));
-			if (cards.length && suits.some(suit => !hssuits.includes(suit))) {
+			const hssuits = player.getCards("h").map(card => get.suit(card));
+			const cards = trigger.cards.filterInD().filter(card => !hssuits.includes(get.suit(card)));
+			if (cards.length) {
 				await player.gain({ cards, animate: "gain2" });
 			}
 		},
