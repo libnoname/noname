@@ -282,7 +282,7 @@ const skills = {
 				return;
 			}
 			if (!cailian) {
-				cailian = game.createCard2("ol_cailian", "none", null);
+				cailian = game.createCard2("ol_cailian", "heart", 1);
 				player.$gain2(cailian, false);
 				await game.delayx();
 			}
