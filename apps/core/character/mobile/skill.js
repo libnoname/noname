@@ -11414,11 +11414,11 @@ const skills = {
 							//无懈部分
 							if (event.name === "chooseToUse" && event.type === "wuxie") {
 								const { respondTo } = event;
-								if (!respondTo) {
+								if (!respondTo || !respondTo[0]) {
 									return;
 								}
 								//若被响应者有〖复难〗且响应者对被响应者态度值为负，则改收益为0，不用【无懈】
-								if (respondTo[1].hasSkill("mbfunan") && get.attitude(event.player, respondTo[0]) < 0) {
+								if (respondTo[0].hasSkill("mbfunan") && get.attitude(event.player, respondTo[0]) < 0) {
 									return 0;
 								}
 							}
