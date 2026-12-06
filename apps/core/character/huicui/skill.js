@@ -2051,21 +2051,19 @@ const skills = {
 		audio: 2,
 		enable: "phaseUse",
 		filter(event, player) {
-			const types = player
-				.getCards("he")
-				.map(card => get.type2(card))
-				.unique();
-			return types.some(type => !player.getStorage("dcmuzhen_used").includes(type) && player.countCards("he", card => get.type2(card, player) == type) >= 1);
+			return player.hasCards("he", card => !player.getStorage("dcmuzhen_used").includes(get.type2(card, player))) && game.hasPlayer(target => lib.skill.dcmuzhen.filterTarget(null, player, target));
 		},
 		filterTarget: lib.filter.notMe,
 		filterCard(card, player) {
 			const selected = ui.selected.cards,
-				type = get.type2(card, player),
-				bool = !player.getStorage("dcmuzhen_used").includes(type);
-			if (!selected.length) {
-				return bool;
+				type = get.type2(card, player);
+			if (player.getStorage("dcmuzhen_used").includes(type)) {
+				return false;
 			}
-			return get.type2(selected[0], player) == type && bool;
+			if (!selected.length) {
+				return true;
+			}
+			return get.type2(selected[0], player) == type;
 		},
 		selectCard: [1, 3],
 		position: "he",
@@ -2073,6 +2071,9 @@ const skills = {
 		lose: false,
 		discard: false,
 		delay: false,
+		check(card) {
+			return 5 - get.value(card);
+		},
 		async content(event, trigger, player) {
 			const cards = event.cards,
 				num = cards.length,
@@ -2082,9 +2083,13 @@ const skills = {
 			player.addTempSkill(event.name + "_used", ["phaseChange", "phaseAfter"]);
 			player.markAuto(event.name + "_used", type);
 			await player.give(cards, target);
-			const list = [`令${str}弃置等量其他类型的牌`, `获得${str}场上等量的牌`, `令${str}展示牌堆顶等量的牌，并获得其中类型相同的牌，你获得其余牌`],
+			const list = [`令${str}弃置${get.cnNumber(num)}张非${get.translation(type)}牌`, `获得${str}场上${get.cnNumber(num)}张牌`, `令${str}展示牌堆顶${get.cnNumber(num)}张牌并获得其中的${get.translation(type)}牌，你获得其余牌`],
 				controls = ["选项一", "选项二", "选项三"];
-			if (!target.countGainableCards(player, "ej")) {
+			if (!target.hasCards("he")) {
+				list[0] = `<span style="opacity:0.5; ">${list[0]}</span>`;
+				controls.remove(controls[0]);
+			}
+			if (!target.hasGainableCards(player, "ej")) {
 				list[1] = `<span style="opacity:0.5; ">${list[1]}</span>`;
 				controls.remove(controls[1]);
 			}
@@ -2092,14 +2097,31 @@ const skills = {
 				.chooseControl(controls)
 				.set("choiceList", list)
 				.set("prompt", `睦阵：令${str}执行一项`)
-				.set("ai", () => {})
+				.set("ai", () => get.event().choice)
+				.set(
+					"choice",
+					(() => {
+						const att = get.attitude(player, target);
+						if (att > 0) {
+							return "选项三";
+						} else {
+							if (controls.length == 1) {
+								return controls[0];
+							}
+							if (controls.includes("选项二") && target.countGainableCards(player, "ej") >= num) {
+								return "选项二";
+							}
+							return controls.randomGet();
+						}
+					})()
+				)
 				.forResult();
 			if (!result?.control) {
 				return;
 			}
 			if (result.control == "选项一") {
 				const resultx = await target
-					.chooseToDiscard(`睦阵：请弃置${num}张类型不为${get.translation(type)}的牌`, "he", num, true, card => get.event().cardsx?.includes(card))
+					.chooseToDiscard(`睦阵：请弃置${get.cnNumber(num)}张类型不为${get.translation(type)}的牌`, "he", num, true, "allowChooseAll", card => get.event().cardsx?.includes(card))
 					.set(
 						"cardsx",
 						target.getCards("he", card => get.type2(card, target) != type)
@@ -2109,7 +2131,7 @@ const skills = {
 					await target.showHandcards();
 				}
 			} else if (result.control == "选项二") {
-				await player.gainPlayerCard(target, "ej", num, true);
+				await player.gainPlayerCard(target, "ej", num, true, "allowChooseAll");
 			} else if (result.control == "选项三") {
 				const cardsx = get.cards(num);
 				await game.cardsGotoOrdering(cardsx);
@@ -2124,13 +2146,18 @@ const skills = {
 				}
 			}
 		},
+		ai: {
+			order: 5,
+			result: {
+				player: 0.3,
+				target: -1,
+			},
+		},
 		subSkill: {
 			used: {
 				onremove: true,
 				charlotte: true,
-				intro: {
-					content: "已交出过<span class=thundertext>$</span>",
-				},
+				intro: { content: "已交出过类别：$" },
 			},
 		},
 	},
