@@ -3275,7 +3275,7 @@ const skills = {
 						if (card.hasGaintag("dcsbguyi_tag")) {
 							return 10 - get.value(card);
 						}
-						if (ui.selected.cards?.length < 3) {
+						if (ui.selected.cards?.length < 2) {
 							return 7 - get.value(card);
 						}
 						return 0;
@@ -3354,11 +3354,13 @@ const skills = {
 				audioname: ["dc_sb_zhugeliang_shadow"],
 				intro: {
 					content(storage, player) {
+						let str = `<li>已移除过：${get.translation(player.getStorage("dcsbjingmou_mark2"))}`;
 						if (player.isUnderControl(true)) {
-							return `已记录：${get.translation(storage)}`;
+							str += `<li>已记录：${get.translation(storage)}`;
 						} else {
-							return `已记录${storage?.length || 0}个花色或类型数`;
+							str += `<li>已记录${storage?.length || 0}个花色或类型数`;
 						}
+						return str;
 					},
 				},
 				trigger: { global: "useCard" },
@@ -3369,6 +3371,7 @@ const skills = {
 				async content(event, trigger, player) {
 					const links = [get.type2(trigger.card), get.suit(trigger.card)].filter(link => player.getStorage(event.name).includes(link));
 					player.unmarkAuto(event.name, links);
+					player.markSkill(event.name);
 					player.addSkill("dcsbjingmou_mark2");
 					player.markAuto("dcsbjingmou_mark2", links);
 					if (player.getStorage("dcsbjingmou_mark2").length >= 7) {
@@ -3417,8 +3420,15 @@ const skills = {
 							trigger.targets.length = 0;
 							trigger.all_excluded = true;
 							const cards = get.cards(1);
+							const str = `<div class="text center">${get.translation(player)}发动了〖${get.translation(event.name)}〗</div>`;
+							const videoId = lib.status.videoId++;
+							game.addVideo("cardDialog", null, [str, get.cardsInfo(cards), videoId]);
+							game.broadcastAll("createDialog", videoId, str, cards);
 							await game.cardsDiscard(cards);
 							game.log(player, "弃置了", cards, "#g（源自牌堆）");
+							await game.delay(2);
+							game.addVideo("cardDialog", null, videoId);
+							game.broadcastAll("closeDialog", videoId);
 							if (get.suit(trigger.card) === get.suit(cards[0])) {
 								await trigger.player.damage("fire");
 							}
