@@ -973,6 +973,7 @@ const skills = {
 				return player.getUseValue({
 					name: button.link[2],
 					nature: button.link[3],
+					storage: { peliezhan: true }
 				});
 			},
 			prompt(links, player) {

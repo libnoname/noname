@@ -3420,11 +3420,15 @@ const skills = {
 							trigger.targets.length = 0;
 							trigger.all_excluded = true;
 							const cards = get.cards(1);
-							const dialog = ui.create.dialog(`<div class="text center">${get.translation(player)}发动了〖${get.translation(event.name)}〗`, cards);
+							const str = `<div class="text center">${get.translation(player)}发动了〖${get.translation(event.name)}〗</div>`;
+							const videoId = lib.status.videoId++;
+							game.addVideo("cardDialog", null, [str, get.cardsInfo(cards), videoId]);
+							game.broadcastAll("createDialog", videoId, str, cards);
 							await game.cardsDiscard(cards);
 							game.log(player, "弃置了", cards, "#g（源自牌堆）");
 							await game.delay(2);
-							dialog.close();
+							game.addVideo("cardDialog", null, videoId);
+							game.broadcastAll("closeDialog", videoId);
 							if (get.suit(trigger.card) === get.suit(cards[0])) {
 								await trigger.player.damage("fire");
 							}
