@@ -9987,15 +9987,16 @@ const skills = {
 						targets: [target],
 						cost_data: {
 							skill: `refubi_effect${result.index}`,
+							index: result.index,
 						},
 					};
 				},
 				async content(event, trigger, player) {
 					const target = trigger.player;
-					const { skill } = event.cost_data;
+					const { skill, index } = event.cost_data;
 					target.addTempSkill(skill);
 					target.addMark(skill, 1, false);
-					game.log(target, ["本回合使用【杀】的次数上限+1", "本回合的手牌上限+3"][result.index]);
+					game.log(target, ["本回合使用【杀】的次数上限+1", "本回合的手牌上限+3"][index]);
 				},
 			},
 			effect0: {

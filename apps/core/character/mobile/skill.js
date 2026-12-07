@@ -17067,41 +17067,52 @@ const skills = {
 	xinkuizhu: {
 		audio: "nzry_kuizhu",
 		trigger: { global: ["loseAfter", "loseAsyncAfter"] },
-		getCards(event, player) {
-			return event.getd().filter(card => get.position(card, true) === "d" && get.name(card, false) === "sha" && player.hasUseTarget(card, undefined, false));
-		},
 		filter(event, player) {
-			return _status.currentPhase === player && event.type === "discard" && event.getlx !== false && lib.skill.xinkuizhu.getCards(event, player).length > 0;
+			return _status.currentPhase === player && event.type === "discard" && event.getlx !== false && game.hasPlayer(target => event.getl(target)?.cards2?.some(card => get.position(card, true) === "d" && get.name(card, false) === "sha"));
 		},
 		async cost(event, trigger, player) {
+			const cards = game.filterPlayer().flatMap(target => (trigger.getl(target)?.cards2 ?? []).filter(card => get.position(card, true) === "d" && get.name(card, false) === "sha").map(card => [card, target]));
 			const result = await player
-				.chooseCardButton({
-					prompt: get.prompt2(event.skill),
-					cards: lib.skill.xinkuizhu.getCards(trigger, player),
-					ai: button => get.player().getUseValue(button.link),
+				.chooseButton([
+					get.prompt2(event.skill),
+					[
+						cards,
+						(item, type, position, noclick, node) => {
+							node = ui.create.buttonPresets.card(item[0], type, position, noclick);
+							game.createButtonCardsetion(get.translation(item[1]), node);
+							return node;
+						},
+					],
+				])
+				.set("ai", button => {
+					const { player, cards } = get.event();
+					const link = button.link;
+					const target = cards.find(item => item[0] === link)[1];
+					return player.getUseValue(button.link) * Math.max(1, -get.attitude(player, target));
 				})
+				.set("cards", cards)
 				.forResult();
 			event.result = { bool: result.bool, cards: result.links };
 		},
 		async content(event, trigger, player) {
 			const [card] = event.cards;
-			const owner = game.findPlayer2(target => trigger.getl(target)?.cards2?.includes(card));
+			const owner = game.findPlayer(target => trigger.getl(target)?.cards2?.includes(card));
 			await player.gain({ cards: [card], animate: "gain2" });
-			if (get.owner(card) !== player) {
-				return;
-			}
-			const next = player.chooseUseTarget({ card, addCount: false, forced: true });
-			const result = await next.forResult();
-			if (
-				result.bool &&
-				owner?.isIn() &&
-				!game.hasPlayer2(target =>
-					target.hasHistory("damage", evt => {
-						const use = evt.getParent("useCard");
-						return use?.parent === next && evt.card === use.card;
-					})
-				)
-			) {
+			if (player.hasUseTarget(card, undefined, false) && player.getCards("h").includes(card) && get.name(card, player) == "sha") {
+				const next = player.chooseUseTarget({ card, addCount: false, forced: true });
+				const result = await next.forResult();
+				if (
+					result?.bool &&
+					owner?.isIn() &&
+					!game.hasPlayer2(target =>
+						target.hasHistory("damage", evt => {
+							return evt.getParent(3) === next;
+						})
+					)
+				) {
+					await owner.loseHp();
+				}
+			} else if (owner?.isIn()) {
 				await owner.loseHp();
 			}
 		},
@@ -17132,7 +17143,7 @@ const skills = {
 			if (event.card.name != "sha") {
 				return false;
 			}
-			if (event.getParent("phaseUse")?.player !== event.player || _status.currentPhase !== event.player || event.player.group !== "wu") {
+			if (event.getParent("phaseUse")?.player !== event.player || event.player.group !== "wu") {
 				return false;
 			}
 			if (!player.hasZhuSkill("xinlijun", event.player) || player == event.player) {

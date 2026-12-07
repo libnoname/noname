@@ -798,7 +798,7 @@ const translates = {
 	xin_sunliang: "手杀孙亮",
 	xin_sunliang_prefix: "手杀",
 	xinkuizhu: "溃诛",
-	xinkuizhu_info: "有角色于你的回合内弃置牌后，你可获得并使用其中一张【杀】（无次数限制且不计入次数）。若此【杀】未造成伤害，原拥有者失去1点体力。",
+	xinkuizhu_info: "一名角色A于你的回合内弃置牌后，你可获得并使用其中一张【杀】（无任何次数限制）。若此【杀】未造成伤害，A失去1点体力。",
 	xinzhizheng: "掣政",
 	xinzhizheng_info: "锁定技，出牌阶段结束时，若你本回合使用牌指定过的目标数大于你的体力值，你弃置你与你攻击范围内的角色各一张牌；否则你摸一张牌并回复1点体力。",
 	xinlijun: "立军",
