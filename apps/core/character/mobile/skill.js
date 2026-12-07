@@ -17123,7 +17123,7 @@ const skills = {
 		forced: true,
 		async content(event, trigger, player) {
 			const targets = new Set(player.getHistory("useCard").flatMap(evt => evt.targets));
-			if (targets.size <= player.hp) {
+			if (targets.size <= player.getHp()) {
 				await player.draw();
 				await player.recover();
 				return;
