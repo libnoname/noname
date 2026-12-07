@@ -32,7 +32,7 @@ const characters = {
 	},
 	pot_xiahouba: {
 		sex: "male",
-		group: "shu",
+		group: "wei",
 		hp: 4,
 		skills: ["potlibing", "potpoxi"],
 		names: "夏侯|霸",

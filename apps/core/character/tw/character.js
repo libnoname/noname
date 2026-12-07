@@ -1057,7 +1057,7 @@ const characters = {
 		sex: "female",
 		group: "qun",
 		hp: 3,
-		skills: ["zongkui", "guju", "baijia", "bingzhao"],
+		skills: ["twzongkui", "guju", "twbaijia", "bingzhao"],
 		isZhugong: true,
 		names: "null|null",
 	},

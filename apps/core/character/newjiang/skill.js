@@ -1664,95 +1664,84 @@ const skills = {
 		async cost(event, trigger, player) {
 			const { target } = trigger;
 			event.result = await player
-				.chooseToDiscard(get.prompt2(event.skill, target), "he", card => {
-					return get.type(card) == "equip";
+				.chooseToDiscard({
+					prompt: get.prompt2(event.skill, target),
+					position: "he",
+					filterCard: card => get.type(card) == "equip",
+					chooseonly: true,
+					ai(card) {
+						const { player, goon } = get.event();
+						if (!goon) {
+							return 0;
+						}
+						if (get.name(card) == "muniu" && player.countCards("h") > 3) {
+							return 0;
+						}
+						return 6 - get.value(card);
+					},
 				})
-				.set("ai", card => {
-					const { player, goon } = get.event();
-					if (!goon) {
-						return 0;
-					}
-					if (get.name(card) == "muniu" && player.countCards("h") > 3) {
-						return 0;
-					}
-					return 6 - get.value(card);
-				})
-				.set("chooseonly", true)
 				.set("goon", get.attitude(player, target) <= 0)
 				.forResult();
 		},
 		logTarget: "target",
 		async content(event, trigger, player) {
-			await player.discard(event.cards);
+			await player.discard({ cards: event.cards });
 			const target = event.targets[0];
 			const { card } = trigger;
 			const result = await player
-				.chooseButton([
-					"神锋：请选择一项",
-					[
+				.chooseButton({
+					createDialog: [
+						"神锋：请选择一项",
 						[
-							["damage", `令${get.translation(card)}对${get.translation(target)}伤害+1`],
-							["losehp", `令${get.translation(card)}对${get.translation(target)}造成的伤害视为失去体力`],
-							["discard", `令${get.translation(target)}弃置两张牌`],
+							[
+								["damage", `令此${get.translation(card)}伤害+1`],
+								["losehp", `令此${get.translation(card)}造成的伤害视为失去体力`],
+								["discard", `令${get.translation(target)}弃置两张牌`],
+							],
+							"textbutton",
 						],
-						"textbutton",
 					],
-				])
-				.set("forced", true)
-				.set("filterButton", button => {
-					const { target } = get.event();
-					if (button.link == "discard") {
-						return target.hasCards("he");
-					}
-					return true;
+					forced: true,
+					filterButton(button) {
+						return button.link !== "discard" || get.event().target.hasCards("he");
+					},
+					ai(button) {
+						const { target } = get.event();
+						if (button.link == "discard") {
+							return target.hasCards("he") ? 2 : 0;
+						}
+						if (button.link == "damage") {
+							return !target.hasCards("he") ? 2.5 : 0.5;
+						}
+						return 1;
+					},
 				})
 				.set("target", target)
-				.set("ai", button => {
-					const { player, target } = get.event();
-					if (button.link == "discard") {
-						return target.hasCards("he") ? 2 : 0;
-					}
-					if (button.link == "damage") {
-						return !target.hasCards("he") ? 2.5 : 0.5;
-					}
-					return 1;
-				})
 				.forResult();
 			if (!result?.links?.length) {
 				return;
 			}
+			const use = trigger.getParent("useCard");
 			if (result.links[0] == "damage") {
-				const id = target.playerid;
-				const map = trigger.customArgs;
-				map[id] ??= {};
-				map[id].extraDamage ??= 0;
-				map[id].extraDamage++;
+				use.baseDamage++;
 			} else if (result.links[0] == "losehp") {
-				player.addTempSkill(event.name + "_effect");
-				player.markAuto(event.name + "_effect", [[card, target]]);
+				use.shenfeng_losehp = true;
+				player.addTempSkill("shenfeng_effect");
 			} else {
-				await target.chooseToDiscard(2, "he", true);
+				await target.chooseToDiscard({ selectCard: 2, position: "he", forced: true });
 			}
 		},
 		subSkill: {
 			effect: {
 				charlotte: true,
-				onremove: true,
 				trigger: { source: "damageBefore" },
 				forced: true,
 				popup: false,
 				filter(event, player) {
-					if (!event.card) {
-						return false;
-					}
-					return player.getStorage("shenfeng_effect").some(([card, target]) => event.card == card && target == event.player);
+					const use = event.getParent("useCard");
+					return use?.shenfeng_losehp && use.card === event.card && use.player === player;
 				},
 				async content(event, trigger, player) {
-					let list = player.getStorage(event.name).filter(([card, target]) => trigger.card == card && target == trigger.player);
-					player.unmarkAuto(event.name, list);
-					if (!player.getStorage(event.name).length) {
-						player.removeSkill(event.name);
-					}
 					trigger.cancel();
 					await trigger.player.loseHp(trigger.num);
 				},
@@ -6563,11 +6552,27 @@ const skills = {
 	xinzhilve: {
 		enable: "phaseUse",
 		audio: "zhilve",
-		usable: 1,
+		mod: {
+			maxHandcard(player, num) {
+				return num + player.countMark("xinzhilve_mark");
+			},
+		},
+		markUsed(player, index) {
+			player.addTempSkill("xinzhilve_used", "phaseUseEnd");
+			player.markAuto("xinzhilve_used", [index]);
+		},
+		async afterUse(player) {
+			if (player.getStorage("xinzhilve_used").length < 2) {
+				return;
+			}
+			player.addSkill("xinzhilve_mark");
+			player.addMark("xinzhilve_mark", 1, false);
+			await player.loseHp();
+		},
 		chooseButton: {
 			dialog(event, player) {
 				const list = ["移动场上的一张牌", "摸一张牌并视为使用一张【杀】"];
-				const choiceList = ui.create.dialog("知略：失去1点体力并...", "forcebutton", "hidden");
+				const choiceList = ui.create.dialog("知略：请选择一项", "forcebutton", "hidden");
 				choiceList.add([
 					list.map((item, i) => {
 						return [i, item];
@@ -6577,6 +6582,9 @@ const skills = {
 				return choiceList;
 			},
 			filter(button, player) {
+				if (player.getStorage("xinzhilve_used").includes(button.link)) {
+					return false;
+				}
 				if (button.link == 0) {
 					return player.canMoveCard();
 				}
@@ -6614,20 +6622,21 @@ const skills = {
 			backup: {},
 			move: {
 				audio: "zhilve",
+				sourceSkill: "xinzhilve",
 				filterCard: () => false,
 				selectCard: -1,
 				delay: false,
 				async content(event, trigger, player) {
-					await player.loseHp();
+					await lib.skill.xinzhilve.markUsed(player, 0);
 					if (player.canMoveCard()) {
-						await player.moveCard(true);
+						await player.moveCard({ forced: true });
 					}
-					player.addTempSkill("xinzhilve_mark");
-					player.addMark("xinzhilve_mark", 1, false);
+					await lib.skill.xinzhilve.afterUse(player);
 				},
 			},
 			use: {
 				audio: "zhilve",
+				sourceSkill: "xinzhilve",
 				filterCard: () => false,
 				selectCard: -1,
 				delay: false,
@@ -6635,13 +6644,12 @@ const skills = {
 					return player.canUse({ name: "sha", isCard: true }, target, false);
 				},
 				async content(event, trigger, player) {
-					await player.loseHp();
+					await lib.skill.xinzhilve.markUsed(player, 1);
 					await player.draw();
-					const next = player.useCard({ name: "sha", isCard: true }, false, event.target);
+					const next = player.useCard({ card: { name: "sha", isCard: true }, targets: [event.target], addCount: false });
 					next.forceDie = true;
 					await next;
-					player.addTempSkill("xinzhilve_mark");
-					player.addMark("xinzhilve_mark", 1, false);
+					await lib.skill.xinzhilve.afterUse(player);
 				},
 				ai: {
 					result: {
@@ -6651,16 +6659,15 @@ const skills = {
 					},
 				},
 			},
+			used: {
+				charlotte: true,
+				onremove: true,
+			},
 			mark: {
 				markimage: "image/card/handcard.png",
 				charlotte: true,
 				onremove: true,
-				intro: { content: "本回合手牌上限+#" },
-				mod: {
-					maxHandcard(player, num) {
-						return num + player.countMark("xinzhilve_mark");
-					},
-				},
+				intro: { content: "手牌上限+#" },
 			},
 		},
 	},
@@ -6768,98 +6775,79 @@ const skills = {
 	},
 	weifeng: {
 		audio: 2,
-		trigger: { player: "useCardAfter" },
-		forced: true,
-		filter(event, player) {
-			if (!event.targets?.some(target => target !== player && !target.storage.weifeng2)) {
-				return false;
-			}
-			const evt = event.getParent("phaseUse");
-			if (evt?.player !== player) {
-				return false;
-			}
-			if (!get.tag(event.card, "damage")) {
-				return false;
-			}
-			if (!["basic", "trick"].includes(get.type(event.card))) {
-				return false;
-			}
-			return player.getHistory("useCard", ev => ev.getParent("phaseUse") === evt && get.tag(ev.card, "damage") && ["basic", "trick"].includes(get.type(ev.card))).indexOf(event) === 0 && game.hasPlayer(current => current !== player && !current.storage.weifeng2 && event.targets.includes(current));
+		zhuanhuanji: true,
+		mark: true,
+		marktext: "☯",
+		trigger: { player: "useCard" },
+		filter(event) {
+			return get.tag(event.card, "damage") && event.targets?.some(target => target.isIn());
 		},
-		async content(event, trigger, player) {
-			const result = await player
-				.chooseTarget({
-					prompt: `威风：请选择一个目标，令其获得一个【惧(${get.translation(trigger.card.name)})】标记`,
-					filterTarget(_card, player, target) {
-						return player !== target && !target.storage.weifeng2 && _status.event.getTrigger().targets.includes(target);
-					},
-					forced: true,
-					ai(target) {
-						return -get.attitude(_status.event.player, target);
-					},
-				})
-				.forResult();
-			if (!result.bool || !result.targets?.length) {
-				return;
-			}
-			const target = result.targets[0];
-			target.storage.weifeng2 = trigger.card.name;
-			player.line(target, "green");
-			game.log(target, "获得了一个", `#g【惧(${get.translation(trigger.card.name)})】`, "标记");
-			target.markSkill("weifeng2");
-			player.addSkill("weifeng3");
-		},
-	},
-	weifeng2: {
-		intro: {
-			content: "当前“惧”标记名称：$",
-			onunmark(storage, player) {
-				if (!player.storage.weifeng2) {
+		async cost(event, trigger, player) {
+			const targets = trigger.targets.filter(target => target.isIn());
+			if (!player.storage[event.skill]) {
+				event.result = await player
+					.chooseTarget({
+						prompt: get.prompt2(event.skill),
+						filterTarget: (card, player, target) => get.event().targets.includes(target),
+						selectTarget: [1, targets.length],
+						ai: target => -get.attitude(player, target),
+					})
+					.set("targets", targets)
+					.forResult();
+			} else {
+				const targets2 = targets.filter(target => target.countGainableCards(player, "he") > 0);
+				if (!targets2.length) {
+					event.result = { bool: false };
 					return;
 				}
-				game.log(player, "移去了一个", `#g【惧(${get.translation(player.storage.weifeng2)})】`, "标记");
-				delete player.storage.weifeng2;
-			},
-		},
-		marktext: "惧",
-	},
-	weifeng3: {
-		trigger: {
-			global: "damageBegin3",
-			player: ["phaseZhunbeiBegin", "dieBegin"],
-		},
-		forced: true,
-		popup: false,
-		sourceSkill: "weifeng",
-		filter(event, player) {
-			if (event.name !== "damage") {
-				return true;
+				event.result = await player
+					.chooseTarget({
+						prompt: "威风：获得一名目标角色的一张牌",
+						filterTarget: (card, player, target) => get.event().targets.includes(target),
+						ai: target => get.effect(target, { name: "shunshou" }, player, player),
+					})
+					.set("targets", targets2)
+					.forResult();
 			}
-			return event.player !== player && typeof event.player.storage.weifeng2 === "string";
 		},
 		async content(event, trigger, player) {
-			if (trigger.name !== "damage") {
-				for (const current of game.filterPlayer(current => current.storage.weifeng2)) {
-					current.unmarkSkill("weifeng2");
+			const storage = player.storage[event.name];
+			player.changeZhuanhuanji(event.name);
+			if (!storage) {
+				for (const target of event.targets) {
+					target.addSkill("weifeng_damage");
+					target.addMark("weifeng_damage", 1, false);
 				}
-				player.removeSkill("weifeng3");
-				return;
+				player.addSkill("weifeng_clear");
+			} else {
+				await player.gainPlayerCard({ target: event.targets[0], position: "he", forced: true });
 			}
-			player.logSkill("weifeng", trigger.player);
-			let gainEvent;
-			if (trigger.card && trigger.card.name === trigger.player.storage.weifeng2) {
-				trigger.num++;
-			} else if (trigger.player.countGainableCards(player, "he") > 0) {
-				gainEvent = player.gainPlayerCard({
-					target: trigger.player,
-					position: "he",
-					forced: true,
-				});
+		},
+	},
+	weifeng_damage: {
+		charlotte: true,
+		onremove: true,
+		mark: true,
+		intro: { content: "下次受到的伤害+#" },
+		trigger: { player: "damageBegin3" },
+		forced: true,
+		silent: true,
+		async content(event, trigger, player) {
+			trigger.num += player.countMark("weifeng_damage");
+			player.removeSkill("weifeng_damage");
+		},
+	},
+	weifeng_clear: {
+		charlotte: true,
+		silent: true,
+		forced: true,
+		popup: false,
+		trigger: { player: "phaseBeforeStart" },
+		async content(event, trigger, player) {
+			for (const current of game.filterPlayer(current => current.hasSkill("weifeng_damage"))) {
+				current.removeSkill("weifeng_damage");
 			}
-			trigger.player.unmarkSkill("weifeng2");
-			if (gainEvent) {
-				await gainEvent;
-			}
+			player.removeSkill("weifeng_clear");
 		},
 	},
 	gnjinfan: {
@@ -7058,40 +7046,22 @@ const skills = {
 	//猩黄忠
 	spshidi: {
 		audio: 2,
-		trigger: { player: ["phaseZhunbeiBegin", "phaseJieshuBegin"] },
-		zhuanhuanji: "number",
-		filter(event, player) {
-			return player.countMark("spshidi") % 2 == ["phaseJieshu", "phaseZhunbei"].indexOf(event.name);
-		},
-		logAudio(event, player) {
-			return "spshidi" + (2 - (player.countMark("spshidi") % 2)) + ".mp3";
-		},
-		forced: true,
-		async content(event, trigger, player) {
-			player.changeZhuanhuanji("spshidi");
-		},
+		locked: true,
 		mod: {
 			globalFrom(from, to, distance) {
-				if (from.countMark("spshidi") % 2 == 0) {
+				if (_status.currentPhase === from) {
 					return distance - 1;
 				}
 			},
 			globalTo(from, to, distance) {
-				if (to.countMark("spshidi") % 2 == 1) {
+				if (_status.currentPhase !== to) {
 					return distance + 1;
 				}
 			},
 			aiOrder(player, card, num) {
-				if (player.countMark("spshidi") % 2 == 0 && card.name == "sha" && get.color(card) == "black") {
+				if (_status.currentPhase === player && card.name == "sha" && get.color(card) == "black") {
 					return num + 0.1;
 				}
-			},
-		},
-		mark: true,
-		marktext: "☯",
-		intro: {
-			content(storage, player) {
-				return "已转换过" + (storage || 0) + "次";
 			},
 		},
 		ai: {
@@ -7100,7 +7070,7 @@ const skills = {
 				if (!arg || !arg.card || !arg.target || arg.card.name != "sha") {
 					return false;
 				}
-				return player.countMark("spshidi") % 2 == 0 && get.color(arg.card) == "black";
+				return _status.currentPhase === player && get.color(arg.card) == "black";
 			},
 		},
 		group: ["spshidi_use", "spshidi_beused"],
@@ -7110,7 +7080,7 @@ const skills = {
 				trigger: { player: "useCard" },
 				forced: true,
 				filter(event, player) {
-					return event.card.name == "sha" && player.countMark("spshidi") % 2 == 0 && get.color(event.card, false) == "black";
+					return _status.currentPhase === player && event.card.name == "sha" && get.color(event.card, false) == "black";
 				},
 				async content(event, trigger, player) {
 					trigger.directHit.addArray(game.players);
@@ -7121,7 +7091,7 @@ const skills = {
 				trigger: { target: "useCardToTargeted" },
 				forced: true,
 				filter(event, player) {
-					return event.card.name == "sha" && player.countMark("spshidi") % 2 == 1 && get.color(event.card, false) == "red";
+					return _status.currentPhase !== player && event.card.name == "sha" && get.color(event.card, false) == "red";
 				},
 				async content(event, trigger, player) {
 					trigger.directHit.add(player);
@@ -7133,7 +7103,7 @@ const skills = {
 		audio: 2,
 		trigger: { source: "damageBegin2" },
 		filter(event, player) {
-			return player != event.player && event.player.countCards("e") > 0;
+			return player != event.player;
 		},
 		check(event, player) {
 			return (
@@ -7148,11 +7118,13 @@ const skills = {
 		logTarget: "player",
 		async content(event, trigger, player) {
 			trigger.num--;
-			await player.gainPlayerCard({
-				target: trigger.player,
-				position: "e",
-				forced: true,
-			});
+			if (trigger.player.countCards("e")) {
+				await player.gainPlayerCard({
+					target: trigger.player,
+					position: "e",
+					forced: true,
+				});
+			}
 		},
 	},
 	spqishe: {
@@ -7173,6 +7145,9 @@ const skills = {
 		locked: false,
 		mod: {
 			maxHandcard(player, num) {
+				return num + player.countCards("e");
+			},
+			attackRange(player, num) {
 				return num + player.countCards("e");
 			},
 		},

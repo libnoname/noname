@@ -4,13 +4,13 @@ const dynamicTranslates = {
 	twyishi(player, skill) {
 		const bool = player.storage[skill];
 		let yang = "你可弃置X张牌并回复1点体力",
-			yin = "你可对自己造成1点伤害并摸X+1张牌";
+			yin = "你可对自己造成1点伤害并摸X张牌";
 		if (bool) {
 			yin = `<span class="bluetext">${yin}</span>`;
 		} else {
 			yang = `<span class="firetext">${yang}</span>`;
 		}
-		const start = "转换技，每回合限一次，当你的体力值变化后，",
+		const start = "转换技，每回合限一次，当你的体力值不因本技能变化后，",
 			end = "（X为你已损失体力值）。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
