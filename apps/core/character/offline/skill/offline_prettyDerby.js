@@ -1072,13 +1072,13 @@ const skills = {
 						)
 						.forResult();
 					const gains = [];
-					const givers = [];
+					const giverCards = [];
 					for (const current of targets) {
 						const result = map.get(current);
 						if (result?.bool && result.cards?.length) {
 							current.popup("交给", "wood");
 							gains.addArray(result.cards);
-							givers.add(current);
+							giverCards.push([current, result.cards.slice()]);
 						}
 					}
 					if (!gains.length) {
@@ -1089,7 +1089,7 @@ const skills = {
 						cards: gains,
 						animate: "giveAuto",
 					});
-					gainEvent.givers = givers;
+					gainEvent.giverCards = giverCards;
 					await gainEvent;
 				});
 			if (player.getAllHistory("useSkill", evt => evt.skill === event.name).length > 1) {
@@ -1123,8 +1123,16 @@ const skills = {
 					if (evt.giver !== player) {
 						givers.add(evt.giver);
 					}
-				} else if (evt.givers) {
-					givers.addArray(evt.givers.filter(current => current !== player));
+					continue;
+				}
+				const cards = evt.cards ?? [];
+				for (const [current, given] of evt.giverCards ?? []) {
+					if (current === player || !Array.isArray(given)) {
+						continue;
+					}
+					if (given.some(card => cards.includes(card))) {
+						givers.add(current);
+					}
 				}
 			}
 			return givers;
