@@ -1071,18 +1071,26 @@ const skills = {
 							[player]
 						)
 						.forResult();
-					const gives = [];
+					const gains = [];
+					const givers = [];
 					for (const current of targets) {
 						const result = map.get(current);
 						if (result?.bool && result.cards?.length) {
 							current.popup("交给", "wood");
-							gives.push([current, result.cards]);
+							gains.addArray(result.cards);
+							givers.add(current);
 						}
 					}
-					await game.delay();
-					for (const [current, cards] of gives) {
-						await current.give(cards, player);
+					if (!gains.length) {
+						return;
 					}
+					await game.delay();
+					const gainEvent = player.gain({
+						cards: gains,
+						animate: "giveAuto",
+					});
+					gainEvent.givers = givers;
+					await gainEvent;
 				});
 			if (player.getAllHistory("useSkill", evt => evt.skill === event.name).length > 1) {
 				await player.changeSkills(["sm_chongji"], ["sm_boxing"]);
@@ -1111,8 +1119,12 @@ const skills = {
 		getGivers(player) {
 			const givers = [];
 			for (const evt of player.getAllHistory("gain")) {
-				if (evt.giver && evt.giver !== player) {
-					givers.add(evt.giver);
+				if (evt.giver) {
+					if (evt.giver !== player) {
+						givers.add(evt.giver);
+					}
+				} else if (evt.givers) {
+					givers.addArray(evt.givers.filter(current => current !== player));
 				}
 			}
 			return givers;
@@ -1124,7 +1136,8 @@ const skills = {
 			if (event.name === "useCard") {
 				return event.targets?.length === 1 && get.is.damageCard(event.card);
 			}
-			return game.hasPlayer(current => get.info("sm_chongji").getGivers(player).includes(current));
+			const givers = get.info("sm_chongji").getGivers(player);
+			return game.hasPlayer(current => givers.includes(current));
 		},
 		async cost(event, trigger, player) {
 			if (trigger.name === "useCard") {
