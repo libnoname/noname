@@ -1673,9 +1673,7 @@ const skills = {
 	//王皑（春丽来咯）
 	qinmian: {
 		audio: 2,
-		trigger: {
-			player: ["phaseZhunbeiBegin", "damageEnd"],
-		},
+		trigger: { player: ["phaseZhunbeiBegin", "damageEnd"] },
 		getIndex: event => (event.name == "damage" ? event.num : 1),
 		check: () => true,
 		frequent: true,
@@ -1689,9 +1687,7 @@ const skills = {
 		subSkill: {
 			damage: {
 				audio: "qinmian",
-				trigger: {
-					global: "phaseJieshuBegin",
-				},
+				trigger: { global: "phaseEnd" },
 				filter(event, player) {
 					return player.hasCards("h", card => card.hasGaintag("qinmian"));
 				},
