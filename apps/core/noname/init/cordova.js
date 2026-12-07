@@ -316,7 +316,7 @@ export default async function cordovaReady({ lib, game, get, _status, ui, fsBoot
 		);
 	};
 	game.writeFile = function (data, path, name, callback) {
-		callback ??= () => { };
+		callback ??= () => {};
 		game.ensureDirectory(
 			path || ".",
 			function () {
