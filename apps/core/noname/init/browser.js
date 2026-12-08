@@ -189,18 +189,22 @@ export default async function browserReady({ lib, game, fsBootstrap }) {
 
 	game.getFileList = function getFileList(dir, callback = () => {}, onerror) {
 		fetch(backendURL("/getFileList", { dir }))
-			.then(response => response.json())
-			.then(result => {
-				if (!result) {
-					throw new Error("Cannot get available resource.");
+			.then(async response => {
+				const result = await response.json();
+				if (!response.ok || result?.success !== true) {
+					throw toFileOperationError(result?.errorMsg, "Cannot get available resource.");
 				}
 
-				if (result.success) {
-					callback(result.data.folders, result.data.files);
-				} else if (onerror) {
-					onerror(new Error(result.errorMsg));
+				const { data } = result;
+				if (!Array.isArray(data?.folders) || !Array.isArray(data?.files) || !data.folders.every(name => typeof name === "string") || !data.files.every(name => typeof name === "string")) {
+					throw new Error("Invalid file list response.");
 				}
-			}, onerror);
+				return data;
+			})
+			.then(
+				({ folders, files }) => callback(folders, files),
+				error => onerror?.(toFileOperationError(error, "Cannot get available resource."))
+			);
 	};
 
 	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false, onerror = console.error) {
