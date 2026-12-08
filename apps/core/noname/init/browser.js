@@ -147,51 +147,44 @@ export default async function browserReady({ lib, game, fsBootstrap }) {
 	};
 
 	game.writeFile = function writeFile(data, path, name, callback = () => {}) {
-		game.ensureDirectory(
-			path || ".",
-			() => {
-				if (isBlob(data)) {
-					data.arrayBuffer().then(buffer => game.writeFile(buffer, path, name, callback), callback);
-					return;
-				}
-				let filePath = path;
-				if (path.endsWith("/")) {
-					filePath += name;
-				} else if (path == "") {
-					filePath += name;
-				} else {
-					filePath += "/" + name;
-				}
-
-				fetch("/writeFile", {
+		const fail = error => callback(toFileOperationError(error, "写入文件失败"));
+		new Promise((resolve, reject) => {
+			game.ensureDirectory(path || ".", resolve, false, reject);
+		})
+			.then(async () => {
+				const contents = isBlob(data) ? await data.arrayBuffer() : data;
+				const filePath = path === "" || path.endsWith("/") ? path + name : `${path}/${name}`;
+				const response = await fetch("/writeFile", {
 					method: "post",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({
-						data: toWritePayload(data),
+						data: toWritePayload(contents),
 						path: filePath,
 					}),
-				})
-					.then(response => response.json())
-					.then(result => {
-						if (result?.success) {
-							callback();
-						} else {
-							callback(result?.errorMsg);
-						}
-					}, callback);
-			},
-			false,
-			callback
-		);
+				});
+				return response.json();
+			})
+			.then(result => {
+				if (result?.success) {
+					callback();
+				} else {
+					fail(result?.errorMsg);
+				}
+			}, fail);
 	};
 
-	game.removeFile = function removeFile(fileName, callback = () => {}, error = () => {}) {
+	game.removeFile = function removeFile(fileName, callback, onerror = () => {}) {
+		const done = typeof callback === "function" ? callback : undefined;
+		const fail = error => (done ?? onerror)(toFileOperationError(error, "删除文件失败"));
 		fetch(backendURL("/removeFile", { fileName }))
 			.then(response => response.json())
 			.then(result => {
-				callback(result.errorMsg);
-			})
-			.catch(error);
+				if (result?.success) {
+					done?.();
+				} else {
+					fail(result?.errorMsg);
+				}
+			}, fail);
 	};
 
 	game.getFileList = function getFileList(dir, callback = () => {}, onerror) {
@@ -248,6 +241,11 @@ export default async function browserReady({ lib, game, fsBootstrap }) {
 /** 后端接口通过查询字符串接收路径，需要编码，避免 `&`、`#` 等字符破坏请求 */
 function backendURL(route, params) {
 	return `${route}?${new URLSearchParams(params)}`;
+}
+
+function toFileOperationError(error, fallback) {
+	if (error instanceof Error) return error;
+	return new Error(typeof error === "string" && error ? error : fallback);
 }
 
 function isBlob(data) {
