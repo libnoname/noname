@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import type { FastifyRequest } from "fastify";
 import fastifyStatic from "@fastify/static";
 import cors from "@fastify/cors";
 import path from "path";
@@ -7,6 +8,31 @@ import { exec } from "child_process";
 import { registerBrowserFileService } from "./fs-routes";
 
 const WRITE_BODY_LIMIT = 10 * 1024 * 1024 * 1024;
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isFileServiceRequest(request: FastifyRequest): boolean {
+	// Preflights use the CORS plugin's wildcard route.
+	return request.routeOptions.url?.startsWith("/fs/") || request.url.startsWith("/fs/");
+}
+
+function allowsFileServiceOrigin(request: FastifyRequest): boolean {
+	if (request.headers["sec-fetch-site"] === "cross-site") {
+		return false;
+	}
+	const { origin } = request.headers;
+	if (origin === undefined) {
+		return true;
+	}
+	try {
+		const url = new URL(origin);
+		if (url.origin !== origin || (url.protocol !== "http:" && url.protocol !== "https:")) {
+			return false;
+		}
+		return LOOPBACK_HOSTS.has(url.hostname) || url.origin === new URL(`${request.protocol}://${request.host}`).origin;
+	} catch {
+		return false;
+	}
+}
 
 export const defaultConfig = {
 	server: false,
@@ -23,9 +49,21 @@ export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 		logger: cfg.debug,
 	});
 
+	// Reject before CORS can answer a preflight and before actual requests can reach the handlers.
+	app.addHook("onRequest", async (request, reply) => {
+		if (isFileServiceRequest(request)) {
+			reply.header("Vary", "Origin, Sec-Fetch-Site");
+			if (!allowsFileServiceOrigin(request)) {
+				return reply.code(403).send({ success: false, code: "PERMISSION_DENIED", errorMsg: "File service request origin is not allowed" });
+			}
+		}
+	});
+
 	app.register(cors, {
-		origin: "*",
-		methods: ["GET", "POST", "OPTIONS"],
+		delegator: async (request: FastifyRequest) => ({
+			origin: isFileServiceRequest(request) ? true : "*",
+			methods: ["GET", "POST", "OPTIONS"],
+		}),
 	});
 
 	app.register(fastifyStatic, {
