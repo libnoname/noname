@@ -10,14 +10,6 @@ export interface FileInfo {
 	accessedAt?: Date;
 }
 
-interface SerializedFileInfo {
-	type: FileType;
-	size?: number;
-	createdAt?: string;
-	modifiedAt?: string;
-	accessedAt?: string;
-}
-
 export interface DirEntry {
 	name: string;
 	type: FileType;
@@ -116,7 +108,7 @@ function normalizeErrorCode(errorCode: ErrorCodeMap, rawCode: unknown): string {
 	return errorCode.IoError;
 }
 
-function parseOptionalDate(value: string | undefined): Date | undefined {
+function parseOptionalDate(value: unknown): Date | undefined {
 	if (typeof value !== "string") {
 		return undefined;
 	}
@@ -124,11 +116,12 @@ function parseOptionalDate(value: string | undefined): Date | undefined {
 	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
-interface FsJsonResponse<T> {
-	success?: boolean;
-	code?: unknown;
-	errorMsg?: string;
-	data?: T;
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isFileType(value: unknown): value is FileType {
+	return value === "file" || value === "directory" || value === "other";
 }
 
 function backendURL(route: string, params: Record<string, string>): string {
@@ -142,7 +135,10 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 
 	async read(path: string): Promise<Uint8Array> {
 		this.assertStringPath(path);
-		const bytes = await this.requestFs<number[]>(path, backendURL("/fs/read", { path }));
+		const bytes = await this.requestFs(path, backendURL("/fs/read", { path }));
+		if (!Array.isArray(bytes) || !bytes.every((byte: unknown) => typeof byte === "number" && Number.isInteger(byte) && byte >= 0 && byte <= 255)) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "Invalid file byte array");
+		}
 		return Uint8Array.from(bytes);
 	}
 
@@ -151,7 +147,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 		if (!(data instanceof Uint8Array)) {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "File data must be a Uint8Array");
 		}
-		await this.requestFs<boolean>(path, "/fs/write", {
+		await this.requestFs(path, "/fs/write", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -163,9 +159,12 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 
 	async stat(path: string): Promise<FileInfo | null> {
 		this.assertStringPath(path);
-		const info = await this.requestFs<SerializedFileInfo | null>(path, backendURL("/fs/stat", { path }));
+		const info = await this.requestFs(path, backendURL("/fs/stat", { path }));
 		if (info === null) {
 			return null;
+		}
+		if (!isJsonObject(info) || !isFileType(info.type) || (info.size !== undefined && typeof info.size !== "number")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "Invalid file information");
 		}
 		return {
 			type: info.type,
@@ -178,12 +177,16 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 
 	async list(path: string): Promise<DirEntry[]> {
 		this.assertStringPath(path);
-		return this.requestFs<DirEntry[]>(path, backendURL("/fs/list", { path }));
+		const entries = await this.requestFs(path, backendURL("/fs/list", { path }));
+		if (!Array.isArray(entries) || !entries.every((entry: unknown): entry is DirEntry => isJsonObject(entry) && typeof entry.name === "string" && isFileType(entry.type))) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "Invalid directory entries");
+		}
+		return entries;
 	}
 
 	async createDir(path: string, options?: CreateDirOptions): Promise<void> {
 		this.assertStringPath(path);
-		await this.requestFs<boolean>(path, "/fs/createDir", {
+		await this.requestFs(path, "/fs/createDir", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -195,7 +198,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 
 	async remove(path: string, options?: RemoveOptions): Promise<void> {
 		this.assertStringPath(path);
-		await this.requestFs<boolean>(path, "/fs/remove", {
+		await this.requestFs(path, "/fs/remove", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -211,7 +214,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 		}
 	}
 
-	private async requestFs<T>(displayPath: string, url: string, init?: RequestInit): Promise<T> {
+	private async requestFs(displayPath: string, url: string, init?: RequestInit): Promise<unknown> {
 		let response: Response;
 		try {
 			response = await fetch(url, init);
@@ -220,19 +223,25 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, detail, error);
 		}
 
-		let result: FsJsonResponse<T>;
+		let result: unknown;
 		try {
-			result = (await response.json()) as FsJsonResponse<T>;
+			result = await response.json();
 		} catch (error) {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, `Invalid server response (HTTP ${response.status})`, error);
 		}
 
-		if (!result || result.success !== true) {
-			const code = normalizeErrorCode(this.fsBootstrap.ErrorCode, result?.code);
-			throw this.fsBootstrap.createError(code, displayPath, result?.errorMsg);
+		if (isJsonObject(result)) {
+			if (result.success === false) {
+				const code = normalizeErrorCode(this.fsBootstrap.ErrorCode, result.code);
+				const detail = typeof result.errorMsg === "string" ? result.errorMsg : undefined;
+				throw this.fsBootstrap.createError(code, displayPath, detail);
+			}
+			if (response.ok && result.success === true) {
+				return result.data;
+			}
 		}
 
-		return result.data as T;
+		throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, `Invalid server response (HTTP ${response.status})`);
 	}
 }
 
