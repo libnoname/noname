@@ -26,6 +26,7 @@ const skills = {
 			if (targets.length) {
 				for (const target of targets.sortBySeat()) await target.link(true);
 			}
+			if (!game.hasPlayer(current => !current.isLinked())) return;
 			const choice = await player
 				.chooseControl({
 					controls: ["摸牌", "造成伤害"],
@@ -106,17 +107,18 @@ const skills = {
 				forced: true,
 				priority: 1,
 				trigger: { global: "damageAfter" },
-				filter: event => event.psyinfen && event.num > 0,
+				filter: event => event.psyinfen && event.num > 0 && event.source,
 				async content(event, trigger, player) {
-					const { num, nature } = trigger;
-					const source = trigger.source || "nosource";
+					const { num, nature, source, card, cards } = trigger;
 					const targets = game.filterPlayer(current => current !== trigger.player && !current.isLinked() && current.isIn()).sortBySeat(trigger.player);
 					for (const target of targets) {
 						if (!target.isIn() || target.isLinked()) continue;
-						const next = target.damage({ num, nature, source });
+						const next = target.damage({ num, nature, source, card, cards });
 						next.notLink = () => false;
 						await next;
 					}
+					trigger.psyinfen = false;
+					player.removeSkill(event.name);
 				},
 			},
 		},

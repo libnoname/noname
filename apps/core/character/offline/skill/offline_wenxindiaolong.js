@@ -73,7 +73,6 @@ const skills = {
 			player.awakenSkill(event.name);
 			await player.loseMaxHp();
 			await player.addSkills("wxdlpaiyi");
-			player.storage[event.name] = true;
 		},
 		derivation: "wxdlpaiyi",
 		ai: { combo: "wxdlyexin" },
@@ -166,7 +165,6 @@ const skills = {
 				return evt.filterCard(get.autoViewAs({ name: "wuzhong" }, [card]), player, evt);
 			},
 			backup(links, player) {
-				const skill = _status.event.buttoned;
 				return {
 					audio: "wxdlpaiyi",
 					selectCard: -1,
