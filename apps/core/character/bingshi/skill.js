@@ -5762,11 +5762,17 @@ const skills = {
 				event.getParent().set("mbsijian_both", true);
 			}
 		},
-		group: "mbsijian_die",
+		init(player) {
+			player.addSkill("mbsijian_die");
+		},
+		onremove(player) {
+			player.removeSkill("mbsijian_die");
+			game.countPlayer(current => current.removeSkill("mbsijian_discard"));
+		},
 		subSkill: {
 			die: {
+				charlotte: true,
 				silent: true,
-				popup: false,
 				forceDie: true,
 				trigger: { player: "die" },
 				async content(event, trigger, player) {

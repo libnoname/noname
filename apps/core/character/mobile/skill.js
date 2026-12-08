@@ -340,11 +340,12 @@ const skills = {
 	},
 	//手杀丁尚涴
 	mbzhaofu: {
-		audio: 2,
+		audio: 4,
+		logAudio: index => (typeof index == "number" ? `mbzhaofu${index}.mp3` : 2),
 		enable: "chooseToUse",
 		usable: 1,
-		basicList: ["sha", "shan", "jiu", "tao"],
-		derivation: ["sha", "shan", "jiu", "tao"].map(i => "mbzhaofu_" + i),
+		basicList: ["sha", "shan", "tao", "jiu"],
+		derivation: ["sha", "shan", "tao", "jiu"].map(i => "mbzhaofu_" + i),
 		getList(event, player) {
 			const list = lib.inpile_nature.slice(0);
 			list.unshift(null);
@@ -363,7 +364,7 @@ const skills = {
 			return vcards;
 		},
 		filter(event, player) {
-			if (player.countCards("h") != player.countDiscardableCards(player, "h") || !player.countCards("h")) {
+			if (player.countCards("h") != player.countDiscardableCards(player, "h") || !player.hasCards("h")) {
 				return false;
 			}
 			return get.info("mbzhaofu").getList(event, player).length;
@@ -398,12 +399,13 @@ const skills = {
 					},
 					log: false,
 					async precontent(event, trigger, player) {
-						player.logSkill("mbzhaofu");
-						event.result.cards = [];
 						const cards = player.getCards("h"),
 							name = event.result.card.name;
+						event.result.cards = [];
+						const num = get.info("mbzhaofu").basicList.indexOf(name) + 1
+						player.logSkill("mbzhaofu", null, null, null, [num]);
 						await player.modedDiscard({ cards });
-						if (cards.length == get.info("mbzhaofu").basicList.indexOf(name) + 1 && game.hasPlayer(current => player !== current)) {
+						if (cards.length == num && game.hasPlayer(current => player !== current)) {
 							const result = await player
 								.chooseTarget({
 									prompt: get.prompt("mbzhaofu"),
@@ -453,9 +455,7 @@ const skills = {
 				},
 			},
 		},
-		subSkill: {
-			backup: {},
-		},
+		subSkill: { backup: {} },
 	},
 	mbzhaofu_sha: {
 		enable: "chooseToUse",
@@ -510,7 +510,8 @@ const skills = {
 		onremove(player, skill) {
 			player.removeSkill(skill + "_first");
 		},
-		audio: 2,
+		audio: 6,
+		logAudio: () => ["mbqiliu3.mp3", "mbqiliu4.mp3"],
 		trigger: { player: "useCardAfter" },
 		filter(event, player, name) {
 			return event.card.name == "tao" && player != _status.currentPhase && event.targets?.some(target => target != player);
@@ -528,6 +529,7 @@ const skills = {
 		subSkill: {
 			draw: {
 				audio: "mbqiliu",
+				logAudio: () => 2,
 				trigger: {
 					player: "loseAfter",
 					global: ["equipAfter", "addJudgeAfter", "gainAfter", "loseAsyncAfter", "addToExpansionAfter"],
@@ -544,19 +546,11 @@ const skills = {
 					) {
 						return false;
 					}
-					const num =
-						player.actionHistory.filter(evt => {
-							return evt.isMe && !evt.isSkipped;
-						}).length - (player == _status.currentPhase ? 1 : 0);
-					return num > 0;
+					return true;
 				},
 				forced: true,
 				async content(event, trigger, player) {
-					const num =
-						player.actionHistory.filter(evt => {
-							return evt.isMe && !evt.isSkipped;
-						}).length - (player == _status.currentPhase ? 1 : 0);
-					await player.draw({ num });
+					await player.draw();
 				},
 			},
 			first: {
@@ -586,6 +580,7 @@ const skills = {
 			},
 			effect: {
 				audio: "mbqiliu",
+				logAudio: () => ["mbqiliu5.mp3", "mbqiliu6.mp3"],
 				charlotte: true,
 				forced: true,
 				onremove: true,

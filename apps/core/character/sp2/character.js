@@ -4,6 +4,8 @@ const characters = {
 		group: "wu",
 		hp: 3,
 		skills: ["starzunjian", "starhongya"],
+		names: "诸葛|瑾",
+		clans: ["琅琊诸葛氏"],
 	},
 	star_dongyun: {
 		sex: "male",
