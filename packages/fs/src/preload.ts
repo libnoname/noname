@@ -242,9 +242,9 @@ export default async function preload({ lib, game, fsBootstrap }: PreloadContext
 	}
 	lib.path = pathBrowserify;
 
-	const fileSystem = fsBootstrap.install(new BrowserFileSystemAdapter(fsBootstrap));
+	const adapter = new BrowserFileSystemAdapter(fsBootstrap);
 	try {
-		const rootCheck = await fileSystem.stat("noname.js");
+		const rootCheck = await adapter.stat("noname.js");
 		if (rootCheck === null || rootCheck.type !== "file") {
 			throw fsBootstrap.createError(fsBootstrap.ErrorCode.NotFound, "noname.js", "游戏资源缺失: noname.js");
 		}
@@ -253,6 +253,7 @@ export default async function preload({ lib, game, fsBootstrap }: PreloadContext
 		return;
 	}
 
+	const fileSystem = fsBootstrap.install(adapter);
 	fsBootstrap.installLegacyFileSystemAPI(game, fileSystem);
 
 	game.export = function (data: string | Blob, name?: string) {
