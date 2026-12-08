@@ -72,8 +72,8 @@ const skills = {
 			player.addSkill("mbdingyi_die");
 		},
 		onremove(player) {
-			player.removeSkill("mbdingyi_die");
 			if (!player.hasSkill("mbdingyi", null, false, false) && !player.hasSkill("mbfubi", null, false, false)) {
+				player.removeSkill("mbdingyi_die");
 				game.countPlayer(current => current.removeSkill("mbdingyi_buff"));
 			}
 		},
@@ -205,6 +205,7 @@ const skills = {
 		},
 		onremove(player) {
 			if (!player.hasSkill("mbdingyi", null, false, false) && !player.hasSkill("mbfubi", null, false, false)) {
+				player.removeSkill("mbdingyi_die");
 				game.countPlayer(current => current.removeSkill("mbdingyi_buff"));
 			}
 		},

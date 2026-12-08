@@ -8802,7 +8802,7 @@ const skills = {
 				const targetResult = await player
 					.chooseTarget({
 						filterTarget(card, player, target) {
-							return target.hasCards("he", lib.filter.cardRecastable(card, player));
+							return target.hasCards("he", card => lib.filter.cardRecastable(card, player));
 						},
 						prompt: targetPrompt,
 						ai(target) {
