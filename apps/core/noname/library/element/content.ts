@@ -3328,9 +3328,32 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 			})
 			.setContent("swapHandcardsx");
 
+		const shouldDestroy = (card, recipient) => {
+			if (!card.isViewAsCard) {
+				return false;
+			}
+			const evaluate = destroy => {
+				if (typeof destroy === "string") {
+					return lib.skill[destroy] ? !recipient.hasSkill(destroy) : destroy === "equip";
+				}
+				return get.dynamicVariable(destroy, card, "equip", recipient, event);
+			};
+
+			// 虚拟装备节点的 destroyed 可能是包装函数，原判定保存在 _destroyed_Virtua。
+			if (card._destroyed_Virtua != null) {
+				return evaluate(card._destroyed_Virtua) === true;
+			}
+			const result = evaluate(card.destroyed);
+			if (result !== undefined) {
+				return result === true;
+			}
+			const destroy = get.info(card[card.cardSymbol], false).destroy;
+			return destroy !== card.destroyed && evaluate(destroy) === true;
+		};
+
 		for (const card of cards[1]) {
 			const vcard = card[card.cardSymbol];
-			if (card.isViewAsCard && get.dynamicVariable(get.info(vcard, false).destroy, card, "equip", player, event)) {
+			if (shouldDestroy(card, player)) {
 				continue;
 			}
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
@@ -3340,7 +3363,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 		}
 		for (const card of cards[0]) {
 			const vcard = card[card.cardSymbol];
-			if (card.isViewAsCard && get.dynamicVariable(get.info(vcard, false).destroy, card, "equip", target, event)) {
+			if (shouldDestroy(card, target)) {
 				continue;
 			}
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
