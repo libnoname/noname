@@ -8770,7 +8770,7 @@ const skills = {
 		},
 		async cost(event, trigger, player) {
 			const dialog = [["give", "展示牌堆顶的一张牌并令一名角色获得之"]];
-			if (game.hasPlayer(current => current.countCards("he", card => lib.filter.cardRecastable(card, player)))) {
+			if (game.hasPlayer(current => current.hasCards("he", card => lib.filter.cardRecastable(card, player)))) {
 				dialog.push(["recast", "重铸一名角色的三张牌"]);
 			}
 			const result = await player
@@ -8786,13 +8786,14 @@ const skills = {
 					event2: event,
 				})
 				.forResult();
-			if (!result.bool) return;
+			if (result?.bool && result.links?.length) {
 			event.result = {
 				bool: result.bool,
 				cost_data: {
 					link: result.links[0],
 				},
 			};
+		}
 		},
 		async content(event, trigger, player) {
 			const { link } = event.cost_data;
@@ -8801,7 +8802,7 @@ const skills = {
 				const targetResult = await player
 					.chooseTarget({
 						filterTarget(card, player, target) {
-							return target.countCards("he", lib.filter.cardRecastable(card, player));
+							return target.hasCards("he", lib.filter.cardRecastable(card, player));
 						},
 						prompt: targetPrompt,
 						ai(target) {
@@ -8815,7 +8816,8 @@ const skills = {
 						forced: true,
 					})
 					.forResult();
-				const thisTarget = targetResult.targets?.[0];
+				if (!targetResult?.bool || !targetResult.targets?.length) return;
+				const thisTarget = targetResult.targets[0];
 				const phase = get.copy(event.getParent("phase"));
 				if (thisTarget !== player) player.setStorage("twdumou", [thisTarget, phase]);
 				if (!targetResult || !thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player))) {

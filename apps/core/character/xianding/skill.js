@@ -46613,7 +46613,7 @@ const skills = {
 				const result3 = await player
 					.chooseTarget({
 						prompt: "谗黜",
-						prompt2: "令至多三名其他角色失去1点体力并随机获得这些角色各1张牌",
+						prompt2: "令至多三名其他角色失去1点体力并随机获得这些角色各一张手牌",
 						selectTarget: [0, 3],
 						filterTarget: lib.filter.notMe,
 						ai: target => -get.attitude2(target),
@@ -46622,7 +46622,7 @@ const skills = {
 					.forResult();
 				for (const target of result3.targets.sortBySeat()) {
 					await target.loseHp();
-					const hes = target.getGainableCards(player, "he");
+					const hes = target.getGainableCards(player, "h");
 					if (hes.length) {
 						const cards = hes.randomGets(1);
 						await player.gain(cards, target, "bySelf");
