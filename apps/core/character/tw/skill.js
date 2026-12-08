@@ -8787,13 +8787,13 @@ const skills = {
 				})
 				.forResult();
 			if (result?.bool && result.links?.length) {
-			event.result = {
-				bool: result.bool,
-				cost_data: {
-					link: result.links[0],
-				},
-			};
-		}
+				event.result = {
+					bool: result.bool,
+					cost_data: {
+						link: result.links[0],
+					},
+				};
+			}
 		},
 		async content(event, trigger, player) {
 			const { link } = event.cost_data;
@@ -28013,7 +28013,7 @@ const skills = {
 		},
 		logTarget: "player",
 		async content(event, trigger, player) {
-			trigger.player.addMark("equan", trigger.num, false);
+			trigger.player.addMark("equan", trigger.num);
 		},
 		group: ["equan_block", "equan_lose"],
 		marktext: "毒",
@@ -28027,14 +28027,10 @@ const skills = {
 				trigger: { player: "phaseZhunbeiBegin" },
 				forced: true,
 				filter() {
-					return game.hasPlayer(function (current) {
-						return current.hasMark("equan");
-					});
+					return game.hasPlayer(current => current.hasMark("equan"));
 				},
 				logTarget() {
-					return game.filterPlayer(function (current) {
-						return current.hasMark("equan");
-					});
+					return game.filterPlayer(current => current.hasMark("equan"));
 				},
 				async content(event, trigger, player) {
 					game.countPlayer(current => {
@@ -28055,9 +28051,10 @@ const skills = {
 					return evt.name == "equan_lose" && evt.player == player;
 				},
 				async content(event, trigger, player) {
-					trigger.player.addTempSkill("baiban");
+					trigger.player.addTempSkill("equan_baiban");
 				},
 			},
+			baiban: { charlotte: true, inherit: "baiban" },
 		},
 	},
 	manji: {
