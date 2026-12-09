@@ -5,7 +5,6 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
-import androidx.documentfile.provider.DocumentFile
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -16,7 +15,7 @@ class SafOverlayStore(private val context: Context) {
         private const val PREFS_NAME = "SafFs"
         private const val ROOT_URI_KEY = "rootUri"
         private val DRIVE_PREFIX = Regex("^[A-Za-z]:")
-        const val ASSET_BASE_PATH = "public"
+        private const val ASSET_BASE_PATH = "public"
     }
 
     val rootUri: Uri?
@@ -38,52 +37,6 @@ class SafOverlayStore(private val context: Context) {
         return context.contentResolver.persistedUriPermissions.any { permission ->
             permission.uri == uri && permission.isReadPermission && permission.isWritePermission
         }
-    }
-
-    fun root(): DocumentFile {
-        val uri = rootUri ?: throw IllegalStateException("尚未授权游戏目录")
-        if (!hasPersistedAccess()) throw IllegalStateException("游戏目录授权已失效")
-        return DocumentFile.fromTreeUri(context, uri)
-            ?: throw IllegalStateException("无法打开游戏目录")
-    }
-
-    fun segments(path: String): List<String> {
-        val normalized = path.replace('\\', '/').trim('/')
-        if (normalized.isEmpty()) return emptyList()
-
-        return normalized
-            .split("/")
-            .filter { it.isNotEmpty() && it != "." }
-            .map {
-                if (it == "..") throw IllegalArgumentException("路径不能包含 ..")
-                it
-            }
-    }
-
-    fun normalize(path: String): String {
-        return segments(path).joinToString("/")
-    }
-
-    fun findSaf(path: String, pnpmCompat: Boolean = false): DocumentFile? {
-        val exact = findSafExact(path)
-        if (exact != null || !pnpmCompat || !path.contains(".pnpm")) return exact
-        return findSafExact(path.replace(".pnpm", "_pnpm"))
-    }
-
-    fun findSafExact(path: String): DocumentFile? {
-        val parts = segments(path)
-        if (!hasPersistedAccess()) return null
-        return try {
-            parts.fold(root() as DocumentFile?) { current, name ->
-                current?.findFile(name)
-            }
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    fun openSafInput(file: DocumentFile): InputStream? {
-        return context.contentResolver.openInputStream(file.uri)
     }
 
     fun fsPath(path: String?): List<String> {
@@ -118,8 +71,16 @@ class SafOverlayStore(private val context: Context) {
         return entries
     }
 
-    fun fsOpenInput(path: List<String>): InputStream {
-        val entry = requireEntry(resolve(fsRoot(), path))
+    fun fsOpenInput(path: List<String>): InputStream =
+        openInput(requireEntry(resolve(fsRoot(), path)))
+
+    internal fun openWebInput(path: List<String>): InputStream? {
+        // 首次启动需要先从内置资源加载授权页面。
+        val root = if (hasPersistedAccess()) fsRoot() else null
+        return resolve(root, path)?.let(::openInput)
+    }
+
+    private fun openInput(entry: OverlayEntry): InputStream {
         if (entry.type != EntryType.FILE) throw SafFileSystemError("NOT_FILE", "路径不是文件")
         val uri = entry.safUri ?: return context.assets.open(checkNotNull(entry.assetPath))
         return context.contentResolver.openInputStream(uri) ?: throw IOException("无法读取 SAF 文件")
@@ -175,14 +136,14 @@ class SafOverlayStore(private val context: Context) {
         return uri
     }
 
-    private fun resolve(root: Uri, path: List<String>): OverlayEntry? {
+    private fun resolve(root: Uri?, path: List<String>): OverlayEntry? {
         val exact = resolveExact(root, path)
-        if (exact?.safUri != null || path.size < 2 || path[0] != "node_modules" || path[1] != ".pnpm") return exact
+        if (root == null || exact?.safUri != null || path.size < 2 || path[0] != "node_modules" || path[1] != ".pnpm") return exact
         val compatible = resolveExact(root, listOf("node_modules", "_pnpm") + path.drop(2))
         return compatible?.takeIf { it.safUri != null } ?: exact
     }
 
-    private fun resolveExact(root: Uri, path: List<String>): OverlayEntry? {
+    private fun resolveExact(root: Uri?, path: List<String>): OverlayEntry? {
         var entry = OverlayEntry(EntryType.DIRECTORY, root, ASSET_BASE_PATH)
         for (part in path) {
             entry = resolveChild(requireDirectory(entry), part) ?: return null
@@ -263,13 +224,6 @@ class SafOverlayStore(private val context: Context) {
         val directory = requireEntry(entry)
         if (directory.type != EntryType.DIRECTORY) throw SafFileSystemError("NOT_DIRECTORY", "路径不是目录")
         return directory
-    }
-
-    fun assetPath(path: String, basePath: String? = ASSET_BASE_PATH): String {
-        val normalized = normalize(path).replace(".pnpm", "_pnpm")
-        return listOfNotNull(basePath?.trim('/'), normalized)
-            .filter { it.isNotEmpty() }
-            .joinToString("/")
     }
 }
 
