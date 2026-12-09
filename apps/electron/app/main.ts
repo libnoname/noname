@@ -92,7 +92,7 @@ function createMainWindow() {
 		},
 	});
 	if (isDev) {
-		win.loadURL(`http://127.0.0.1:8080`);
+		win.loadURL("http://localhost:8080");
 	} else {
 		win.loadURL(`http://${LOCAL_HOST}/index.html`);
 	}

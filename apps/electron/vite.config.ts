@@ -36,7 +36,7 @@ export default defineConfig({
 		extensions: [".ts", ".mts", ".cts", ".js"],
 	},
 	server: {
-		host: "127.0.0.1",
+		host: "localhost",
 		port: 8080,
 		ws: false,
 		strictPort: true,
