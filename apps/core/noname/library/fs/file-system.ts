@@ -24,6 +24,7 @@ export class FileSystem {
 	}
 
 	async open(path: string, options?: OpenOptions) {
+		assertValidPath(path);
 		if (!this.openFile) {
 			throw new FileSystemError(FileSystemErrorCode.NotSupported, path, {
 				detail: "File handle requires the full support mode",
@@ -32,7 +33,8 @@ export class FileSystem {
 		return this.openFile(path, options);
 	}
 
-	read(path: string) {
+	async read(path: string) {
+		assertValidPath(path);
 		return this.adapter.read(path);
 	}
 
@@ -41,19 +43,22 @@ export class FileSystem {
 		return new TextDecoder().decode(data);
 	}
 
-	write(path: string, data: Uint8Array) {
+	async write(path: string, data: Uint8Array) {
+		assertValidPath(path);
 		return this.adapter.write(path, data);
 	}
 
-	writeText(path: string, text: string) {
-		return this.write(path, new TextEncoder().encode(text));
+	async writeText(path: string, text: string) {
+		assertValidPath(path);
+		return this.adapter.write(path, new TextEncoder().encode(text));
 	}
 
 	async exists(path: string) {
 		return (await this.stat(path)) !== null;
 	}
 
-	stat(path: string) {
+	async stat(path: string) {
+		assertValidPath(path);
 		return this.adapter.stat(path);
 	}
 
@@ -65,15 +70,31 @@ export class FileSystem {
 		return (await this.stat(path))?.type === "directory";
 	}
 
-	list(path: string) {
+	async list(path: string) {
+		assertValidPath(path);
 		return this.adapter.list(path);
 	}
 
-	createDir(path: string, options?: CreateDirOptions) {
+	async createDir(path: string, options?: CreateDirOptions) {
+		assertValidPath(path);
 		return this.adapter.createDir(path, options);
 	}
 
-	remove(path: string, options?: RemoveOptions) {
+	async remove(path: string, options?: RemoveOptions) {
+		assertValidPath(path);
 		return this.adapter.remove(path, options);
+	}
+}
+
+function assertValidPath(path: unknown): void {
+	if (typeof path !== "string") {
+		let displayPath = "";
+		try {
+			displayPath = String(path);
+		} catch {}
+		throw new FileSystemError(FileSystemErrorCode.InvalidPath, displayPath, { detail: "Path must be a string" });
+	}
+	if (path.includes("\0")) {
+		throw new FileSystemError(FileSystemErrorCode.InvalidPath, path, { detail: "Path must not contain a null byte" });
 	}
 }
