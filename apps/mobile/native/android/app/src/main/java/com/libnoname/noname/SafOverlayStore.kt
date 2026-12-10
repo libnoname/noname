@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import java.io.FileNotFoundException
@@ -11,6 +12,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 class SafOverlayStore(private val context: Context) {
     companion object {
@@ -24,13 +26,16 @@ class SafOverlayStore(private val context: Context) {
         private val assetListCache = ConcurrentHashMap<String, Set<String>>()
         private val assetTypeCache = ConcurrentHashMap<String, EntryType>()
         private val safChildrenCache = ConcurrentHashMap<Uri, CachedSafChildren>()
+        private val safCacheVersion = AtomicLong()
 
         fun invalidateSafCache() {
+            safCacheVersion.incrementAndGet()
             safChildrenCache.clear()
         }
     }
 
     private data class CachedSafChildren(
+        val version: Long,
         val expiresAtMs: Long,
         val entries: Map<String, OverlayEntry>,
     )
@@ -252,9 +257,12 @@ class SafOverlayStore(private val context: Context) {
     }
 
     private fun safChildren(directory: Uri, useCache: Boolean = false): Map<String, OverlayEntry> {
-        val now = System.currentTimeMillis()
+        val queryVersion = safCacheVersion.get()
+        val now = SystemClock.elapsedRealtime()
         if (useCache) {
-            safChildrenCache[directory]?.takeIf { it.expiresAtMs > now }?.let { return it.entries }
+            safChildrenCache[directory]
+                ?.takeIf { it.version == queryVersion && it.expiresAtMs > now }
+                ?.let { return it.entries }
         }
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(directory, DocumentsContract.getDocumentId(directory))
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
@@ -267,7 +275,16 @@ class SafOverlayStore(private val context: Context) {
                 }
             }
         }
-        safChildrenCache[directory] = CachedSafChildren(now + SAF_CACHE_TTL_MS, entries)
+        if (safCacheVersion.get() == queryVersion) {
+            val expiresAtMs = SystemClock.elapsedRealtime() + SAF_CACHE_TTL_MS
+            safChildrenCache.compute(directory) { _, current ->
+                when {
+                    current != null && current.version > queryVersion -> current
+                    safCacheVersion.get() != queryVersion -> null
+                    else -> CachedSafChildren(queryVersion, expiresAtMs, entries)
+                }
+            }
+        }
         return entries
     }
 

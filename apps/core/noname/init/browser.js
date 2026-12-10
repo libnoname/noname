@@ -4,17 +4,6 @@ import { installLegacyFileSystemBackport } from "../library/fs/backport.js";
 export default async function browserReady({ lib, game, fsBootstrap }) {
 	lib.path = (await import("path-browserify-esm")).default;
 
-	try {
-		await fetch(backendURL("/checkFile", { fileName: "noname.js" }))
-			.then(response => response.json())
-			.then(result => {
-				if (!result?.success) throw new Error(result.errorMsg);
-			});
-	} catch (e) {
-		console.error("文件读写函数初始化失败:", e);
-		return;
-	}
-
 	game.export = function (data, name) {
 		if (typeof data === "string") {
 			data = new Blob([data], { type: "text/plain" });
@@ -37,6 +26,17 @@ export default async function browserReady({ lib, game, fsBootstrap }) {
 	game.open = function (url) {
 		window.open(url);
 	};
+
+	try {
+		await fetch(backendURL("/checkFile", { fileName: "noname.js" }))
+			.then(response => response.json())
+			.then(result => {
+				if (!result?.success) throw new Error(result.errorMsg);
+			});
+	} catch (e) {
+		console.error("文件读写函数初始化失败:", e);
+		return;
+	}
 
 	/**
 	 * 检查指定的路径是否是一个文件
