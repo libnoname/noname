@@ -89,16 +89,26 @@ const skills = {
 		animationColor: "fire",
 		trigger: { global: "damageBegin4" },
 		filter(event, player) {
-			return event.hasNature() && event.num > 0 && !event.psyinfen && game.hasPlayer(current => current !== event.player && !current.isLinked() && current.isIn());
+			return event.hasNature() && event.num > 0 && !event.psyinfen && game.hasPlayer(current => current !== event.player && !current.isLinked() && current.isIn()) && event.source;
 		},
 		check(event, player) {
 			return game.filterPlayer(current => current !== event.player && !current.isLinked()).reduce((sum, target) => sum + get.damageEffect(target, event.source, player, event.nature), 0) > 0;
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
-			player.addSkill(event.name + "_chain");
-			trigger.psyinfen = true;
-			game.log(player, "令此", get.translation(trigger.nature), "属性伤害在未横置角色间传导");
+			player
+				.when({ global: "damageAfter" })
+				.filter(evt => evt == trigger && evt.source && evt.num > 0)
+				.then(async (event, trigger, player) => {
+					const { num, nature, source, card, cards } = trigger;
+					const targets = game.filterPlayer(current => current !== trigger.player && !current.isLinked() && current.isIn()).sortBySeat(trigger.player);
+					for (const target of targets) {
+						if (!target.isIn() || target.isLinked()) continue;
+						const next = target.damage({ num, nature, source, card, cards });
+						next.notLink = () => false;
+						await next;
+					}
+				});
 		},
 		ai: { threaten: 1.6, expose: 0.2 },
 		subSkill: {
