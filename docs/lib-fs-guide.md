@@ -73,7 +73,7 @@ try {
 | `NOT_FILE` | 期望文件但目标是目录或其他类型 |
 | `NOT_DIRECTORY` | 期望目录（如 `list()`）但目标是文件，或路径中间段为文件 |
 | `PERMISSION_DENIED` | 权限不足，或尝试删除仅存在于移动端安装包内的只读资源 |
-| `INVALID_PATH` | 非法路径（如绝对路径、空字节、词法归约后越出根目录、无法解析的循环链接），或试图删除受保护的根目录 |
+| `INVALID_PATH` | 非法路径（如绝对路径、包含反斜杠或空字节、词法归约后越出根目录、无法解析的循环链接），或试图删除受保护的根目录 |
 | `IO_ERROR` | 其余 I/O 失败（例如非递归删除非空目录） |
 
 `FileSystemError` 继承自 `Error`，包含只读属性 `code` 与 `path`，可通过 `cause` 访问平台原始错误，`message` 包含可读的 `detail`。宿主应通过 `fsBootstrap.createError()` 构造核心的错误实例，并用 `fsBootstrap.isError()` 判断实例类型；不要仅凭 `error.code` 就断定错误一定是 `FileSystemError` 实例。
@@ -82,7 +82,7 @@ try {
 
 - 路径始终相对于**游戏实际加载资源的根目录**，统一使用 `/` 作为分隔符，不要使用反斜杠 `\`。
 - `.`（或空路径在部分归约后等价根目录）表示根目录，可用于查询与列出根目录。
-- 路径中的 `.` 与 `..` 先按词法归约，再由宿主解析链接。例如，`link/../config.json` 始终访问资源根下的 `config.json`。归约后越出根目录、传入绝对路径（如 `/a/b`、`C:/a`）或包含 `\0` 时，抛出 `INVALID_PATH`。
+- 路径中的 `.` 与 `..` 先按词法归约，再由宿主解析链接。例如，`link/../config.json` 始终访问资源根下的 `config.json`。归约后越出根目录、传入绝对路径（如 `/a/b`、`C:/a`）或包含 `\`、`\0` 时，抛出 `INVALID_PATH`。
 - `write()` / `writeText()` 只负责创建或覆盖文件，**不会自动创建父目录**；父目录不存在时抛出 `NOT_FOUND`。
 - 需要确保多层目录存在时，显式调用 `await lib.fs.createDir(dir, { recursive: true })`。
 
@@ -208,7 +208,7 @@ Android 与 iOS 端的资源由**可写的用户层**与**只读的安装包层*
 `init/node.js`、`init/cordova.js`、`init/browser.js` 会在各自的旧版文件接口挂载完成后，调用 `installLegacyFileSystemBackport(lib, game, fsBootstrap)`（实现及类型见 [`backport.ts`](../apps/core/noname/library/fs/backport.ts)），将旧回调包装为 `basic` 档文件系统：
 
 - **安装时机与条件**：`fsBootstrap` 由 entry 传入，安装须在旧初始化函数返回前完成（Node、Cordova 端位于 `ui.updateUpdate()` 之前）。仅当 `lib.fs.supportMode` 仍为 `"none"`，且 `game.readFile`、`game.writeFile`、`game.checkFile`、`game.checkDir`、`game.getFileList`、`game.createDir`、`game.removeFile`、`game.removeDir` 均已安装时执行。
-- **跳过与不覆盖**：浏览器端文件服务探测失败会提前返回，不执行安装；接口不齐备时保留 `"none"`；已安装的新适配器不会被替换。由于 entry 不再统一补装，独立的 `/preload.js` 须自行完成文件系统安装。
+- **跳过与不覆盖**：官方浏览器文件服务（`@noname/fs`）的 `/preload.js` 在核心资源探测失败时会直接抛出初始化异常；纯静态浏览器环境回退至 `init/browser.js` 时，探测失败会提前返回并以 `"none"` 档位只读启动；旧接口不齐备时保留 `"none"`；已安装的新适配器不会被替换。由于 entry 不再统一补装，独立的 `/preload.js` 须自行完成文件系统安装。
 
 此时调用方向为 **`lib.fs → game.* → 旧宿主`**，不会再次安装正向兼容层。该包装层使用精确字节范围进行读写，提供 Promise 便捷方法与 `FileSystemError` 错误封装；路径会先做归约并拒绝绝对路径、反斜杠、空字节、越根及删除根目录，同时在写入前检查父目录，非递归创建目录前检查目标及父目录。
 

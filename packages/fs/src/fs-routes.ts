@@ -8,6 +8,9 @@ import { fileURLToPath } from "url";
 const moduleDir = typeof __dirname === "string" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 const preloadFilePath = path.basename(moduleDir) === "src" ? path.resolve(moduleDir, "../dist/preload.js") : path.resolve(moduleDir, "preload.js");
 
+export const FS_TOKEN_HEADER = "x-noname-fs-token";
+export const FS_TOKEN_PLACEHOLDER = "__NONAME_FS_ACCESS_TOKEN__";
+
 type FsErrorCode = "NOT_SUPPORTED" | "NOT_FOUND" | "ALREADY_EXISTS" | "NOT_FILE" | "NOT_DIRECTORY" | "PERMISSION_DENIED" | "INVALID_PATH" | "IO_ERROR";
 
 type FsFileType = "file" | "directory" | "other";
@@ -77,6 +80,19 @@ function toSerializedFileInfo(stats: Stats): SerializedFileInfo {
 	};
 }
 
+function isByteArray(value: unknown): value is number[] {
+	if (!Array.isArray(value)) {
+		return false;
+	}
+	for (let i = 0; i < value.length; i++) {
+		const byte = value[i];
+		if (typeof byte !== "number" || !Number.isInteger(byte) || byte < 0 || byte > 255) {
+			return false;
+		}
+	}
+	return true;
+}
+
 function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit: number) {
 	app.setErrorHandler((error, _request, reply) => reply.send(failedFsJson(error)));
 
@@ -98,6 +114,9 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		}
 		if (inputPath.includes("\0")) {
 			throw new FsServiceError("INVALID_PATH", "Path must not contain a null byte");
+		}
+		if (inputPath.includes("\\")) {
+			throw new FsServiceError("INVALID_PATH", "Path must not contain backslashes");
 		}
 		if (path.isAbsolute(inputPath) || path.win32.isAbsolute(inputPath) || /^[A-Za-z]:/.test(inputPath)) {
 			throw new FsServiceError("INVALID_PATH", "Path must be relative to the resource root");
@@ -217,7 +236,7 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 		{ bodyLimit: writeBodyLimit },
 		wrapFs(async ({ path: inputPath, data }: { path?: unknown; data?: unknown }) => {
 			const resolvedPath = resolvePath(inputPath);
-			if (!Array.isArray(data)) {
+			if (!isByteArray(data)) {
 				throw new FsServiceError("IO_ERROR", "File data must be a byte array");
 			}
 			try {
@@ -323,11 +342,15 @@ function registerFsRoutes(app: FastifyInstance, dirname: string, writeBodyLimit:
 	);
 }
 
-export function registerBrowserFileService(app: FastifyInstance, dirname: string, writeBodyLimit: number) {
+export function registerBrowserFileService(app: FastifyInstance, dirname: string, writeBodyLimit: number, accessToken: string) {
 	app.get("/preload.js", async (req, reply) => {
+		if (req.headers["sec-fetch-site"] === "cross-site") {
+			return reply.code(403).send("Cross-site access to preload.js is not allowed");
+		}
 		try {
-			const content = isSea() ? getAsset("preload.js", "utf8") : await fs.readFile(preloadFilePath, "utf-8");
-			return reply.header("Content-Type", "application/javascript; charset=utf-8").header("Cache-Control", "no-store").send(content);
+			const rawContent = isSea() ? getAsset("preload.js", "utf8") : await fs.readFile(preloadFilePath, "utf-8");
+			const content = rawContent.replaceAll(FS_TOKEN_PLACEHOLDER, accessToken);
+			return reply.header("Content-Type", "application/javascript; charset=utf-8").header("Cache-Control", "no-store").header("Vary", "Host, Sec-Fetch-Site").send(content);
 		} catch (error) {
 			if (getNodeErrorCode(error) === "ENOENT") {
 				return reply.callNotFound();

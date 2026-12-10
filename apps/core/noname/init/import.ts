@@ -71,6 +71,9 @@ async function importFunction(type: "card" | "character" | "extension" | "mode",
 }
 
 async function checkExtensionSojson(name: string) {
+	if (typeof game.readFileAsText !== "function") {
+		return;
+	}
 	const suffixes = window.isSecureContext ? [".js", ".ts"] : [".js"];
 	for (const suffix of suffixes) {
 		const file = `extension/${name}/extension${suffix}`;

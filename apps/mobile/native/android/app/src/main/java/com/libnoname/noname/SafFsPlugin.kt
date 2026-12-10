@@ -28,6 +28,10 @@ class SafFsPlugin : Plugin() {
             call.resolve(accessResult())
             return
         }
+        // 原授权目录失效或已被删除时清理残留记录，确保能重新拉起目录授权。
+        if (store.rootUri != null) {
+            store.clearRootUri()
+        }
 
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -147,9 +151,10 @@ class SafFsPlugin : Plugin() {
     }
 
     private fun accessResult(): JSObject {
-        val uri = store.rootUri
+        val granted = store.hasPersistedAccess()
+        val uri = if (granted) store.rootUri else null
         return JSObject()
-            .put("granted", store.hasPersistedAccess())
+            .put("granted", granted)
             .put("rootUri", uri?.toString())
     }
 }

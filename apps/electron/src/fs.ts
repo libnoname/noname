@@ -327,6 +327,9 @@ export class ElectronFileSystemAdapter implements FullFileSystemAdapter {
 		if (inputPath.includes("\0")) {
 			throw this.createInvalidPathError(inputPath, "Path must not contain a null byte");
 		}
+		if (inputPath.includes("\\")) {
+			throw this.createInvalidPathError(inputPath, "Path must not contain backslashes");
+		}
 		if (this.path.isAbsolute(inputPath) || this.path.win32.isAbsolute(inputPath) || /^[A-Za-z]:/.test(inputPath)) {
 			throw this.createInvalidPathError(inputPath, "Path must be relative to the adapter root");
 		}

@@ -74,6 +74,9 @@ export class IosFileSystemAdapter implements FileSystemAdapter {
 		if (typeof path !== "string") {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, String(path), "路径必须为字符串");
 		}
+		if (path.includes("\0") || path.includes("\\")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, path, "路径包含非法字符");
+		}
 		try {
 			return await operation();
 		} catch (error) {

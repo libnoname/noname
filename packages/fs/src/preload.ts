@@ -1,5 +1,8 @@
 import pathBrowserify from "path-browserify-esm";
 
+const FS_TOKEN_HEADER = "x-noname-fs-token";
+const FS_ACCESS_TOKEN = "__NONAME_FS_ACCESS_TOKEN__";
+
 export type FileType = "file" | "directory" | "other";
 
 export interface FileInfo {
@@ -147,7 +150,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 		if (!(data instanceof Uint8Array)) {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "File data must be a Uint8Array");
 		}
-		await this.requestFs(path, "/fs/write", {
+		const result = await this.requestFs(path, "/fs/write", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -155,6 +158,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 				data: Array.from(data),
 			}),
 		});
+		this.assertTrueResponse(path, result);
 	}
 
 	async stat(path: string): Promise<FileInfo | null> {
@@ -186,7 +190,7 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 
 	async createDir(path: string, options?: CreateDirOptions): Promise<void> {
 		this.assertStringPath(path);
-		await this.requestFs(path, "/fs/createDir", {
+		const result = await this.requestFs(path, "/fs/createDir", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -194,11 +198,12 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 				recursive: options?.recursive === true,
 			}),
 		});
+		this.assertTrueResponse(path, result);
 	}
 
 	async remove(path: string, options?: RemoveOptions): Promise<void> {
 		this.assertStringPath(path);
-		await this.requestFs(path, "/fs/remove", {
+		const result = await this.requestFs(path, "/fs/remove", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -206,18 +211,33 @@ export class BrowserFileSystemAdapter implements BasicFileSystemAdapter {
 				recursive: options?.recursive === true,
 			}),
 		});
+		this.assertTrueResponse(path, result);
+	}
+
+	private assertTrueResponse(path: string, value: unknown): void {
+		if (value !== true) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "Invalid mutation response");
+		}
 	}
 
 	private assertStringPath(inputPath: unknown): void {
 		if (typeof inputPath !== "string") {
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, toDisplayPath(inputPath), "Path must be a string");
 		}
+		if (inputPath.includes("\0")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, inputPath, "Path must not contain a null byte");
+		}
+		if (inputPath.includes("\\")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, inputPath, "Path must not contain backslashes");
+		}
 	}
 
 	private async requestFs(displayPath: string, url: string, init?: RequestInit): Promise<unknown> {
+		const headers = new Headers(init?.headers);
+		headers.set(FS_TOKEN_HEADER, FS_ACCESS_TOKEN);
 		let response: Response;
 		try {
-			response = await fetch(url, init);
+			response = await fetch(url, { ...init, headers });
 		} catch (error) {
 			const detail = error instanceof Error ? error.message : String(error);
 			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, displayPath, detail, error);
@@ -252,14 +272,17 @@ export default async function preload({ lib, game, fsBootstrap }: PreloadContext
 	lib.path = pathBrowserify;
 
 	const adapter = new BrowserFileSystemAdapter(fsBootstrap);
+	let rootCheck: FileInfo | null;
 	try {
-		const rootCheck = await adapter.stat("noname.js");
-		if (rootCheck === null || rootCheck.type !== "file") {
-			throw fsBootstrap.createError(fsBootstrap.ErrorCode.NotFound, "noname.js", "游戏资源缺失: noname.js");
-		}
+		rootCheck = await adapter.stat("noname.js");
 	} catch (error) {
 		console.error("文件读写函数初始化失败:", error);
-		return;
+		throw error;
+	}
+	if (rootCheck === null || rootCheck.type !== "file") {
+		const error = fsBootstrap.createError(fsBootstrap.ErrorCode.NotFound, "noname.js", "游戏资源缺失: noname.js");
+		console.error("文件读写函数初始化失败:", error);
+		throw error;
 	}
 
 	const fileSystem = fsBootstrap.install(adapter);

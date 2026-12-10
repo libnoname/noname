@@ -243,13 +243,13 @@ public class BundledFileSystemPlugin: CAPPlugin, CAPBridgedPlugin {
         }()
         // 按 Unicode 标量校验与分段，避免 "/" + 组合标记形成单字素簇绕过分隔符切分。
         guard !scalars.contains("\0"),
+              !scalars.contains("\\"),
               firstScalar != "/",
-              firstScalar != "\\",
               !hasDrivePrefix else {
             throw IosFileSystemError(code: "INVALID_PATH", message: "路径必须相对于游戏目录")
         }
         var parts: [String] = []
-        for scalarSlice in scalars.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "/" || $0 == "\\" }) {
+        for scalarSlice in scalars.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "/" }) {
             let part = String(scalarSlice)
             switch part {
             case "", ".":

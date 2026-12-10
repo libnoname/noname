@@ -1,6 +1,7 @@
 package com.libnoname.noname
 
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -9,6 +10,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 class SafOverlayStore(private val context: Context) {
     companion object {
@@ -16,7 +18,22 @@ class SafOverlayStore(private val context: Context) {
         private const val ROOT_URI_KEY = "rootUri"
         private val DRIVE_PREFIX = Regex("^[A-Za-z]:")
         private const val ASSET_BASE_PATH = "public"
+        private const val SAF_CACHE_TTL_MS = 1_500L
+
+        // APK 内置资源在进程生命周期内只读不变，全局缓存避免高频 WebView 请求重复 list/open。
+        private val assetListCache = ConcurrentHashMap<String, Set<String>>()
+        private val assetTypeCache = ConcurrentHashMap<String, EntryType>()
+        private val safChildrenCache = ConcurrentHashMap<Uri, CachedSafChildren>()
+
+        fun invalidateSafCache() {
+            safChildrenCache.clear()
+        }
     }
+
+    private data class CachedSafChildren(
+        val expiresAtMs: Long,
+        val entries: Map<String, OverlayEntry>,
+    )
 
     val rootUri: Uri?
         get() = context
@@ -25,6 +42,7 @@ class SafOverlayStore(private val context: Context) {
             ?.let(Uri::parse)
 
     fun saveRootUri(uri: Uri) {
+        invalidateSafCache()
         context
             .getSharedPreferences(PREFS_NAME, 0)
             .edit()
@@ -32,19 +50,39 @@ class SafOverlayStore(private val context: Context) {
             .apply()
     }
 
-    fun hasPersistedAccess(): Boolean {
-        val uri = rootUri ?: return false
-        return context.contentResolver.persistedUriPermissions.any { permission ->
-            permission.uri == uri && permission.isReadPermission && permission.isWritePermission
+    fun clearRootUri() {
+        val uri = rootUri
+        invalidateSafCache()
+        context
+            .getSharedPreferences(PREFS_NAME, 0)
+            .edit()
+            .remove(ROOT_URI_KEY)
+            .apply()
+        if (uri != null) {
+            try {
+                context.contentResolver.releasePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
         }
     }
 
+    fun hasPersistedAccess(): Boolean {
+        val uri = rootUri ?: return false
+        val hasPermission = context.contentResolver.persistedUriPermissions.any { permission ->
+            permission.uri == uri && permission.isReadPermission && permission.isWritePermission
+        }
+        return hasPermission && resolveValidRootUri(uri) != null
+    }
+
     fun fsPath(path: String?): List<String> {
-        if (path == null || path.startsWith('/') || path.startsWith('\\') || DRIVE_PREFIX.containsMatchIn(path) || '\u0000' in path) {
+        if (path == null || path.startsWith('/') || '\\' in path || DRIVE_PREFIX.containsMatchIn(path) || '\u0000' in path) {
             throw SafFileSystemError("INVALID_PATH", "路径必须相对于游戏目录")
         }
         val parts = mutableListOf<String>()
-        for (part in path.replace('\\', '/').split('/')) {
+        for (part in path.split('/')) {
             when (part) {
                 "", "." -> continue
                 ".." -> if (parts.removeLastOrNull() == null) {
@@ -60,7 +98,7 @@ class SafOverlayStore(private val context: Context) {
 
     fun fsList(path: List<String>): Map<String, Boolean> {
         val directory = requireDirectory(resolve(fsRoot(), path))
-        val saf = directory.safUri?.let(::safChildren).orEmpty()
+        val saf = directory.safUri?.let { safChildren(it, useCache = false) }.orEmpty()
         val entries = linkedMapOf<String, Boolean>()
         directory.assetPath?.let { assetDirectory ->
             for (name in assetNames(assetDirectory)) {
@@ -75,9 +113,9 @@ class SafOverlayStore(private val context: Context) {
         openInput(requireEntry(resolve(fsRoot(), path)))
 
     internal fun openWebInput(path: List<String>): InputStream? {
-        // 首次启动需要先从内置资源加载授权页面。
-        val root = if (hasPersistedAccess()) fsRoot() else null
-        return resolve(root, path)?.let(::openInput)
+        // 首次启动或原授权目录已被删除时回退内置资源，确保授权恢复流程可正常加载。
+        val root = rootUri?.takeIf { hasPersistedPermissionOnly(it) }?.let(::resolveValidRootUri)
+        return resolve(root, path, useSafCache = true)?.let(::openInput)
     }
 
     private fun openInput(entry: OverlayEntry): InputStream {
@@ -95,22 +133,32 @@ class SafOverlayStore(private val context: Context) {
         if (existing?.type == EntryType.DIRECTORY) throw SafFileSystemError("NOT_FILE", "路径不是文件")
 
         val resolver = context.contentResolver
+        val parentUri = parent.safUri ?: ensureSafDirectory(root, parentPath)
         val uri = existing?.safUri ?: DocumentsContract.createDocument(
             resolver,
-            parent.safUri ?: ensureSafDirectory(root, parentPath),
+            parentUri,
             "application/octet-stream",
             path.last()
-        ) ?: throw IOException("无法创建 SAF 文件")
+        )?.also { invalidateSafCache() } ?: throw IOException("无法创建 SAF 文件")
         return resolver.openOutputStream(uri, "rwt") ?: throw IOException("无法写入 SAF 文件")
     }
 
     fun fsCreateDirectory(path: List<String>, recursive: Boolean) {
         val root = fsRoot()
         val existing = resolve(root, path)
-        if (recursive && existing?.type == EntryType.DIRECTORY) return
+        if (recursive) {
+            if (existing != null && existing.type != EntryType.DIRECTORY) {
+                throw SafFileSystemError("ALREADY_EXISTS", "路径已存在")
+            }
+            // 与旧 game.createDir 及 iOS 保持一致：即便该目录已存在于只读安装包层，也在 SAF 可写层补建物理目录。
+            if (existing?.safUri == null) {
+                ensureSafDirectory(root, path)
+            }
+            return
+        }
         if (existing != null) throw SafFileSystemError("ALREADY_EXISTS", "路径已存在")
 
-        if (!recursive) requireDirectory(resolve(root, path.dropLast(1)))
+        requireDirectory(resolve(root, path.dropLast(1)))
         ensureSafDirectory(root, path)
     }
 
@@ -118,41 +166,55 @@ class SafOverlayStore(private val context: Context) {
         if (path.isEmpty()) throw SafFileSystemError("INVALID_PATH", "不能删除游戏根目录")
         val entry = requireEntry(resolve(fsRoot(), path))
         val uri = entry.safUri ?: throw SafFileSystemError("PERMISSION_DENIED", "内置资源只读")
-        if (entry.type == EntryType.DIRECTORY && !recursive && safChildren(uri).isNotEmpty()) {
+        if (entry.type == EntryType.DIRECTORY && !recursive && safChildren(uri, useCache = false).isNotEmpty()) {
             throw IOException("SAF 目录非空")
         }
-        if (!DocumentsContract.deleteDocument(context.contentResolver, uri)) throw IOException("无法删除 SAF 条目")
+        if (!DocumentsContract.deleteDocument(context.contentResolver, uri)) {
+            throw IOException("无法删除 SAF 条目")
+        }
+        invalidateSafCache()
+    }
+
+    private fun hasPersistedPermissionOnly(uri: Uri): Boolean {
+        return context.contentResolver.persistedUriPermissions.any { permission ->
+            permission.uri == uri && permission.isReadPermission && permission.isWritePermission
+        }
+    }
+
+    private fun resolveValidRootUri(tree: Uri): Uri? {
+        return try {
+            val uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            querySaf(uri, arrayOf(Document.COLUMN_MIME_TYPE)) { cursor ->
+                if (cursor.moveToFirst() && cursor.getString(0) == Document.MIME_TYPE_DIR) uri else null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun fsRoot(): Uri {
         val tree = rootUri ?: throw SafFileSystemError("PERMISSION_DENIED", "尚未授权游戏目录")
-        if (!hasPersistedAccess()) throw SafFileSystemError("PERMISSION_DENIED", "游戏目录授权已失效")
-        val uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        querySaf(uri, arrayOf(Document.COLUMN_MIME_TYPE)) { cursor ->
-            if (!cursor.moveToFirst() || cursor.getString(0) != Document.MIME_TYPE_DIR) {
-                throw IOException("无法打开 SAF 游戏目录")
-            }
-        }
-        return uri
+        if (!hasPersistedPermissionOnly(tree)) throw SafFileSystemError("PERMISSION_DENIED", "游戏目录授权已失效")
+        return resolveValidRootUri(tree) ?: throw SafFileSystemError("PERMISSION_DENIED", "无法打开 SAF 游戏目录，原目录可能已被移动或删除")
     }
 
-    private fun resolve(root: Uri?, path: List<String>): OverlayEntry? {
-        val exact = resolveExact(root, path)
+    private fun resolve(root: Uri?, path: List<String>, useSafCache: Boolean = false): OverlayEntry? {
+        val exact = resolveExact(root, path, useSafCache)
         if (root == null || exact?.safUri != null || path.size < 2 || path[0] != "node_modules" || path[1] != ".pnpm") return exact
-        val compatible = resolveExact(root, listOf("node_modules", "_pnpm") + path.drop(2))
+        val compatible = resolveExact(root, listOf("node_modules", "_pnpm") + path.drop(2), useSafCache)
         return compatible?.takeIf { it.safUri != null } ?: exact
     }
 
-    private fun resolveExact(root: Uri?, path: List<String>): OverlayEntry? {
+    private fun resolveExact(root: Uri?, path: List<String>, useSafCache: Boolean): OverlayEntry? {
         var entry = OverlayEntry(EntryType.DIRECTORY, root, ASSET_BASE_PATH)
         for (part in path) {
-            entry = resolveChild(requireDirectory(entry), part) ?: return null
+            entry = resolveChild(requireDirectory(entry), part, useSafCache) ?: return null
         }
         return entry
     }
 
-    private fun resolveChild(parent: OverlayEntry, name: String): OverlayEntry? {
-        val saf = parent.safUri?.let { safChildren(it)[name] }
+    private fun resolveChild(parent: OverlayEntry, name: String, useSafCache: Boolean): OverlayEntry? {
+        val saf = parent.safUri?.let { safChildren(it, useCache = useSafCache)[name] }
         if (saf?.type == EntryType.FILE) return saf
 
         val asset = parent.assetPath?.let { assetDirectory ->
@@ -169,24 +231,34 @@ class SafOverlayStore(private val context: Context) {
         return asset?.let { OverlayEntry(assetTypeAt(it), assetPath = it) }
     }
 
-    private fun assetNames(directory: String): Array<String> =
-        context.assets.list(directory) ?: throw IOException("无法列出内置资源: $directory")
-
-    private fun assetTypeAt(path: String): EntryType {
-        try {
-            context.assets.open(path).close()
-            return EntryType.FILE
-        } catch (error: FileNotFoundException) {
-            // 调用方已在父目录确认名称存在，打不开的文件不能当成缺失。
-            if (assetNames(path).isNotEmpty()) return EntryType.DIRECTORY
-            throw error
-        }
+    private fun assetNames(directory: String): Set<String> {
+        assetListCache[directory]?.let { return it }
+        val names = (context.assets.list(directory) ?: throw IOException("无法列出内置资源: $directory")).toSet()
+        assetListCache.putIfAbsent(directory, names)
+        return names
     }
 
-    private fun safChildren(directory: Uri): Map<String, OverlayEntry> {
+    private fun assetTypeAt(path: String): EntryType {
+        assetTypeCache[path]?.let { return it }
+        val detected = try {
+            context.assets.open(path).close()
+            EntryType.FILE
+        } catch (error: FileNotFoundException) {
+            // 调用方已在父目录确认名称存在，打不开的文件不能当成缺失。
+            if (assetNames(path).isNotEmpty()) EntryType.DIRECTORY else throw error
+        }
+        assetTypeCache.putIfAbsent(path, detected)
+        return detected
+    }
+
+    private fun safChildren(directory: Uri, useCache: Boolean = false): Map<String, OverlayEntry> {
+        val now = System.currentTimeMillis()
+        if (useCache) {
+            safChildrenCache[directory]?.takeIf { it.expiresAtMs > now }?.let { return it.entries }
+        }
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(directory, DocumentsContract.getDocumentId(directory))
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
-        return querySaf(uri, columns) { cursor ->
+        val entries = querySaf(uri, columns) { cursor ->
             buildMap {
                 while (cursor.moveToNext()) {
                     val child = DocumentsContract.buildDocumentUriUsingTree(directory, cursor.getString(0))
@@ -195,6 +267,8 @@ class SafOverlayStore(private val context: Context) {
                 }
             }
         }
+        safChildrenCache[directory] = CachedSafChildren(now + SAF_CACHE_TTL_MS, entries)
+        return entries
     }
 
     private fun <T> querySaf(uri: Uri, columns: Array<String>, read: (Cursor) -> T): T {
@@ -209,11 +283,17 @@ class SafOverlayStore(private val context: Context) {
     }
 
     private fun ensureSafDirectory(root: Uri, path: List<String>): Uri {
-        return path.fold(root) { parent, name ->
-            val existing = safChildren(parent)[name]
-            if (existing != null) return@fold checkNotNull(requireDirectory(existing).safUri)
-            DocumentsContract.createDocument(context.contentResolver, parent, Document.MIME_TYPE_DIR, name)
-                ?: throw IOException("无法创建 SAF 目录: $name")
+        var created = false
+        return try {
+            path.fold(root) { parent, name ->
+                val existing = safChildren(parent, useCache = false)[name]
+                if (existing != null) return@fold checkNotNull(requireDirectory(existing).safUri)
+                created = true
+                DocumentsContract.createDocument(context.contentResolver, parent, Document.MIME_TYPE_DIR, name)
+                    ?: throw IOException("无法创建 SAF 目录: $name")
+            }
+        } finally {
+            if (created) invalidateSafCache()
         }
     }
 

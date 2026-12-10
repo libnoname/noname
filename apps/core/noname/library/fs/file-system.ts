@@ -97,4 +97,7 @@ function assertValidPath(path: unknown): void {
 	if (path.includes("\0")) {
 		throw new FileSystemError(FileSystemErrorCode.InvalidPath, path, { detail: "Path must not contain a null byte" });
 	}
+	if (path.includes("\\")) {
+		throw new FileSystemError(FileSystemErrorCode.InvalidPath, path, { detail: "Path must not contain backslashes" });
+	}
 }

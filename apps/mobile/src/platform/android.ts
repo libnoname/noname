@@ -43,7 +43,12 @@ export class AndroidFileSystemAdapter implements FileSystemAdapter {
 	}
 
 	write(path: string, data: Uint8Array): Promise<void> {
-		return this.callFs(path, () => this.plugin.writeFile({ path, data: bytesToBase64(data) }));
+		return this.callFs(path, () => {
+			if (!(data instanceof Uint8Array)) {
+				throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "文件数据必须为 Uint8Array");
+			}
+			return this.plugin.writeFile({ path, data: bytesToBase64(data) });
+		});
 	}
 
 	async stat(path: string): Promise<FileInfo | null> {
@@ -65,9 +70,18 @@ export class AndroidFileSystemAdapter implements FileSystemAdapter {
 	}
 
 	private async callFs<T>(path: string, operation: () => Promise<T>): Promise<T> {
+		if (typeof path !== "string") {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, String(path), "路径必须为字符串");
+		}
+		if (path.includes("\0") || path.includes("\\")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, path, "路径包含非法字符");
+		}
 		try {
 			return await operation();
 		} catch (error) {
+			if (this.fsBootstrap.isError(error)) {
+				throw error;
+			}
 			const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 			const errorCode = Object.values(this.fsBootstrap.ErrorCode).find(value => value === code) ?? this.fsBootstrap.ErrorCode.IoError;
 			throw this.fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
