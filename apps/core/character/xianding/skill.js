@@ -2451,7 +2451,10 @@ const skills = {
 				return false;
 			}
 			const { awaken1, awaken2 } = player.getStorage("dcsbzhubo", {});
-			return (awaken2 && target === player) || (awaken1 && name === "damageBegin3") || name === "damageBegin1";
+			if (awaken2) {
+				return target === player;
+			}
+			return name === (awaken1 ? "damageBegin3" : "damageBegin1");
 		},
 		logTarget(event, player, name) {
 			return name === "damageBegin1" ? event.source : event.player;
