@@ -17,6 +17,8 @@ import { updateURLs } from "./update-urls.js";
 import { defaultHooks } from "./hooks/index.js";
 import { security, ErrorManager } from "@/util/sandbox.js";
 import { assetURL, userAgentLowerCase, GeneratorFunction, AsyncFunction, characterDefaultPicturePath } from "@/util/index.js";
+import { clearReconnectState } from "@/util/reconnect.js";
+import { finishHandshake, isCurrentSocket, loadConnectedMode, startClientLoop, waitForHandshake, socketClosed, socketError, socketOpened } from "@/util/clientConnection.js";
 
 import { defaultSplashs } from "@/init/onload/index.js";
 import dedent from "dedent";
@@ -10301,13 +10303,9 @@ export class Library {
 		NodeWS: Element.NodeWS,
 		Character: Element.Character,
 		ws: {
-			onopen: function () {
-				if (_status.connectCallback) {
-					_status.connectCallback(true);
-					delete _status.connectCallback;
-				}
-			},
+			onopen: socketOpened,
 			onmessage: function (messageevent) {
+				if (!isCurrentSocket(this)) return;
 				if (messageevent.data == "heartbeat") {
 					this.send("heartbeat");
 					return;
@@ -10322,7 +10320,9 @@ export class Library {
 						security.enterSandbox(game.sandbox);
 					}
 					try {
-						for (var i = 1; i < message.length; i++) {
+						// reinit 先读取模式配置。快照、回调在新对局的牌和座位注册表就绪后解码。
+						const end = message[0] === "reinit" ? 2 : message.length;
+						for (var i = 1; i < end; i++) {
 							message[i] = get.parsedResult(message[i]);
 						}
 					} finally {
@@ -10337,39 +10337,8 @@ export class Library {
 				}
 				lib.message.client[message.shift()].apply(null, message);
 			},
-			onerror: function (e) {
-				if (this._nocallback) {
-					return;
-				}
-				if (_status.connectCallback) {
-					_status.connectCallback(false);
-					delete _status.connectCallback;
-				} else {
-					alert("连接失败");
-				}
-			},
-			onclose: function () {
-				if (this._nocallback) {
-					return;
-				}
-				if (_status.connectCallback) {
-					_status.connectCallback(false);
-					delete _status.connectCallback;
-				}
-				if (game.online || game.onlineroom) {
-					if ((game.servermode || game.onlinehall) && _status.over) {
-						void 0;
-					} else {
-						localStorage.setItem(lib.configprefix + "directstart", true);
-						game.reload();
-					}
-				} else {
-					// game.saveConfig('reconnect_info');
-				}
-				game.online = false;
-				game.ws = null;
-				game.sandbox = null;
-			},
+			onerror: socketError,
+			onclose: socketClosed,
 		},
 		/**
 		 * @legacy Use {@link lib.element.Player.prototype} instead.
@@ -11951,6 +11920,10 @@ export class Library {
 				var banBlacklist = lib.config.banBlacklist === undefined ? [] : lib.config.banBlacklist;
 				if (lib.node.banned.includes(banned_info) || banBlacklist.includes(config.onlineKey)) {
 					this.send("denied", "banned");
+				} else if (version != lib.versionOL || (get.config("check_versionLocal", "connect") && config.versionLocal != lib.version)) {
+					this.send("denied", "version");
+					lib.node.clients.remove(this);
+					this.closed = true;
 				} else if (config.id && lib.playerOL && lib.playerOL[config.id]) {
 					var player = lib.playerOL[config.id];
 					player.setNickname();
@@ -11961,14 +11934,6 @@ export class Library {
 						player.setNickname();
 					}, player);
 					this.send("reinit", lib.configOL, get.arenaState(), game.getState ? game.getState() : {}, game.ip, null, _status.onreconnect, _status.cardtag, _status.postReconnect);
-				} else if (version != lib.versionOL) {
-					this.send("denied", "version");
-					lib.node.clients.remove(this);
-					this.closed = true;
-				} else if (get.config("check_versionLocal", "connect") && config.versionLocal != lib.version) {
-					this.send("denied", "version");
-					lib.node.clients.remove(this);
-					this.closed = true;
 				} else if (get.config("check_extension", "connect") && config.extension) {
 					this.send("denied", "extension");
 				} else if (!_status.waitingForPlayer) {
@@ -12041,7 +12006,7 @@ export class Library {
 			 * @this {import("./element/client.js").Client}
 			 */
 			reinited() {
-				this.inited = true;
+				this.finishReinit();
 			},
 			/**
 			 * @this {import("./element/client.js").Client}
@@ -12377,7 +12342,7 @@ export class Library {
 					lib.config.banned_info
 				);
 				if (ui.connecting && !ui.connecting.splashtimeout) {
-					ui.connecting.firstChild.innerHTML = "重连成功";
+					ui.connecting.firstChild.textContent = "正在恢复连接...";
 				}
 			},
 			onconnection: id => lib.init.connection((lib.wsOL[id] = new lib.element.NodeWS(id))),
@@ -12389,14 +12354,20 @@ export class Library {
 			onclose: function (id) {
 				if (lib.wsOL[id]) {
 					lib.wsOL[id].onclose();
+					delete lib.wsOL[id];
 				}
 			},
 			selfclose: function () {
+				// 用户被踢出 / 房主断开：取消自动重连，并标记走 reload 路径
+				clearReconnectState(_status);
+				_status.noReconnect = true;
 				if (game.online || game.onlineroom) {
 					if ((game.servermode || game.onlinehall) && _status.over) {
 						// later
 					} else {
 						game.saveConfig("tmp_user_roomId");
+						// 清除重连信息，防止重连后尝试加入已不存在的房间
+						game.saveConfig("reconnect_info");
 					}
 				}
 				game.ws.close();
@@ -12406,7 +12377,22 @@ export class Library {
 				// 	game.reload();
 				// }
 			},
-			createroom: function (index, config, mode) {
+			roomticket: function (roomId, token) {
+				_status.roomEntryTicket = { roomId, token, ip: _status.ip };
+			},
+			roomresumed: function (roomId) {
+				if (!game.onlineroom || !_status.reconnecting || !_status.hostRoom || roomId !== game.roomId) return;
+				finishHandshake(game.ws);
+				// 清掉旧的虚拟连接，完成等待中的决定；保留房主的玩家、牌堆和事件栈。
+				for (const client of [...lib.node.clients]) {
+					lib.message.client.onclose(client.ws.wsid);
+				}
+				game.send("server", "config", lib.configOL);
+				clearReconnectState(_status);
+				ui.create.connecting(true);
+			},
+			createroom: function (index, config, mode, resumeToken) {
+				_status.hostRoom = resumeToken ? { ip: _status.ip, roomId: index, token: resumeToken } : undefined;
 				game.online = false;
 				game.onlineroom = true;
 				game.roomId = index;
@@ -12415,14 +12401,30 @@ export class Library {
 				ui.create.connecting(true);
 			},
 			enterroomfailed: function () {
+				if (_status.reconnecting) return game.ws.close();
+				finishHandshake(game.ws);
 				alert("请稍后再试");
 				_status.enteringroom = false;
 				ui.create.connecting(true);
 			},
 			roomlist: function (list, events, clients, wsid) {
-				game.send("server", "key", [game.onlineKey, lib.version]);
+				const socket = game.ws;
+				finishHandshake(socket);
+				game.observe = false;
+				game.send("server", "key", [game.onlineKey, lib.version, "room-resume"]);
+				const hostRoom = _status.hostRoom;
+				if (_status.reconnecting && game.onlineroom && hostRoom && hostRoom.roomId === game.roomId && hostRoom.ip === _status.ip) {
+					game.send("server", "resume", game.roomId, hostRoom.token, get.connectNickname(), lib.config.connect_avatar);
+					waitForHandshake(socket);
+					return;
+				}
 				game.online = true;
 				game.onlinehall = true;
+				const returningToRoom = _status.reconnecting && typeof game.roomId === "string" && game.roomId !== game.onlineKey;
+				if (!returningToRoom) {
+					clearReconnectState(_status);
+					ui.create.connecting(true);
+				}
 				lib.config.recentIP.remove(_status.ip);
 				lib.config.recentIP.unshift(_status.ip);
 				lib.config.recentIP.splice(5);
@@ -12440,7 +12442,17 @@ export class Library {
 				clearTimeout(_status.createNodeTimeout);
 				game.send("server", "changeAvatar", get.connectNickname(), lib.config.connect_avatar);
 
+				if (returningToRoom) waitForHandshake(socket);
+				const enterRoom = id => {
+					const ticket = _status.roomEntryTicket;
+					const token = ticket?.roomId === id && ticket.ip === _status.ip ? ticket.token : undefined;
+					game.roomId = id;
+					finishHandshake(socket);
+					game.send("server", "enter", id, get.connectNickname(), lib.config.connect_avatar, token);
+					waitForHandshake(socket);
+				};
 				var proceed = function () {
+					if (!isCurrentSocket(socket)) return;
 					game.ip = get.trimip(_status.ip);
 					ui.create.connectRooms(list);
 					if (events) {
@@ -12507,11 +12519,12 @@ export class Library {
 									var n = 10;
 									var id = lib.config.tmp_user_roomId;
 									var interval = setInterval(function () {
+										if (!isCurrentSocket(socket)) return clearInterval(interval);
 										if (n > 0) {
 											n--;
 											if (findRoom(id)) {
 												clearInterval(interval);
-												game.send("server", "enter", id, get.connectNickname(), lib.config.connect_avatar);
+												enterRoom(id);
 											}
 										} else {
 											ui.create.connecting(true);
@@ -12527,14 +12540,20 @@ export class Library {
 					if (typeof game.roomId == "string") {
 						var room = findRoom(game.roomId);
 						if (game.roomIdServer && room && (room.serving || !room.version)) {
-							console.log();
+							finishHandshake(socket);
+							clearReconnectState(_status);
+							ui.create.connecting(true);
 							if (lib.config.reconnect_info) {
 								lib.config.reconnect_info[2] = null;
 								game.saveConfig("reconnect_info", lib.config.reconnect_info);
 							}
 						} else {
 							ui.create.connecting();
-							game.send("server", game.roomId == game.onlineKey ? "create" : "enter", game.roomId, get.connectNickname(), lib.config.connect_avatar);
+							if (game.roomId === game.onlineKey) {
+								game.send("server", "create", game.roomId, get.connectNickname(), lib.config.connect_avatar);
+							} else {
+								enterRoom(game.roomId);
+							}
 						}
 					}
 					lib.init.onfree();
@@ -12664,6 +12683,9 @@ export class Library {
 				alert(str);
 			},
 			init: function (id, config, ip, servermode, roomId) {
+				const socket = game.ws;
+				waitForHandshake(socket);
+				game.observe = false;
 				game.online = true;
 				game.onlineID = id;
 				game.ip = ip;
@@ -12700,7 +12722,7 @@ export class Library {
 				clearTimeout(_status.createNodeTimeout);
 
 				var proceed = function () {
-					game.loadModeAsync(config.mode, function (mode) {
+					loadConnectedMode(socket, config.mode, function (mode) {
 						for (var i in mode.ai) {
 							if (typeof mode.ai[i] == "object") {
 								if (ai[i] == undefined) {
@@ -12755,7 +12777,9 @@ export class Library {
 						_status.event = lib.element.GameEvent.initialGameEvent();
 						_status.paused = false;
 						game.createEvent("game", false).setContent(lib.init.startOnline);
-						game.loop();
+						startClientLoop(socket);
+						finishHandshake(socket);
+						clearReconnectState(_status);
 						game.send("inited");
 						ui.create.connecting(true);
 					});
@@ -12772,6 +12796,9 @@ export class Library {
 				}
 			},
 			reinit: function (config, state, state2, ip, observe, onreconnect, cardtag, postReconnect) {
+				const socket = game.ws;
+				waitForHandshake(socket);
+				game.observe = !!observe;
 				ui.auto.show();
 				ui.pause.show();
 				game.clearConnect();
@@ -12784,9 +12811,7 @@ export class Library {
 					_status.over = true;
 				}
 				if (observe) {
-					game.observe = true;
 					game.onlineID = null;
-					game.roomId = null;
 				}
 				if (game.servermode && !observe) {
 					game.saveConfig("reconnect_info", [_status.ip, game.onlineID, game.roomId]);
@@ -12802,7 +12827,7 @@ export class Library {
 				lib.cardOL = {};
 				lib.vcardOL = {};
 
-				game.loadModeAsync(config.mode, function (mode) {
+				loadConnectedMode(socket, config.mode, function (mode) {
 					for (var i in mode.ai) {
 						if (typeof mode.ai[i] == "object") {
 							if (ai[i] == undefined) {
@@ -12858,7 +12883,7 @@ export class Library {
 					if (mode.onreinit) {
 						mode.onreinit();
 					}
-					_status.cardtag = get.parsedResult(cardtag);
+
 					game.players = [];
 					game.dead = [];
 					for (var i in lib.characterPack) {
@@ -12889,13 +12914,24 @@ export class Library {
 							ui.arena.classList.add("observe");
 						}
 					}
-					postReconnect = get.parsedResult(postReconnect);
+					for (const id of Object.keys(state.players)) {
+						const player = ui.create.player(ui.arena).addTempClass("start");
+						player.playerid = id;
+						lib.playerOL[id] = player;
+					}
+					const sandbox = game.sandbox;
+					if (sandbox) security.enterSandbox(sandbox);
+					try {
+						[state, state2, onreconnect, _status.cardtag, postReconnect] = get.parsedResult([state, state2, onreconnect, cardtag, postReconnect]);
+					} finally {
+						if (sandbox) security.exitSandbox();
+					}
 					for (var i in postReconnect) {
 						if (Array.isArray(postReconnect[i])) {
 							postReconnect[i].shift().apply(this, postReconnect[i]);
 						}
 					}
-					state = get.parsedResult(state);
+					game.phaseNumber = state.phaseNumber ?? game.phaseNumber;
 					ui.arena.setNumber(state.number);
 					_status.mode = state.mode;
 					for (const [key, value] of lib.commonArea) {
@@ -12906,7 +12942,7 @@ export class Library {
 					var pos = state.players[observe || game.onlineID].position;
 					for (var i in state.players) {
 						var info = state.players[i];
-						var player = ui.create.player(ui.arena).addTempClass("start");
+						var player = lib.playerOL[i];
 						player.dataset.position = info.position < pos ? info.position - pos + parseInt(state.number) : info.position - pos;
 						if (i == observe || i == game.onlineID) {
 							game.me = player;
@@ -12929,7 +12965,6 @@ export class Library {
 							delete player.storage.nohp;
 							player.node.hp.show();
 						}
-						player.playerid = i;
 						player.nickname = info.nickname;
 						player.group = info.group;
 						player.node.name.dataset.nature = get.groupnature(info.group);
@@ -12975,7 +13010,6 @@ export class Library {
 							player.$handleEquipChange();
 						}
 						player.directgain(info.handcards);
-						lib.playerOL[i] = player;
 						/*if (info.vcardsMap) {
 							for (var i = 0; i < info.vcardsMap.equips.length; i++) {
 								player.addVirtualEquip(info.vcardsMap.equips[i], info.vcardsMap.equips[i].cards);
@@ -13134,7 +13168,7 @@ export class Library {
 
 					_status.event = lib.element.GameEvent.initialGameEvent();
 					_status.paused = false;
-					_status.dying = get.parsedResult(state.dying) || [];
+					_status.dying = state.dying || [];
 
 					if (game.updateState) {
 						game.updateState(state2);
@@ -13162,7 +13196,9 @@ export class Library {
 							onreconnect.shift().apply(this, onreconnect);
 						}
 					}
-					game.loop();
+					startClientLoop(socket);
+					finishHandshake(socket);
+					clearReconnectState(_status);
 					game.send("reinited");
 					game.showHistory();
 					_status.gameStarted = true;
@@ -13238,6 +13274,14 @@ export class Library {
 					default:
 						alert(reason); //其它原因直接弹窗显示
 				}
+				// 拒绝后不再自动回到同一个房间，避免 roomlist 后被拒绝时无限重试。
+				game.roomId = null;
+				game.saveConfig("tmp_user_roomId");
+				game.saveConfig("tmp_owner_roomId");
+				game.saveConfig("reconnect_info");
+				clearReconnectState(_status);
+				_status.noReconnect = true;
+				ui.create.connecting(true);
 				game.ws.close();
 				if (_status.connectDenied) {
 					_status.connectDenied();

@@ -21,6 +21,8 @@ import { Check } from "./check.js";
 import { security } from "@/util/sandbox.js";
 import { save } from "@/util/config.js";
 import { debounce } from "@/util/utils.js";
+import { openClientSocket, sendClientMessage } from "@/util/clientConnection.js";
+import { clearReconnectState } from "@/util/reconnect.js";
 
 export class Game {
 	documentZoom;
@@ -1905,8 +1907,8 @@ export class Game {
 		if (!lib.node || !lib.node.clients || game.online) {
 			return;
 		}
-		for (const client of lib.node.clients) {
-			if (client.inited) {
+		for (const client of [...lib.node.clients]) {
+			if (client.inited || client.pendingUpdates) {
 				client.send(func, ...args);
 			}
 		}
@@ -2139,40 +2141,10 @@ export class Game {
 		const url = tempUrl.href;
 		console.log(`正在连接 ${url}`);
 
-		_status.connectCallback = callback;
-		try {
-			if (game.ws) {
-				game.ws._nocallback = true;
-				game.ws.close();
-				delete game.ws;
-			}
-			game.ws = new WebSocket(url);
-		} catch {
-			alert("错误：无效联机地址");
-			if (callback) {
-				callback(false);
-			}
-			return;
-		}
-
-		game.sandbox = security.createSandbox(ip);
-		game.ws.onopen = lib.element.ws.onopen;
-		game.ws.onmessage = lib.element.ws.onmessage;
-		game.ws.onerror = lib.element.ws.onerror;
-		game.ws.onclose = lib.element.ws.onclose;
-		_status.ip = ip;
+		openClientSocket(ip, url, callback);
 	}
-	send() {
-		if (game.observe && arguments[0] != "reinited") {
-			return;
-		}
-		if (game.ws) {
-			const args = Array.from(arguments);
-			if (typeof args[0] == "function") {
-				args.unshift("exec");
-			}
-			game.ws.send(JSON.stringify(get.stringifiedResult(args)));
-		}
+	send(...args) {
+		sendClientMessage(...args);
 	}
 	/**
 	 * 对于客户端syncSkillData使用防抖函数喵
@@ -4900,9 +4872,11 @@ ${e instanceof Error ? e.stack : String(e)}`);
 	};
 	reload() {
 		if (_status) {
+			clearReconnectState(_status);
 			if (_status.reloading) {
 				return;
 			}
+			if (game.onlineroom && _status.hostRoom && game.ws?.readyState === 1) game.send("server", "leave");
 			_status.reloading = true;
 		}
 		if (_status.video && !_status.replayvideo) {
@@ -6518,6 +6492,13 @@ ${e instanceof Error ? e.stack : String(e)}`);
 	 * @returns
 	 */
 	over(result, bool) {
+		if (_status.reconnecting) {
+			ui.create.connecting(true);
+		}
+		clearTimeout(_status.reconnectTimer);
+		delete _status.reconnectTimer;
+		_status.reconnectAttempts = 0;
+		_status.reconnecting = false;
 		if (_status.over) {
 			return;
 		}
