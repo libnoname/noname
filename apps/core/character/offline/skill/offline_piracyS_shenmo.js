@@ -96,8 +96,9 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
+			trigger.psyinfen = true;
 			player
-				.when({ global: "damageAfter" })
+				.when({ global: ["damageAfter", "damageCancelled", "damageZero"] })
 				.filter(evt => evt == trigger && evt.source && evt.num > 0)
 				.then(async (event, trigger, player) => {
 					const { num, nature, source, card, cards } = trigger;
@@ -111,27 +112,6 @@ const skills = {
 				});
 		},
 		ai: { threaten: 1.6, expose: 0.2 },
-		subSkill: {
-			chain: {
-				charlotte: true,
-				forced: true,
-				priority: 1,
-				trigger: { global: "damageAfter" },
-				filter: event => event.psyinfen && event.num > 0 && event.source,
-				async content(event, trigger, player) {
-					const { num, nature, source, card, cards } = trigger;
-					const targets = game.filterPlayer(current => current !== trigger.player && !current.isLinked() && current.isIn()).sortBySeat(trigger.player);
-					for (const target of targets) {
-						if (!target.isIn() || target.isLinked()) continue;
-						const next = target.damage({ num, nature, source, card, cards });
-						next.notLink = () => false;
-						await next;
-					}
-					trigger.psyinfen = false;
-					player.removeSkill(event.name);
-				},
-			},
-		},
 	},
 	//神姜维
 	psfenzhi: {
