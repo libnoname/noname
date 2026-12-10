@@ -3353,20 +3353,20 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 
 		for (const card of cards[1]) {
 			const vcard = card[card.cardSymbol];
-			if (shouldDestroy(card, player)) {
+			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
 				continue;
 			}
-			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
+			if (shouldDestroy(card, player)) {
 				continue;
 			}
 			await player.equip(vcard);
 		}
 		for (const card of cards[0]) {
 			const vcard = card[card.cardSymbol];
-			if (shouldDestroy(card, target)) {
+			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
 				continue;
 			}
-			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
+			if (shouldDestroy(card, target)) {
 				continue;
 			}
 			await target.equip(vcard);
