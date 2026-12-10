@@ -41,25 +41,10 @@ const skills = {
 			if (num > 0) {
 				await target.draw({ num });
 			}
-			if (target.isMaxHandcard(true) && target != player) {
-				await target.chooseToGive({ target: player, selectCard: [1, 2], position: "h", prompt: `尊谏：你可以交给${get.translation(player)}至多两张手牌` });
-			}
-			if (target.isMinHp(true) && target.isDamaged()) {
-				const result = await player
-					.chooseBool({
-						prompt: `尊谏：是否令${get.translation(target)}回复一点体力`,
-						ai() {
-							const { player, target } = get.event();
-							if (get.attitude(player, target) > 0) {
-								return 1;
-							}
-							return 0;
-						},
-					})
-					.set("target", target)
-					.forResult();
-				if (result?.bool) {
-					await target.recover();
+			if (target.isMaxHandcard(true)) {
+				player.tempBanSkill(event.name);
+				if (target != player) {
+					await target.chooseToGive({ target: player, selectCard: [1, 2], position: "h", prompt: `尊谏：你可以交给${get.translation(player)}至多两张手牌` });
 				}
 			}
 		},
@@ -86,7 +71,7 @@ const skills = {
 		filter(event, player) {
 			return player.hasCards("h") && player != event.player && typeof get.number(event.card) == "number";
 		},
-		usable: 2,
+		usable: 1,
 		async cost(event, trigger, player) {
 			const num = get.number(trigger.card);
 			event.result = await player
@@ -7787,6 +7772,7 @@ const skills = {
 			storage += num;
 			target.setStorage(effect, storage, true);
 			target.addSkill(effect);
+			target.markSkill(effect);
 			await game.delayx();
 		},
 		subSkill: {

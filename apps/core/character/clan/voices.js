@@ -1,4 +1,11 @@
 export default {
+	"#clanfenjian1": "削毛竹为剑，君子刚韧有襟怀。",
+	"#clanfenjian2": "铸紫金为剑，君子守正而藏锋。",
+	"#clandongxu1": "吾常佩剑有三，今方示其一。",
+	"#clandongxu2": "伏剑，示之以虚，虚声动天下。",
+	"#clanshize_clan_chentai1": "士必行其则，谋士竭虑，智士尽知，勇士轻死。",
+	"#clanshize_clan_chentai2": "为士之人不移节，不可时不可不弘毅。",
+	"#clan_chentai:die": "腹蕴忠毅，剑剑诛心泣血，君子唯一死……",
 	"#clandunji1": "收敛身形，隐迹鲁阳。",
 	"#clandunji2": "家严手迹，望君台鉴。",
 	"#clanyunying1": "晓角吟风，一叶坠露。",

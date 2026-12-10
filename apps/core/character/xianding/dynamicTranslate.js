@@ -10,7 +10,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class="firetext">${yang}</span>`;
 		}
-		const start = `转换技。出牌阶段限一次，你可以：`,
+		const start = `转换技，出牌阶段限一次，你可以：`,
 			end = `（X为你的体力上限且至多为5）。`;
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -39,7 +39,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class="firetext">${yang}</span>`;
 		}
-		const start = `转换技，①游戏开始时，你可以转换此技能状态；②任意角色出牌阶段开始时，若你未有记录的花色或牌类型，你可弃置任意张牌并秘密记录其中包含的至多三种花色与牌类型。有角色使用与你记录的花色或类型相同的牌时，移除该记录。`,
+		const start = `转换技。①游戏开始时，你可以转换此技能状态；②任意角色出牌阶段开始时，若你未有记录的花色或牌类型，你可弃置任意张牌并秘密记录其中包含的至多三种花色与牌类型。有角色使用与你记录的花色或类型相同的牌时，移除该记录。`,
 			end = `。若你移除过所有花色与类型，你获得${get.poptip("dcsbdingnan")}。`;
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -65,7 +65,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "锁定技，转换技。你使用牌指定唯一目标后，",
+		let start = "锁定技，转换技，你使用牌指定唯一目标后，",
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -91,7 +91,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class="firetext">${yang}</span>`;
 		}
-		const start = `转换技，①游戏开始时，你可以转换此技能状态；②每个回合结束时，若本回合有角色失去手牌数不小于其当前手牌数，你可观看牌堆顶三张牌并交给其中一名角色其中一张，此牌离开其手牌区时，`,
+		const start = `转换技。①游戏开始时，你可以转换此技能状态；②每个回合结束时，若本回合有角色失去手牌数不小于其当前手牌数，你可观看牌堆顶三张牌并交给其中一名角色其中一张，此牌离开其手牌区时，`,
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -148,7 +148,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，游戏开始可自选阴阳状态。出牌阶段限一次，你可令一名",
+		let start = "转换技。①游戏开始可自选阴阳状态。②出牌阶段限一次，你可令一名",
 			end = "将手牌调整至体力上限（至多摸五张）并视为使用一张仅指定单目标的普通锦囊牌（此牌牌名与目标由你指定）。若以此法摸牌，此牌可额外增加一个目标；若以此法弃牌，此牌额外结算一次。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -161,7 +161,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技。出牌阶段限一次，你可以弃置至多体力上限张牌，选择一名其他角色：",
+		let start = "转换技，出牌阶段限一次，你可以弃置至多体力上限张牌，选择一名其他角色：",
 			end = "。此阶段结束时，若其手牌数和体力值均不大于你，其下回合摸牌阶段摸牌数-1且装备区里的所有牌失效。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
@@ -179,7 +179,7 @@ const dynamicTranslates = {
 		if (player.storage.beishui) {
 			str += "或受到";
 		}
-		str += "伤害后，你可选择：1，若你的体力值大于你的手牌数，你摸Ｘ张牌；2，若你的手牌数大于你的体力值且你已受伤，你回复Ｘ点体力（Ｘ为你的手牌数与体力值之差）。";
+		str += "伤害后，你可选择：1，若你的体力值大于你的手牌数，你摸X张牌；2，若你的手牌数大于你的体力值且你已受伤，你回复X点体力（X为你的手牌数与体力值之差）。";
 		return str;
 	},
 	lvli(player) {
@@ -207,11 +207,11 @@ const dynamicTranslates = {
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
 	zhiren(player) {
-		return "当你于" + (player.hasSkill("yaner_zhiren") ? "一" : "你的") + "回合内使用第一张非转化牌时，你可依次执行以下选项中的前X项：①卜算X。②可弃置场上的一张" + (get.mode() == "guozhan" ? "牌" : "装备牌和延时锦囊牌") + "。③回复1点体力。④摸" + (get.mode() == "guozhan" ? "两" : "三") + "张牌。（X为此牌的名称的字数）";
+		return "当你于" + (player.hasSkill("yaner_zhiren") ? "一" : "你的") + "回合内使用第一张非转化牌时，你可依次执行以下选项中的前X项：①卜算X。②可弃置场上的一张" + (get.mode() == "guozhan" ? "牌" : "装备牌和延时锦囊牌") + "。③回复1点体力。④摸" + (get.mode() == "guozhan" ? "两" : "三") + "张牌。（X为此牌的名称的字数）。";
 	},
 	yuqi(player) {
 		var info = lib.skill.yuqi.getInfo(player);
-		return "每回合限两次。当有角色受到伤害后，若你至其的距离不大于<span class=thundertext>" + info[0] + "</span>，则你可以观看牌堆顶的<span class=firetext>" + info[1] + "</span>张牌。你将其中至多<span class=greentext>" + info[2] + "</span>张牌交给受伤角色，然后可以获得剩余牌中的至多<span class=yellowtext>" + info[3] + "</span>张牌，并将其余牌以原顺序放回牌堆顶。（所有具有颜色的数字至多为5）";
+		return "每回合限两次。当有角色受到伤害后，若你至其的距离不大于<span class=thundertext>" + info[0] + "</span>，则你可以观看牌堆顶的<span class=firetext>" + info[1] + "</span>张牌。你将其中至多<span class=greentext>" + info[2] + "</span>张牌交给受伤角色，然后可以获得剩余牌中的至多<span class=yellowtext>" + info[3] + "</span>张牌，并将其余牌以原顺序放回牌堆顶。（所有具有颜色的数字至多为5）。";
 	},
 	caiyi(player) {
 		const bool = player.storage.caiyi,
@@ -237,13 +237,13 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技。结束阶段，你可令一名角色选择并执行一项，然后移除此选项。",
+		let start = "转换技，结束阶段，你可令一名角色选择并执行一项，然后移除此选项。",
 			end = "。（X为该阴阳态剩余选项的数量）。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
 	dchuishu(player) {
 		var list = lib.skill.dchuishu.getList(player);
-		return "摸牌阶段结束时，你可以摸[" + list[0] + "]张牌。若如此做：你弃置[" + list[1] + "]张手牌，且当你于本回合内弃置第[" + list[2] + "]+1张牌后，你从弃牌堆中随机获得〖慧淑〗第三个括号数字张非基本牌。";
+		return "摸牌阶段结束时，你可以摸[" + list[0] + "]张牌。若如此做：你弃置[" + list[1] + "]张手牌，且当你于本回合内弃置第[" + list[2] + `]+1张牌后，你从弃牌堆中随机获得${get.poptip("dchuishu")}第三个括号数字张非基本牌。`;
 	},
 	dcshoutan(player) {
 		const bool = player.storage.dcshoutan;
@@ -254,7 +254,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技。出牌阶段限一次，",
+		let start = "转换技，出牌阶段限一次，",
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},

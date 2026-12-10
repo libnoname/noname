@@ -235,7 +235,7 @@ window.noname_character_replace = {
 	simazhou: ["simazhou", "mb_simazhou", "lx_simazhou"],
 	sunce: ["sunce", "re_sunce", "sp_sunce", "dc_sunce", "re_sunben", "sb_sunce", "jsrg_sunce", "pe_jun_sunce", "v_sunce", "huan_sunce", "ylyg_sunce"],
 	sundeng: ["sundeng", "re_sundeng", "ns_sundeng"],
-	sunhanhua: ["dc_sunhanhua", "sunhanhua", "scl_sunhanhua"],
+	sunhanhua: ["dc_sunhanhua", "sunhanhua", "scl_sunhanhua", "ol_sunhanhua"],
 	sunhao: ["sunhao", "std_sunhao", "hs_sunhao"],
 	sunjian: ["sunjian", "ol_sunjian", "ol_sb_sunjian", "re_sunjian", "ol_jsrg_sunjian", "star_sunjian", "tw_jsrg_sunjian", "jsrg_sunjian", "ns_sunjian"],
 	sunliang: ["sunliang", "xin_sunliang"],
@@ -371,7 +371,7 @@ window.noname_character_replace = {
 	zhuhuan: ["zhuhuan", "re_zhuhuan", "xin_zhuhuan", "ol_zhuhuan", "old_zhuhuan"],
 	zhujun: ["ol_zhujun", "ol_jsrg_zhujun", "zhujun", "sp_zhujun", "jsrg_zhujun"],
 	zhuling: ["ol_zhuling", "dc_zhuling", "zhuling", "wn_zhuling"],
-	zhuran: ["zhuran", "re_zhuran", "ol_jie_zhuran", "xin_zhuran", "dc_sb_zhuran", "sb_zhuran", "old_zhuran"],
+	zhuran: ["zhuran", "re_zhuran", "ol_zhuran", "xin_zhuran", "dc_sb_zhuran", "sb_zhuran", "old_zhuran"],
 	zhurong: ["zhurong", "ol_zhurong", "dc_sp_zhurong", "re_zhurong", "sb_zhurong", "ylyg_zhurong", "ol_sb_zhurong"],
 	zhuzhi: ["zhuzhi", "re_zhuzhi", "xin_zhuzhi", "tw_zhuzhi", "old_zhuzhi"],
 	zongyu: ["zongyu", "sp_zongyu", "tw_zongyu"],
@@ -480,4 +480,5 @@ window.noname_character_replace = {
 	huanshujun: ["huanshujun", "dc_huanhuaijin"],
 	shen_sunce: ["shen_sunce", "sm_shenmo_sunce"],
 	yudu: ["yudu", "hm_yudu", "two_yudu"],
+	suyue: ["suyue", "mb_suyue"],
 };

@@ -6960,8 +6960,11 @@ const skills = {
 				const names = list.map(i => "【" + get.translation(i) + "】").join("或");
 				const next = target.chooseToRespond({
 					prompt: "是否替" + get.translation(player) + "打出一张" + names + "？",
-					filterCard: function (card, player) {
-						if (!get.event().namex.includes(get.name(card))) {
+					filterCard: function (card, player, event) {
+						if (get.itemtype(event) !== "event") {
+							event = get.event();
+						}
+						if (!event.namex?.includes(get.name(card))) {
 							return false;
 						}
 						return lib.filter.cardRespondable(card, player);
@@ -10531,7 +10534,7 @@ const skills = {
 			let result = await player.chooseToCompare(target).forResult();
 			if (result.bool) {
 				target.skip("phaseDraw");
-				target.addTempSkill("yizheng2", { player: "phaseDrawSkipped" });
+				target.addTempSkill("jsrgyizheng_mark", { player: "phaseDrawSkipped" });
 				return;
 			}
 
@@ -10576,6 +10579,13 @@ const skills = {
 					}
 					return 0;
 				},
+			},
+		},
+		subSkill: {
+			mark: {
+				charlotte: true,
+				mark: true,
+				intro: { content: "跳过下一个摸牌阶段" },
 			},
 		},
 	},

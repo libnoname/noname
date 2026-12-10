@@ -2442,17 +2442,19 @@ const skills = {
 		},
 	},
 	dcsbzhubo: {
+		audio: 2,
 		usable: 1,
-		trigger: {
-			global: ["damageBegin1", "damageBegin3"],
-		},
+		trigger: { global: ["damageBegin1", "damageBegin3"] },
 		filter(event, player, name) {
 			const target = name === "damageBegin1" ? event.source : event.player;
 			if (!target?.isIn() || target.isPhaseUsing()) {
 				return false;
 			}
 			const { awaken1, awaken2 } = player.getStorage("dcsbzhubo", {});
-			return (awaken2 && target === player) || (awaken1 && name === "damageBegin3") || name === "damageBegin1";
+			if (awaken2) {
+				return target === player;
+			}
+			return name === (awaken1 ? "damageBegin3" : "damageBegin1");
 		},
 		logTarget(event, player, name) {
 			return name === "damageBegin1" ? event.source : event.player;
@@ -2501,12 +2503,11 @@ const skills = {
 		},
 	},
 	dcsbqijue: {
+		audio: 2,
 		limited: true,
 		skillAnimation: true,
 		animationColor: "gray",
-		trigger: {
-			global: "dying",
-		},
+		trigger: { global: "dying" },
 		check(event, player) {
 			return get.attitude(player, event.player) > 0;
 		},
@@ -3275,7 +3276,7 @@ const skills = {
 						if (card.hasGaintag("dcsbguyi_tag")) {
 							return 10 - get.value(card);
 						}
-						if (ui.selected.cards?.length < 3) {
+						if (ui.selected.cards?.length < 2) {
 							return 7 - get.value(card);
 						}
 						return 0;
@@ -3354,11 +3355,13 @@ const skills = {
 				audioname: ["dc_sb_zhugeliang_shadow"],
 				intro: {
 					content(storage, player) {
+						let str = `<li>已移除过：${get.translation(player.getStorage("dcsbjingmou_mark2"))}`;
 						if (player.isUnderControl(true)) {
-							return `已记录：${get.translation(storage)}`;
+							str += `<li>已记录：${get.translation(storage)}`;
 						} else {
-							return `已记录${storage?.length || 0}个花色或类型数`;
+							str += `<li>已记录${storage?.length || 0}个花色或类型数`;
 						}
+						return str;
 					},
 				},
 				trigger: { global: "useCard" },
@@ -3369,6 +3372,7 @@ const skills = {
 				async content(event, trigger, player) {
 					const links = [get.type2(trigger.card), get.suit(trigger.card)].filter(link => player.getStorage(event.name).includes(link));
 					player.unmarkAuto(event.name, links);
+					player.markSkill(event.name);
 					player.addSkill("dcsbjingmou_mark2");
 					player.markAuto("dcsbjingmou_mark2", links);
 					if (player.getStorage("dcsbjingmou_mark2").length >= 7) {
@@ -3417,8 +3421,15 @@ const skills = {
 							trigger.targets.length = 0;
 							trigger.all_excluded = true;
 							const cards = get.cards(1);
+							const str = `<div class="text center">${get.translation(player)}发动了〖${get.translation(event.name)}〗</div>`;
+							const videoId = lib.status.videoId++;
+							game.addVideo("cardDialog", null, [str, get.cardsInfo(cards), videoId]);
+							game.broadcastAll("createDialog", videoId, str, cards);
 							await game.cardsDiscard(cards);
 							game.log(player, "弃置了", cards, "#g（源自牌堆）");
+							await game.delay(2);
+							game.addVideo("cardDialog", null, videoId);
+							game.broadcastAll("closeDialog", videoId);
 							if (get.suit(trigger.card) === get.suit(cards[0])) {
 								await trigger.player.damage("fire");
 							}
@@ -5948,7 +5959,7 @@ const skills = {
 				audio: "dcxiangchen",
 				trigger: { global: "changeHpAfter" },
 				filter(event, player) {
-					if (event.changedHp === 0 || !event.player.isIn()) {
+					if (event.changeHp === 0 || !event.player.isIn()) {
 						return false;
 					}
 					return event.player === player || player.getStorage("dcxiangchen", null) === event.player;
@@ -6085,7 +6096,7 @@ const skills = {
 				trigger: {
 					player: "phaseBegin",
 				},
-				slient: true,
+				silent: true,
 				async content(event, trigger, player) {
 					player.removeSkill(event.name);
 					player.addTempSkill("dcmingding_die", { player: "dieAfter" });
@@ -6097,7 +6108,7 @@ const skills = {
 				trigger: {
 					player: "phaseAfter",
 				},
-				slient: true,
+				silent: true,
 				async content(event, trigger, player) {
 					player.removeSkill(event.name);
 					player.removeSkill(["dcmingding_effect", "dcmingding_die"]);
@@ -13839,6 +13850,7 @@ const skills = {
 				},
 				onremove(player, skill) {
 					player.enableSkill(skill);
+					player.removeStorage(skill);
 				},
 				trigger: {
 					player: "useCard",
@@ -13848,7 +13860,7 @@ const skills = {
 					if (event.name !== "useCard") {
 						return true;
 					}
-					if (!player.getStorage("dcsbzhenyu_disable").includes(get.name(event.card))) {
+					if (!player.hasStorage("dcsbzhenyu_disable", get.name(event.card))) {
 						return false;
 					}
 					return player.hasHistory("lose", evt => {
@@ -14060,9 +14072,9 @@ const skills = {
 		},
 	},
 	dcsaran: {
+		locked: false,
 		audio: 2,
 		audioname: ["v_sunshangxiang_shadow"],
-		locked: false,
 		mod: {
 			cardUsable(card, player, num) {
 				if (card.name === "sha") {
@@ -14078,10 +14090,7 @@ const skills = {
 		getIndex(event) {
 			return event.num;
 		},
-		frequent: "check",
-		check(event, player) {
-			return true;
-		},
+		forced: true,
 		async content(event, trigger, player) {
 			const storage = player.getStorage("v_sunshangxiang_changeSkin", false);
 			if (storage) {
@@ -20225,7 +20234,7 @@ const skills = {
 						})
 						.flat()
 						.unique();
-					await player.gain(cards, "draw");
+					await player.gain(cards, "draw2");
 					if (cards.length) {
 						if (_status.connectMode) {
 							game.broadcastAll(() => {
@@ -22258,7 +22267,7 @@ const skills = {
 	twodcspshichou: {
 		mod: {
 			cardUsable(card, player) {
-				if (get.name(card, player) === "sha" && get.event().skill === "twodcspshichou") {
+				if (get.name(card, player) === "sha" && card.storage?.twodcspshichou) {
 					return Infinity;
 				}
 			},
@@ -22267,6 +22276,7 @@ const skills = {
 		enable: "phaseUse",
 		viewAs: {
 			name: "sha",
+			storage: { twodcspshichou: true },
 		},
 		position: "hes",
 		viewAsFilter(player) {
@@ -23394,6 +23404,9 @@ const skills = {
 		enable: "chooseToUse",
 		filterCard(card, player) {
 			return player.getStorage("dcyitong").includes(get.suit(card));
+		},
+		viewAsFilter(player) {
+			return player.hasCards("hes", card => player.getStorage("dcyitong").includes(get.suit(card)));
 		},
 		viewAs: {
 			name: "jiu",
@@ -46473,10 +46486,9 @@ const skills = {
 		},
 	},
 	guanchong: {
+		audio: 2,
 		locked: true,
-		trigger: {
-			global: ["gainEnd", "loseAsyncEnd"],
-		},
+		trigger: { global: ["gainEnd", "loseAsyncEnd"] },
 		usable: 1,
 		filter(event, player) {
 			const evt = event.getParent("phaseDraw");
@@ -46540,11 +46552,7 @@ const skills = {
 					forced: true,
 				});
 			} else {
-				const card = get.cardPile(card => get.type2(card) === type, void 0, "random");
-				if (!card) {
-					return;
-				}
-				await player.gain([card], "gain2");
+				await player.draw();
 			}
 			player.addMark("guanchong", 1, false);
 		},
@@ -46555,19 +46563,16 @@ const skills = {
 				}
 			},
 		},
-		intro: {
-			content: "手牌点数+#",
-		},
+		intro: { content: "手牌点数+#" },
 	},
 	chanchu: {
-		trigger: {
-			player: "phaseBegin",
-		},
+		audio: 2,
+		trigger: { player: "phaseBegin" },
 		forced: true,
 		async content(event, trigger, player) {
 			const targets = game.filterPlayer().sortBySeat();
 			const result = await player
-				.chooseCardOL(targets, "he", true, "谗黜：选择弃置一张牌", (card, player) => {
+				.chooseCardOL(targets, "h", true, "谗黜：选择弃置一张手牌", (card, player) => {
 					return lib.filter.cardDiscardable(card, player, "chanchu");
 				})
 				.set("ai", get.unuseful)
@@ -46585,7 +46590,7 @@ const skills = {
 			await game.loseAsync({ lose_list }).setContent("discardMultiple");
 			let count = 0;
 			const target_group = [[], []];
-			const cards = [];
+			let cards = [];
 			for (const [target, [card]] of lose_list) {
 				if (!card) {
 					continue;
@@ -46594,7 +46599,7 @@ const skills = {
 				const result2 = await target
 					.chooseControl({
 						controls: ["支持", "反对"],
-						prompt: `是否支持${get.translation(player)}`,
+						prompt: `谗黜：是否支持${get.translation(player)}`,
 						choice: get.attitude(target, player) > 0 ? 0 : 1,
 					})
 					.forResult();
@@ -46612,23 +46617,26 @@ const skills = {
 				game.log(target_group[1], "选择反对");
 			}
 			await game.delayx(1);
-			if (count < 0) {
+			if (count <= 0) {
 				await player.loseHp();
-				await player.gain(cards.filterInD("d"), "gain2");
+				cards = cards.filterInD("d");
+				if (cards.length) {
+					await player.gain(cards.filter(card => !cards.some(cardx => get.number(cardx) > get.number(card))), "gain2");
+				}
 			} else {
 				const result3 = await player
 					.chooseTarget({
-						prompt: "请选择任意名其他角色",
-						prompt2: "令任意名其他角色失去1点体力并随机获得这些角色各1张牌",
-						selectTarget: [0, game.countPlayer(current => current !== player)],
-						filterTarget: (_, player, target) => player !== target,
+						prompt: "谗黜",
+						prompt2: "令至多三名其他角色失去1点体力并随机获得这些角色各一张手牌",
+						selectTarget: [0, 3],
+						filterTarget: lib.filter.notMe,
 						ai: target => -get.attitude2(target),
 						forced: true,
 					})
 					.forResult();
 				for (const target of result3.targets.sortBySeat()) {
 					await target.loseHp();
-					const hes = target.getGainableCards(player, "he");
+					const hes = target.getGainableCards(player, "h");
 					if (hes.length) {
 						const cards = hes.randomGets(1);
 						await player.gain(cards, target, "bySelf");

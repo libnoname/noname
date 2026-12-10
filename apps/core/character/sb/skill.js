@@ -326,7 +326,7 @@ const skills = {
 				},
 				filter(event, player) {
 					if (event.name === "dying") {
-						return player.getStorage("sbzhejian_effect").includes(event.player) && event.reason.getParent()?.name === "sbzhejian_effect";
+						return player.getStorage("sbzhejian_effect").includes(event.player);
 					}
 					if (!player.getStorage("sbzhejian_effect").includes(event.target) || player.hasSkill("sbzhejian_used")) {
 						return false;
@@ -7773,7 +7773,7 @@ const skills = {
 			},
 			prompt(links, player) {
 				const isUse = links[0] !== "give";
-				return isUse ? `移去2点蓄力点，视为使用或打出${get.translation(links[0][3]) || ""}${get.translation(links[0][2])}` : `###仁德###出牌阶段每名角色限一次。你可以将任意张牌交给一名其他角色，然后你获得等量蓄力点`;
+				return isUse ? `移去2点蓄力值，视为使用或打出${get.translation(links[0][3]) || ""}${get.translation(links[0][2])}` : `###仁德###出牌阶段每名角色限一次。你可以将任意张牌交给一名其他角色，然后你获得等量蓄力值`;
 			},
 		},
 		hiddenCard(player, name) {
@@ -7841,7 +7841,7 @@ const skills = {
 				},
 				selectTarget: 1,
 				prompt(event) {
-					return `出牌阶段每名角色限一次。你可以将任意张牌交给一名其他角色，然后你获得等量蓄力点`;
+					return `出牌阶段每名角色限一次。你可以将任意张牌交给一名其他角色，然后你获得等量蓄力值`;
 				},
 				ai1(card) {
 					const player = get.owner(card);
