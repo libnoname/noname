@@ -701,7 +701,7 @@ const skills = {
 			content(storage = [0, 0]) {
 				let str = `<li>使用牌数：${storage[0]}/2`;
 				if (storage[1] > 0) {
-					str += `<li>本回合蓄力点最大值：${storage[1]}`;
+					str += `<li>本回合蓄力值最大值：${storage[1]}`;
 				}
 				return str;
 			},
@@ -716,7 +716,7 @@ const skills = {
 						targets.length > 1
 							? await player
 									.chooseTarget({
-										prompt: "进趋：令一名有蓄力技的角色获得1点蓄力点",
+										prompt: "进趋：令一名有蓄力技的角色获得1点蓄力值",
 										forced: true,
 										filterTarget(card, player, target) {
 											return get.event().targets?.includes(target);
