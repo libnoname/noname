@@ -5,34 +5,23 @@ import android.util.Log
 import android.webkit.MimeTypeMap
 import android.webkit.WebResourceResponse
 import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
 
 
-class JsAwarePathHandler(
-    private val context: Context,
-    private val basePath: String?
-) : WebViewAssetLoader.PathHandler {
+class JsAwarePathHandler(context: Context) : WebViewAssetLoader.PathHandler {
     private val store = SafOverlayStore(context)
 
     override fun handle(path: String): WebResourceResponse? {
         return try {
-            val normalized = store.normalize(path)
-            val safFile = store.findSaf(normalized, pnpmCompat = true)
-
-            if (safFile != null && safFile.isFile) {
-                val stream = store.openSafInput(safFile)
-                if (stream != null) {
-                    return WebResourceResponse(guessMime(normalized), "UTF-8", stream)
-                }
-            }
-
-            val assetPath = store.assetPath(normalized, basePath)
-            val stream = context.assets.open(assetPath)
-            val mime = guessMime(assetPath)
+            val parts = store.fsPath(path)
+            if (parts.isEmpty()) return null
+            val mime = guessMime(parts.last())
+            val stream = store.openWebInput(parts) ?: return null
             WebResourceResponse(mime, "UTF-8", stream)
-
         } catch (e: Exception) {
             Log.e("NonameFileServer", "Failed to fetch $path ${e.toString()}")
-            null
+            // 返回 null 会让 Capacitor 继续尝试内置资源。
+            WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         }
     }
 

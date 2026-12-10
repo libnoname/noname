@@ -8681,8 +8681,10 @@ export class Library {
 	 *
 	 * 旨在整合之前`game.readFile/writeFile/...`用于读写文件的函数，为多平台支持提供统一适配器
 	 *
-	 * 当前仅浏览器的开发服务器环境会安装具体适配器；其他运行环境暂使用默认适配器，
-	 * 调用文件系统操作时会抛出错误。此入口为后续 Node.js/Cordova 适配保留统一接口。
+	 * 具体适配器由平台初始化脚本（`/preload.js`）经 `fsBootstrap.install(adapter)` 安装；未安装时，`supportMode` 为 `"none"`，调用任何文件系统操作都会抛出 `NOT_SUPPORTED` 错误。
+	 *
+	 * TODO: 为尚未直接实现 `FileSystemAdapter` 但可被 `init/*` 初始化的平台提供兼容适配器，
+	 * 内部转发至现有的 `game.readFile`、`game.writeFile` 等接口。
 	 *
 	 * @type {FileSystem}
 	 */

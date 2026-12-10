@@ -25,7 +25,7 @@ class MainActivity : BridgeActivity() {
 
         val assetLoader = WebViewAssetLoader.Builder()
             .setDomain("localhost")
-            .addPathHandler("/", JsAwarePathHandler(this, "public"))
+            .addPathHandler("/", JsAwarePathHandler(this))
             .build()
 
         webView.webViewClient = object : WebViewClient(){

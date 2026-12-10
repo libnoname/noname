@@ -1,4 +1,4 @@
-import type { FileInfo } from "./types";
+import type { FileInfo } from "./types.js";
 
 export interface FileHandle {
 	readAll(): Promise<Uint8Array>;

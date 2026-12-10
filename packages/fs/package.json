@@ -10,8 +10,9 @@
     "dist"
   ],
   "scripts": {
-    "dev": "tsx src/entry.ts",
-    "build": "tsup",
+    "dev": "pnpm run build:preload && tsx src/entry.ts",
+    "build": "tsup && pnpm run build:preload",
+    "build:preload": "tsup --config tsup.preload.config.ts",
     "serve": "node dist/entry.cjs",
     "build:win": "tsx build.ts win32",
     "build:mac": "tsx build.ts macos",
@@ -25,7 +26,8 @@
     "@fastify/cors": "^11.2.0",
     "@fastify/static": "^8.3.0",
     "fastify": "^5.7.4",
-    "minimist": "^1.2.8"
+    "minimist": "^1.2.8",
+    "path-browserify-esm": "1.0.6"
   },
   "devDependencies": {
     "@types/minimist": "^1.2.5"

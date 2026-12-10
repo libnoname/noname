@@ -1,118 +1,90 @@
 import { registerPlugin } from "@capacitor/core";
-import { joinFilePath, dataToBase64, base64ToArrayBuffer, toTriState, callbackError, type EntryType, type MinimalFileSystem } from "./general";
+import type { CreateDirOptions, DirEntry, FileInfo, FileSystemAdapter, FileSystemBootstrap, RemoveOptions } from "../../../core/noname/library/fs/index.js";
+import { base64ToArrayBuffer, bytesToBase64, type EntryType } from "./general";
 
-interface AccessResult {
+export interface AccessResult {
 	granted: boolean;
 	rootUri?: string;
 }
-interface SafFsPlugin extends MinimalFileSystem {
+export interface SafFsPlugin {
+	statEntry(options: { entryName: string }): Promise<{ type: EntryType }>;
 	readFile(options: { fileName: string }): Promise<{ data: string }>;
-	readFileAsText(options: { fileName: string }): Promise<{ data: string }>;
 	writeFile(options: { path: string; data: string }): Promise<void>;
-	removeFile(options: { fileName: string }): Promise<void>;
 	getFileList(options: { dir: string }): Promise<{
 		folders: string[];
 		files: string[];
 	}>;
-	createDir(options: { dir: string }): Promise<void>;
-	removeDir(options: { dir: string }): Promise<void>;
+	createDir(options: { dir: string; recursive?: boolean }): Promise<void>;
+	fsRemoveEntry(options: { path: string; recursive?: boolean }): Promise<void>;
 
 	hasAccess(): Promise<AccessResult>;
 	requestAccess(): Promise<AccessResult>;
 }
 
-let fs: SafFsPlugin;
-
-export async function initializeAndroid(): Promise<{ fs: MinimalFileSystem }> {
-	fs = registerPlugin<SafFsPlugin>("SafFs");
-	let access = await fs.hasAccess();
-	if (!access.granted) {
-		access = await fs.requestAccess();
+export async function initializeAndroid(fsBootstrap: FileSystemBootstrap): Promise<FileSystemAdapter> {
+	const fs = registerPlugin<SafFsPlugin>("SafFs");
+	if (!(await fs.hasAccess()).granted && !(await fs.requestAccess()).granted) {
+		throw new Error("未选择游戏目录。请重新启动游戏并授权目录。");
 	}
-	if (!access.granted) {
-		throw new Error("未授权游戏目录");
-	}
-	// SafFs拥有方式then，直接返回会视为PromiseLike，得包一层
-	return { fs };
+	return new AndroidFileSystemAdapter(fs, fsBootstrap);
 }
 
-export function attachAndroidFileSystem(game: any): void {
-	game.checkFile = function checkFile(fileName, callback, onerror) {
-		fs
-			.statEntry({ entryName: fileName })
-			.then(result => callback?.(toTriState(result.type, "file")))
-			.catch(error => callbackError(onerror, error));
-	};
+export class AndroidFileSystemAdapter implements FileSystemAdapter {
+	readonly supportMode = "basic";
 
-	game.checkDir = function checkDir(dir, callback, onerror) {
-		fs
-			.statEntry({ entryName: dir })
-			.then(result => callback?.(toTriState(result.type, "directory")))
-			.catch(error => callbackError(onerror, error));
-	};
+	constructor(
+		private readonly plugin: SafFsPlugin,
+		private readonly fsBootstrap: FileSystemBootstrap
+	) {}
 
-	game.readFile = function readFile(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFile({ fileName })
-			.then(result => callback(base64ToArrayBuffer(result.data)))
-			.catch(error => callbackError(onerror, error));
-	};
+	async read(path: string): Promise<Uint8Array> {
+		const { data } = await this.callFs(path, () => this.plugin.readFile({ fileName: path }));
+		return new Uint8Array(base64ToArrayBuffer(data));
+	}
 
-	game.readFileAsText = function readFileAsText(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFileAsText({ fileName })
-			.then(result => callback(result.data))
-			.catch(error => callbackError(onerror, error));
-	};
+	write(path: string, data: Uint8Array): Promise<void> {
+		return this.callFs(path, () => {
+			if (!(data instanceof Uint8Array)) {
+				throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "文件数据必须为 Uint8Array");
+			}
+			return this.plugin.writeFile({ path, data: bytesToBase64(data) });
+		});
+	}
 
-	game.writeFile = function writeFile(data, path, name, callback = () => {}) {
-		fs
-			.createDir({ dir: path })
-			.then(async () => {
-				await fs.writeFile({
-					path: joinFilePath(path, name),
-					data: await dataToBase64(data),
-				});
-			})
-			.then(() => callback(), callback);
-	};
+	async stat(path: string): Promise<FileInfo | null> {
+		const { type } = await this.callFs(path, () => this.plugin.statEntry({ entryName: path }));
+		return type === "none" ? null : { type };
+	}
 
-	game.removeFile = function removeFile(fileName, callback = (_?: any) => {}, onerror = () => {}) {
-		fs
-			.removeFile({ fileName })
-			.then(() => callback())
-			.catch(error => {
-				callback(error);
-				callbackError(onerror, error);
-			});
-	};
+	async list(path: string): Promise<DirEntry[]> {
+		const { folders, files } = await this.callFs(path, () => this.plugin.getFileList({ dir: path }));
+		return [...folders.map(name => ({ name, type: "directory" as const })), ...files.map(name => ({ name, type: "file" as const }))];
+	}
 
-	game.getFileList = function getFileList(dir, callback = (_folders: any, _files: any) => {}, onerror) {
-		fs
-			.getFileList({ dir })
-			.then(result => callback(result.folders, result.files))
-			.catch(error => callbackError(onerror, error));
-	};
+	createDir(path: string, options?: CreateDirOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.createDir({ dir: path, recursive: options?.recursive }));
+	}
 
-	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false) {
-		let pathArray = typeof list == "string" ? list.split("/") : list;
-		if (file) {
-			pathArray = pathArray.slice(0, -1);
+	remove(path: string, options?: RemoveOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
+	}
+
+	private async callFs<T>(path: string, operation: () => Promise<T>): Promise<T> {
+		if (typeof path !== "string") {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, String(path), "路径必须为字符串");
 		}
-		game.createDir?.(pathArray.join("/"), callback, console.error);
-	};
-
-	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.createDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
-	};
-
-	game.removeDir = function removeDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.removeDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
-	};
+		if (path.includes("\0") || path.includes("\\")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, path, "路径包含非法字符");
+		}
+		try {
+			return await operation();
+		} catch (error) {
+			if (this.fsBootstrap.isError(error)) {
+				throw error;
+			}
+			const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+			const errorCode = Object.values(this.fsBootstrap.ErrorCode).find(value => value === code) ?? this.fsBootstrap.ErrorCode.IoError;
+			throw this.fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
+		}
+	}
 }

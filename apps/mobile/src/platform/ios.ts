@@ -1,308 +1,91 @@
 import { registerPlugin } from "@capacitor/core";
-import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
-import { joinFilePath, dataToBase64, base64ToArrayBuffer, toTriState, callbackError, type EntryType, type MinimalFileSystem } from "./general";
+import type { CreateDirOptions, DirEntry, FileInfo, FileSystemAdapter, FileSystemBootstrap, FileType, RemoveOptions } from "../../../core/noname/library/fs/index.js";
+import { base64ToArrayBuffer, bytesToBase64 } from "./general";
 
-interface BundledFileSystem {
-	stat(options: { path: string }): Promise<{ type: EntryType }>;
-	readdir(options: { path: string }): Promise<{
-		folders: string[];
-		files: string[];
-	}>;
+export interface BundledFileSystem {
+	fsStat(options: { path: string }): Promise<{ type: FileType | "none"; size?: number; createdAt?: number; modifiedAt?: number; accessedAt?: number }>;
+	fsList(options: { path: string }): Promise<{ entries: DirEntry[] }>;
+	fsReadFile(options: { path: string }): Promise<{ data: string }>;
+	fsWriteFile(options: { path: string; data: string }): Promise<void>;
+	fsCreateDir(options: { path: string; recursive?: boolean }): Promise<void>;
+	fsRemoveEntry(options: { path: string; recursive?: boolean }): Promise<void>;
 }
 
-let fs: IosFileSystem;
+export function initializeIos(fsBootstrap: FileSystemBootstrap): FileSystemAdapter {
+	const PREBUILD_DIRECTORIES = ["image/character", "audio/skill", "audio/die", "extension"];
 
-export function initializeIos(): { fs: MinimalFileSystem } {
-	fs = new IosFileSystem(registerPlugin<BundledFileSystem>("BundledFileSystem"));
-	try {
-		const folders = ["image/character", "audio/skill", "audio/die", "extension"];
-		for (const folder of folders) {
-			fs.createDir({ dir: folder }).catch(console.error);
-		}
-	} catch (error) {
-		console.warn("[mobile] 预建导入目录失败:", error);
+	const bundleFs = registerPlugin<BundledFileSystem>("BundledFileSystem");
+	const adapter = new IosFileSystemAdapter(bundleFs, fsBootstrap);
+	for (const folder of PREBUILD_DIRECTORIES) {
+		adapter.createDir(folder, { recursive: true }).catch(console.error);
 	}
-	return { fs };
+	return adapter;
 }
 
-export function attachIosFileSystem(game: any): void {
-	game.checkFile = function checkFile(fileName, callback, onerror) {
-		fs
-			.statEntry({ entryName: fileName })
-			.then(result => callback?.(toTriState(result.type, "file")))
-			.catch(error => callbackError(onerror, error));
-	};
+export class IosFileSystemAdapter implements FileSystemAdapter {
+	readonly supportMode = "basic";
 
-	game.checkDir = function checkDir(dir, callback, onerror) {
-		fs
-			.statEntry({ entryName: dir })
-			.then(result => callback?.(toTriState(result.type, "directory")))
-			.catch(error => callbackError(onerror, error));
-	};
+	constructor(
+		private readonly plugin: BundledFileSystem,
+		private readonly fsBootstrap: FileSystemBootstrap
+	) {}
 
-	game.readFile = function readFile(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFile({ fileName })
-			.then(result => callback(typeof result.data === "string" ? base64ToArrayBuffer(result.data) : result.data))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.readFileAsText = function readFileAsText(fileName, callback = (_: any) => {}, onerror = () => {}) {
-		fs
-			.readFileAsText({ fileName })
-			.then(result => callback(result.data))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.writeFile = function writeFile(data, path, name, callback = () => {}) {
-		fs
-			.createDir({ dir: path })
-			.then(async () => {
-				await fs.writeFile({
-					path: joinFilePath(path, name),
-					data: await dataToBase64(data),
-				});
-			})
-			.then(() => callback(), callback);
-	};
-
-	game.removeFile = function removeFile(fileName, callback = (_?: any) => {}, onerror = () => {}) {
-		fs
-			.removeFile({ fileName })
-			.then(() => callback())
-			.catch(error => {
-				callback(error);
-				callbackError(onerror, error);
-			});
-	};
-
-	game.getFileList = function getFileList(dir, callback = (_folders: any, _files: any) => {}, onerror) {
-		fs
-			.getFileList({ dir })
-			.then(result => callback(result.folders, result.files))
-			.catch(error => callbackError(onerror, error));
-	};
-
-	game.ensureDirectory = function ensureDirectory(list, callback = () => {}, file = false) {
-		let pathArray = typeof list == "string" ? list.split("/") : list;
-		if (file) {
-			pathArray = pathArray.slice(0, -1);
-		}
-		game.createDir?.(pathArray.join("/"), callback, console.error);
-	};
-
-	game.createDir = function createDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.createDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
-	};
-
-	game.removeDir = function removeDir(directory, successCallback = () => {}, errorCallback = console.error) {
-		fs
-			.removeDir({ dir: directory })
-			.then(() => successCallback())
-			.catch(error => callbackError(errorCallback, error));
-	};
-}
-
-class IosFileSystem implements MinimalFileSystem {
-	private readonly BundledBaseUrl = "capacitor://localhost";
-
-	constructor(private bundleFs: BundledFileSystem) {}
-
-	async statEntry(options: { entryName: string }) {
-		return { type: await this.resolveType(options.entryName) };
+	async read(path: string): Promise<Uint8Array> {
+		const { data } = await this.callFs(path, () => this.plugin.fsReadFile({ path }));
+		return new Uint8Array(base64ToArrayBuffer(data));
 	}
 
-	async readFile(options: { fileName: string }): Promise<{ data: string | ArrayBuffer }> {
-		const writablePath = this.normalizeSegments(options.fileName);
-
-		if (await this.exists(writablePath)) {
-			const result = await Filesystem.readFile({
-				path: writablePath,
-				directory: Directory.Documents,
-			});
-			return { data: result.data as string };
-		}
-
-		return { data: await this.readBundled(options.fileName) };
-	}
-
-	async readFileAsText(options: { fileName: string }): Promise<{ data: string }> {
-		const writablePath = this.normalizeSegments(options.fileName);
-
-		if (await this.exists(writablePath)) {
-			const result = await Filesystem.readFile({
-				path: writablePath,
-				directory: Directory.Documents,
-				encoding: Encoding.UTF8,
-			});
-			return { data: result.data as string };
-		}
-
-		return { data: await this.readBundledText(options.fileName) };
-	}
-
-	async writeFile(options: { path: string; data: string }): Promise<void> {
-		await Filesystem.writeFile({
-			path: this.normalizeSegments(options.path),
-			directory: Directory.Documents,
-			data: options.data,
-			recursive: true,
-		});
-	}
-
-	async removeFile(options: { fileName: string }): Promise<void> {
-		const writablePath = this.normalizeSegments(options.fileName);
-
-		if (!(await this.exists(writablePath))) {
-			const bundled = (await this.bundleFs.stat({ path: options.fileName })).type !== "none";
-			throw new Error(bundled ? `文件只读: ${options.fileName}` : `文件不存在: ${options.fileName}`);
-		}
-
-		await Filesystem.deleteFile({
-			path: writablePath,
-			directory: Directory.Documents,
-		});
-	}
-
-	async getFileList(options: { dir: string }): Promise<{
-		folders: string[];
-		files: string[];
-	}> {
-		const writablePath = this.normalizeSegments(options.dir);
-
-		const writableType = await this.statWritable(writablePath);
-		if (writableType === "file") {
-			throw new Error(`${options.dir} 不是文件夹`);
-		}
-		const bundledType = (await this.bundleFs.stat({ path: options.dir })).type;
-		if (writableType == null && bundledType !== "directory") {
-			throw new Error(bundledType === "file" ? `${options.dir} 不是文件夹` : `${options.dir} 不存在`);
-		}
-
-		const bundled = bundledType === "directory" ? await this.bundleFs.readdir({ path: options.dir }) : { folders: [], files: [] };
-		const folders = new Set(bundled.folders);
-		const files = new Set(bundled.files);
-
-		if (writableType === "directory") {
-			try {
-				const result = await Filesystem.readdir({
-					path: writablePath,
-					directory: Directory.Documents,
-				});
-				for (const entry of result.files) {
-					if (entry.type === "directory") {
-						folders.add(entry.name);
-						files.delete(entry.name);
-					} else {
-						files.add(entry.name);
-						folders.delete(entry.name);
-					}
-				}
-			} catch (error) {
-				console.warn(`[ios-fs] 列举可写目录失败（已降级为仅内置资源）: ${options.dir}`, error);
+	write(path: string, data: Uint8Array): Promise<void> {
+		return this.callFs(path, () => {
+			if (!(data instanceof Uint8Array)) {
+				throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.IoError, path, "文件数据必须为 Uint8Array");
 			}
-		}
-
-		return { folders: [...folders], files: [...files] };
+			return this.plugin.fsWriteFile({ path, data: bytesToBase64(data) });
+		});
 	}
 
-	async createDir(options: { dir: string }): Promise<void> {
-		const path = this.normalizeSegments(options.dir);
-		if (path === "") {
-			return;
-		}
+	async stat(path: string): Promise<FileInfo | null> {
+		const { type, size, createdAt, modifiedAt, accessedAt } = await this.callFs(path, () => this.plugin.fsStat({ path }));
+		return type === "none"
+			? null
+			: {
+					type,
+					size,
+					createdAt: createdAt === undefined ? undefined : new Date(createdAt),
+					modifiedAt: modifiedAt === undefined ? undefined : new Date(modifiedAt),
+					accessedAt: accessedAt === undefined ? undefined : new Date(accessedAt),
+				};
+	}
 
+	async list(path: string): Promise<DirEntry[]> {
+		const { entries } = await this.callFs(path, () => this.plugin.fsList({ path }));
+		return entries;
+	}
+
+	createDir(path: string, options?: CreateDirOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.fsCreateDir({ path, recursive: options?.recursive }));
+	}
+
+	remove(path: string, options?: RemoveOptions): Promise<void> {
+		return this.callFs(path, () => this.plugin.fsRemoveEntry({ path, recursive: options?.recursive }));
+	}
+
+	private async callFs<T>(path: string, operation: () => Promise<T>): Promise<T> {
+		if (typeof path !== "string") {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, String(path), "路径必须为字符串");
+		}
+		if (path.includes("\0") || path.includes("\\")) {
+			throw this.fsBootstrap.createError(this.fsBootstrap.ErrorCode.InvalidPath, path, "路径包含非法字符");
+		}
 		try {
-			await Filesystem.mkdir({
-				path,
-				directory: Directory.Documents,
-				recursive: true,
-			});
+			return await operation();
 		} catch (error) {
-			if (!(await this.exists(path))) {
+			if (this.fsBootstrap.isError(error)) {
 				throw error;
 			}
+			const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+			const errorCode = Object.values(this.fsBootstrap.ErrorCode).find(value => value === code) ?? this.fsBootstrap.ErrorCode.IoError;
+			throw this.fsBootstrap.createError(errorCode, String(path), error instanceof Error ? error.message : undefined, error);
 		}
-	}
-
-	async removeDir(options: { dir: string }): Promise<void> {
-		const path = this.normalizeSegments(options.dir);
-
-		if (path === "") {
-			throw new Error(`不能删除可写根目录: ${options.dir}`);
-		}
-		if (!(await this.exists(path))) {
-			const bundled = (await this.bundleFs.stat({ path: options.dir })).type !== "none";
-			throw new Error(bundled ? `内置资源只读: ${options.dir}` : `目录不存在: ${options.dir}`);
-		}
-
-		await Filesystem.rmdir({
-			path,
-			directory: Directory.Documents,
-			recursive: true,
-		});
-	}
-
-	private normalizeSegments(path: string): string {
-		return path
-			.replace(/\\/g, "/")
-			.split("/")
-			.filter(segment => segment !== "" && segment !== "." && segment !== "..")
-			.join("/");
-	}
-
-	private async statWritable(path: string): Promise<"file" | "directory" | null> {
-		if (path === "") {
-			return "directory";
-		}
-		try {
-			const info = await Filesystem.stat({ path, directory: Directory.Documents });
-			return info.type === "directory" ? "directory" : "file";
-		} catch {
-			return null;
-		}
-	}
-
-	private async resolveType(path: string): Promise<"file" | "directory" | "none"> {
-		const writablePath = this.normalizeSegments(path);
-
-		const writableType = await this.statWritable(writablePath);
-		if (writableType !== null) {
-			return writableType;
-		}
-
-		return (await this.bundleFs.stat({ path })).type;
-	}
-
-	private async exists(path: string): Promise<boolean> {
-		if (path === "") {
-			return true;
-		}
-		return (await this.statWritable(path)) !== null;
-	}
-
-	private toBundledUrl(path: string): string {
-		const normalized = this.normalizeSegments(path);
-		return `${this.BundledBaseUrl}/${normalized}`;
-	}
-
-	private async readBundled(path: string): Promise<ArrayBuffer> {
-		const response = await fetch(this.toBundledUrl(path));
-		if (!response.ok) {
-			throw new Error(response.status === 404 ? `文件不存在: ${path}` : `文件读取失败 (${response.status}): ${path}`);
-		}
-
-		return response.arrayBuffer();
-	}
-
-	private async readBundledText(path: string): Promise<string> {
-		const response = await fetch(this.toBundledUrl(path));
-		if (!response.ok) {
-			throw new Error(response.status === 404 ? `文件不存在: ${path}` : `文件读取失败 (${response.status}): ${path}`);
-		}
-		return response.text();
 	}
 }

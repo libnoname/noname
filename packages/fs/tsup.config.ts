@@ -5,6 +5,7 @@ export default defineConfig({
 	format: ["esm", "cjs"],
 	clean: true,
 	platform: "node",
+	shims: true,
 	dts: true,
 	sourcemap: true,
 });

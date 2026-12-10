@@ -34,6 +34,10 @@ async function main(platform) {
 				};
 			},
 		});
+		await build({
+			config: "tsup.preload.config.ts",
+			outDir: "output",
+		});
 		console.log(`Detected platform: ${platform}`);
 
 		run("node", ["--experimental-sea-config", "sea-config.json"]);

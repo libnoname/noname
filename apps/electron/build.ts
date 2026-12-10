@@ -10,12 +10,7 @@ async function main(targets: PackagerOptions["targets"], config: Partial<Configu
 			directories: {
 				output: "../../output",
 			},
-			files: [
-				{ from: "dist", to: "" },
-				{ from: "../../dist", to: "" },
-				{ from: "../../dist/node_modules", to: "node_modules" },
-				"package.json",
-			],
+			files: [{ from: "dist", to: "" }, { from: "../../dist", to: "" }, { from: "../../dist/node_modules", to: "node_modules" }, "package.json"],
 			extraMetadata: {
 				main: "app/main.js",
 			},
@@ -30,7 +25,7 @@ await buildVite();
 
 switch (process.argv[2]) {
 	case "win":
-		main(Platform.WINDOWS.createTarget("nsis", Arch.x64), {
+		await main(Platform.WINDOWS.createTarget("nsis", Arch.x64), {
 			win: {
 				verifyUpdateCodeSignature: false,
 				icon: "noname.ico",
@@ -42,10 +37,10 @@ switch (process.argv[2]) {
 		});
 		break;
 	case "linux":
-		main(Platform.LINUX.createTarget("AppImage", Arch.x64));
+		await main(Platform.LINUX.createTarget("AppImage", Arch.x64));
 		break;
 	case "macos":
-		main(Platform.MAC.createTarget("dmg", Arch.arm64, Arch.x64), {
+		await main(Platform.MAC.createTarget("dmg", Arch.arm64, Arch.x64), {
 			mac: {
 				identity: null,
 			},

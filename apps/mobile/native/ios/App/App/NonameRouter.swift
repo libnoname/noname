@@ -30,39 +30,62 @@ class NonameRouter: NSObject, Router {
 
     func route(for path: String) -> String {
         let fallback = path.isEmpty || path == "/" ? basePath + "/index.html" : basePath + path
-        guard let normalized = Self.normalize(path) else { return fallback }
-        if let overlayURL = overlayFileURL(for: normalized) {
+        guard let segments = Self.normalizeSegments(path), !segments.isEmpty else { return fallback }
+        if let overlayURL = overlayRouteURL(for: segments) {
             return overlayURL.path
         }
         return fallback
     }
 
-    private func overlayFileURL(for normalized: String) -> URL? {
+    private func overlayRouteURL(for segments: [String]) -> URL? {
         guard let documentsURL else { return nil }
 
-        let candidate = documentsURL.appendingPathComponent(normalized)
+        var current = documentsURL
+        for (index, segment) in segments.enumerated() {
+            current = current.appendingPathComponent(segment, isDirectory: false)
+            let entry: LocalResourceEntry
+            do {
+                guard let existing = try LocalResourceEntry.inspect(current) else { return nil }
+                entry = existing
+            } catch {
+                // 无法确认可写层状态时，不回退到可能被遮蔽的内置资源。
+                return blockedURL(in: documentsURL)
+            }
 
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue else {
-            return nil
+            let isLast = index == segments.count - 1
+            if entry.type == .directory {
+                if isLast {
+                    // 可写层同名目录遮蔽内置文件，返回不存在路径阻止 WebView 回退或拼 index.html。
+                    return blockedURL(in: documentsURL)
+                }
+                continue
+            }
+            if entry.type == .file && isLast {
+                return current
+            }
+            // 可写层非目录项和悬空链接遮蔽内置资源。
+            return blockedURL(in: documentsURL)
         }
 
-        return candidate
+        return nil
     }
 
-    static func normalize(_ path: String) -> String? {
-        let unified = path.replacingOccurrences(of: "\\", with: "/")
-        let rawSegments = unified.split(separator: "/", omittingEmptySubsequences: true)
+    private func blockedURL(in documentsURL: URL) -> URL {
+        documentsURL.appendingPathComponent(".noname-overlay-blocked-\(UUID().uuidString)", isDirectory: false)
+    }
+
+    static func normalizeSegments(_ path: String) -> [String]? {
+        let scalars = path.unicodeScalars
+        guard !scalars.contains("\0") else { return nil }
 
         var segments: [String] = []
-        for raw in rawSegments {
-            let segment = String(raw)
-            if segment.isEmpty || segment == "." { continue }
+        for scalarSlice in scalars.split(omittingEmptySubsequences: true, whereSeparator: { $0 == "/" || $0 == "\\" }) {
+            let segment = String(scalarSlice)
+            if segment == "." { continue }
             if segment == ".." { return nil }
             segments.append(segment)
         }
 
-        return segments.joined(separator: "/")
+        return segments
     }
 }

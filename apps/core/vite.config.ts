@@ -24,15 +24,8 @@ export default defineConfig({
 			allow: ["../.."],
 		},
 		proxy: {
-			"/checkFile": "http://127.0.0.1:" + port.server,
-			"/checkDir": "http://127.0.0.1:" + port.server,
-			"/readFile": "http://127.0.0.1:" + port.server,
-			"/readFileAsText": "http://127.0.0.1:" + port.server,
-			"/writeFile": "http://127.0.0.1:" + port.server,
-			"/removeFile": "http://127.0.0.1:" + port.server,
-			"/getFileList": "http://127.0.0.1:" + port.server,
-			"/createDir": "http://127.0.0.1:" + port.server,
-			"/removeDir": "http://127.0.0.1:" + port.server,
+			"/preload.js": "http://127.0.0.1:" + port.server,
+			"/fs": "http://127.0.0.1:" + port.server,
 		},
 	},
 });

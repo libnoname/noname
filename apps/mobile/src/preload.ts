@@ -1,23 +1,29 @@
 import { App } from "@capacitor/app";
 import { Capacitor, SystemBars } from "@capacitor/core";
+import type { FileSystemAdapter, FileSystemBootstrap } from "../../core/noname/library/fs/index.js";
 
-import { sanitizeExportName, type MinimalFileSystem } from "./platform/general";
-import { initializeAndroid, attachAndroidFileSystem } from "./platform/android";
-import { initializeIos, attachIosFileSystem } from "./platform/ios";
+import { sanitizeExportName } from "./platform/general";
+import { initializeAndroid } from "./platform/android";
+import { initializeIos } from "./platform/ios";
 
-export default async function preload({ lib, game }) {
+export default async function preload({ lib, game, fsBootstrap }) {
 	lib.path = (await import("path-browserify-esm")).default;
 
 	await hideSystemBars();
 	App.addListener("resume", hideSystemBars).catch(() => {});
 
+	if (!fsBootstrap) {
+		throw new Error("缺少核心文件系统引导，无法初始化文件访问");
+	}
+
 	const platform = Capacitor.getPlatform();
-	const { fs } = await resolveFileSystem(platform);
-	const rootCheck = await fs.statEntry({ entryName: "noname.js" });
-	if (rootCheck.type !== "file") {
+	const adapter = await resolveFileSystem(platform, fsBootstrap);
+	const rootCheck = await adapter.stat("noname.js");
+	if (rootCheck === null || rootCheck.type !== "file") {
 		throw new Error("游戏资源缺失: noname.js");
 	}
-	attachFileSystemAPI(game, platform);
+	const fileSystem = fsBootstrap.install(adapter);
+	fsBootstrap.installLegacyFileSystemAPI(game, fileSystem);
 
 	game.export = function (data: string | Blob, name?: string) {
 		const fileName = sanitizeExportName(name);
@@ -59,27 +65,15 @@ async function hideSystemBars() {
 	} catch {}
 }
 
-function resolveFileSystem(platform: string) {
+async function resolveFileSystem(platform: string, fsBootstrap: FileSystemBootstrap): Promise<FileSystemAdapter> {
 	switch (platform) {
 		case "android":
-			return initializeAndroid();
+			return initializeAndroid(fsBootstrap);
 
 		case "ios":
-			return initializeIos();
+			return initializeIos(fsBootstrap);
 
 		default:
 			throw new Error(`暂不支持的平台: ${platform}`);
-	}
-}
-
-function attachFileSystemAPI(game: any, platform: string) {
-	switch (platform) {
-		case "android":
-			attachAndroidFileSystem(game);
-			break;
-		
-		case "ios":
-			attachIosFileSystem(game);
-			break;
 	}
 }

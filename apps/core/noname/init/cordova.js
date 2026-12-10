@@ -1,7 +1,8 @@
 //@ts-nocheck
 import { checkVersion } from "../library/update.js";
+import { installLegacyFileSystemBackport } from "../library/fs/backport.js";
 
-export default async function cordovaReady({ lib, game, get, _status, ui }) {
+export default async function cordovaReady({ lib, game, get, _status, ui, fsBootstrap }) {
 	lib.path = (await import("path-browserify-esm")).default;
 
 	// 安卓端根目录的cordova.js
@@ -282,6 +283,7 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 							fileReader.onload = function (e) {
 								callback(e.target.result);
 							};
+							fileReader.onerror = () => onerror(fileReader.error);
 							fileReader.readAsArrayBuffer(fileToLoad, "UTF-8");
 						}, onerror);
 					},
@@ -314,33 +316,50 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 		);
 	};
 	game.writeFile = function (data, path, name, callback) {
-		game.ensureDirectory(path, function () {
-			if (Object.prototype.toString.call(data) == "[object File]") {
-				var fileReader = new FileReader();
-				fileReader.onload = function (e) {
-					game.writeFile(e.target.result, path, name, callback);
-				};
-				fileReader.readAsArrayBuffer(data, "UTF-8");
-			} else {
-				window.resolveLocalFileSystemURL(
-					nonameInitialized + path,
-					function (entry) {
-						entry.getFile(
-							name,
-							{ create: true },
-							function (fileEntry) {
-								fileEntry.createWriter(function (fileWriter) {
-									fileWriter.onwriteend = callback;
-									fileWriter.write(data);
-								}, callback);
-							},
-							callback
-						);
-					},
-					callback
-				);
-			}
-		});
+		callback ??= () => {};
+		game.ensureDirectory(
+			path || ".",
+			function () {
+				if (Object.prototype.toString.call(data) == "[object File]") {
+					var fileReader = new FileReader();
+					fileReader.onload = function (e) {
+						game.writeFile(e.target.result, path, name, callback);
+					};
+					fileReader.readAsArrayBuffer(data, "UTF-8");
+				} else {
+					window.resolveLocalFileSystemURL(
+						nonameInitialized + path,
+						function (entry) {
+							entry.getFile(
+								name,
+								{ create: true },
+								function (fileEntry) {
+									fileEntry.createWriter(function (fileWriter) {
+										let written = false;
+										fileWriter.onerror = () => callback(fileWriter.error);
+										fileWriter.onwriteend = () => {
+											if (fileWriter.error) return;
+											if (written) {
+												callback();
+											} else {
+												written = true;
+												// 旧文件可能更长，覆盖后需截断残留尾部再报成功。
+												fileWriter.truncate(fileWriter.position);
+											}
+										};
+										fileWriter.write(data);
+									}, callback);
+								},
+								callback
+							);
+						},
+						callback
+					);
+				}
+			},
+			false,
+			callback
+		);
 	};
 	game.removeFile = function (dir, callback) {
 		window.resolveLocalFileSystemURL(
@@ -350,10 +369,7 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 					dir,
 					{},
 					function (fileEntry) {
-						fileEntry.remove();
-						if (callback) {
-							callback();
-						}
+						fileEntry.remove(() => callback?.(), callback || function () {});
 					},
 					callback || function () {}
 				);
@@ -392,13 +408,12 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 			failure
 		);
 	};
-	game.ensureDirectory = (list, callback, file) => {
+	game.ensureDirectory = (list, callback, file, onerror = console.error) => {
 		const directoryList = typeof list == "string" ? [list] : list.slice().reverse(),
 			num = file ? 1 : 0,
 			access = (entry, directory, createDirectory) => {
 				if (directory.length <= num) {
-					createDirectory();
-					return;
+					return Promise.resolve(createDirectory());
 				}
 				const str = directory.pop();
 				return new Promise((resolve, reject) =>
@@ -413,13 +428,14 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 				)
 					.catch(
 						() =>
-							new Promise(resolve =>
+							new Promise((resolve, reject) =>
 								entry.getDirectory(
 									str,
 									{
 										create: true,
 									},
-									resolve
+									resolve,
+									reject
 								)
 							)
 					)
@@ -431,23 +447,27 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 				rootEntry => {
 					const createDirectory = () => {
 						if (directoryList.length) {
-							access(rootEntry, directoryList.pop().split("/").reverse(), createDirectory);
+							access(rootEntry, directoryList.pop().split("/").reverse(), createDirectory).catch(reject);
+						} else {
+							resolve();
 						}
-						if (typeof callback == "function") {
-							callback();
-						}
-						resolve();
 					};
 					createDirectory();
 				},
 				reject
 			)
-		);
+		).then(() => {
+			if (typeof callback == "function") callback();
+		}, onerror);
 	};
 	game.createDir = (directory, successCallback, errorCallback) => {
-		const paths = directory.split("/").reverse();
-		new Promise((resolve, reject) => window.resolveLocalFileSystemURL(nonameInitialized, resolve, reject)).then(
-			directoryEntry => {
+		const paths = directory
+			.split("/")
+			.filter(part => part && part !== ".")
+			.reverse();
+		new Promise((resolve, reject) => window.resolveLocalFileSystemURL(nonameInitialized, resolve, reject))
+			.then(directoryEntry => {
+				if (!paths.length) return;
 				const redo = entry =>
 					new Promise((resolve, reject) =>
 						entry.getDirectory(
@@ -462,19 +482,22 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 						if (paths.length) {
 							return redo(resolvedDirectoryEntry);
 						}
-						if (typeof successCallback == "function") {
-							successCallback();
-						}
 					});
 				return redo(directoryEntry);
-			},
-			reason => {
-				if (typeof errorCallback != "function") {
-					return Promise.reject(reason);
+			})
+			.then(
+				() => {
+					if (typeof successCallback == "function") {
+						successCallback();
+					}
+				},
+				reason => {
+					if (typeof errorCallback != "function") {
+						return Promise.reject(reason);
+					}
+					errorCallback(reason);
 				}
-				errorCallback(reason);
-			}
-		);
+			);
 	};
 	game.removeDir = (directory, successCallback, errorCallback) => {
 		window.resolveLocalFileSystemURL(
@@ -484,7 +507,7 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 					if (typeof successCallback == "function") {
 						successCallback();
 					}
-				});
+				}, errorCallback);
 			},
 			e => {
 				if (typeof errorCallback == "function") {
@@ -495,6 +518,7 @@ export default async function cordovaReady({ lib, game, get, _status, ui }) {
 			}
 		);
 	};
+	installLegacyFileSystemBackport(lib, game, fsBootstrap);
 	if (ui.updateUpdate) {
 		ui.updateUpdate();
 	}

@@ -1,76 +1,100 @@
 import Fastify from "fastify";
+import type { FastifyRequest } from "fastify";
 import fastifyStatic from "@fastify/static";
 import cors from "@fastify/cors";
-import fs from "fs/promises";
+import { randomBytes } from "crypto";
 import path from "path";
 import { cwd } from "process";
 import { exec } from "child_process";
+import { FS_TOKEN_HEADER, registerBrowserFileService } from "./fs-routes";
 
-interface JsonResult<T = any> {
-	success: boolean;
-	code: number;
-	errorMsg?: string;
-	data?: T;
+const WRITE_BODY_LIMIT = 10 * 1024 * 1024 * 1024;
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+function isLoopbackHostHeader(hostHeader: string | undefined): boolean {
+	if (!hostHeader) {
+		return false;
+	}
+	try {
+		const url = new URL(`http://${hostHeader}`);
+		return LOOPBACK_HOSTS.has(url.hostname.toLowerCase());
+	} catch {
+		return false;
+	}
 }
 
-const successfulJson = <T = any>(data?: T): JsonResult<T> => ({
-	success: true,
-	code: 200,
-	data,
-});
-const failedJson = <T = any>(code: number, message?: string): JsonResult<T> => ({
-	success: false,
-	code,
-	errorMsg: message,
-});
+function isAllowedLoopbackOrigin(origin: string): boolean {
+	try {
+		const url = new URL(origin);
+		if (url.origin !== origin || (url.protocol !== "http:" && url.protocol !== "https:")) {
+			return false;
+		}
+		return LOOPBACK_HOSTS.has(url.hostname.toLowerCase());
+	} catch {
+		return false;
+	}
+}
+
+function isFileServiceRequest(request: FastifyRequest): boolean {
+	// Preflights use the CORS plugin's wildcard route.
+	return request.routeOptions.url?.startsWith("/fs/") || request.url.startsWith("/fs/");
+}
+
+function allowsFileServiceRequest(request: FastifyRequest, expectedToken: string): boolean {
+	if (!isLoopbackHostHeader(request.headers.host)) {
+		return false;
+	}
+	if (request.headers["sec-fetch-site"] === "cross-site") {
+		return false;
+	}
+	const { origin } = request.headers;
+	if (origin !== undefined && !isAllowedLoopbackOrigin(origin)) {
+		return false;
+	}
+	if (request.method === "OPTIONS") {
+		const requestedHeaders = request.headers["access-control-request-headers"];
+		const headerText = Array.isArray(requestedHeaders) ? requestedHeaders.join(",") : (requestedHeaders ?? "");
+		return origin !== undefined && headerText.toLowerCase().includes(FS_TOKEN_HEADER);
+	}
+	return request.headers[FS_TOKEN_HEADER] === expectedToken;
+}
 
 export const defaultConfig = {
-	server: false,
 	port: 8089,
 	debug: false,
 	dirname: cwd(),
 };
 
-function createFsHandler(dirname: string) {
-	const join = (url: string) => path.join(dirname, url);
-	// 比较前给 dirname 补上路径分隔符，否则同级的 `${dirname}-backup` 之类目录会被当成项目内路径
-	const prefix = dirname.endsWith(path.sep) ? dirname : dirname + path.sep;
-	const isInProject = (url: string) => {
-		const full = path.resolve(join(url));
-		return full === dirname || full.startsWith(prefix);
-	};
-
-	const ensureSafe = (url: string) => {
-		if (!isInProject(url)) throw new Error(`只能访问 ${dirname} 下的资源`);
-		return join(url);
-	};
-
-	const wrap = <Q, R>(fn: (query: Q) => Promise<R>) => {
-		return async (req: any) => {
-			try {
-				return successfulJson(await fn(req.method == "POST" ? req.body : req.query));
-			} catch (e: any) {
-				return failedJson(400, String(e));
-			}
-		};
-	};
-
-	return { join, ensureSafe, wrap };
-}
-
 export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 	const cfg = { ...defaultConfig, ...config };
 	cfg.dirname = path.resolve(cfg.dirname);
 	if (cfg.debug) console.log(cfg);
+	const accessToken = randomBytes(32).toString("hex");
 	const app = Fastify({
 		logger: cfg.debug,
 	});
 
-	const { ensureSafe, wrap } = createFsHandler(cfg.dirname);
+	// Reject untrusted Host headers (DNS rebinding) and unauthorized /fs/* access before CORS or route handlers run.
+	app.addHook("onRequest", async (request, reply) => {
+		if (!isLoopbackHostHeader(request.headers.host)) {
+			return reply.code(403).send({ success: false, code: "PERMISSION_DENIED", errorMsg: "Untrusted request host" });
+		}
+		if (isFileServiceRequest(request)) {
+			reply.header("Vary", "Host, Origin, Sec-Fetch-Site");
+			if (!allowsFileServiceRequest(request, accessToken)) {
+				return reply.code(403).send({ success: false, code: "PERMISSION_DENIED", errorMsg: "File service request is not authorized" });
+			}
+		}
+	});
 
 	app.register(cors, {
-		origin: "*",
-		methods: ["GET", "POST", "OPTIONS"],
+		delegator: async () => ({
+			origin: (origin, callback) => {
+				callback(null, origin !== undefined && isAllowedLoopbackOrigin(origin));
+			},
+			methods: ["GET", "POST", "OPTIONS"],
+			allowedHeaders: ["Content-Type", FS_TOKEN_HEADER],
+		}),
 	});
 
 	app.register(fastifyStatic, {
@@ -83,145 +107,25 @@ export default function createApp(config: Partial<typeof defaultConfig> = {}) {
 	// index.html
 	app.get("/", async (req, reply) => reply.redirect("/index.html"));
 
-	app.get(
-		"/createDir",
-		wrap(async ({ dir }: { dir: string }) => {
-			const full = ensureSafe(dir);
-			await fs.mkdir(full, { recursive: true });
-			return true;
-		})
-	);
-
-	app.get(
-		"/removeDir",
-		wrap(async ({ dir }: { dir: string }) => {
-			const full = ensureSafe(dir);
-			const stat = await fs.stat(full);
-			if (!stat.isDirectory()) throw new Error(`${full} 不是文件夹`);
-			await fs.rm(full, { recursive: true, force: true });
-			return true;
-		})
-	);
-
-	app.get(
-		"/readFile",
-		wrap(async ({ fileName }: { fileName: string }) => {
-			const full = ensureSafe(fileName);
-			const data = await fs.readFile(full);
-			return [...new Uint8Array(data)];
-		})
-	);
-
-	app.get(
-		"/readFileAsText",
-		wrap(async ({ fileName }: { fileName: string }) => {
-			const full = ensureSafe(fileName);
-			return await fs.readFile(full, "utf-8");
-		})
-	);
-
-	app.post(
-		"/writeFile",
-		{
-			bodyLimit: 10 * 1024 * 1024 * 1024,
-		},
-		wrap(async ({ path: p, data }: { path: string; data: number[] }) => {
-			const full = ensureSafe(p);
-			await fs.mkdir(path.dirname(full), { recursive: true });
-			await fs.writeFile(full, Buffer.from(data));
-			return true;
-		})
-	);
-
-	app.get(
-		"/removeFile",
-		wrap(async ({ fileName }: { fileName: string }) => {
-			const full = ensureSafe(fileName);
-			const stat = await fs.stat(full);
-			if (stat.isDirectory()) throw new Error("不能删除文件夹");
-			await fs.unlink(full);
-			return true;
-		})
-	);
-
-	app.get(
-		"/getFileList",
-		wrap(async ({ dir }: { dir: string }) => {
-			const full = ensureSafe(dir);
-			const stat = await fs.stat(full);
-			if (stat.isFile()) throw new Error("路径不是文件夹");
-
-			const entries = await fs.readdir(full);
-			const files: string[] = [];
-			const folders: string[] = [];
-
-			await Promise.all(
-				entries.map(async entry => {
-					if (entry.startsWith(".") || entry.startsWith("_")) return;
-					const s = await fs.stat(path.join(full, entry));
-					s.isDirectory() ? folders.push(entry) : files.push(entry);
-				})
-			);
-
-			return { folders, files };
-		})
-	);
-
-	app.get(
-		"/checkFile",
-		wrap(async ({ fileName }: { fileName: string }) => {
-			const full = ensureSafe(fileName);
-			try {
-				const stat = await fs.stat(full);
-				if (stat.isFile()) return "file";
-				else return "directory";
-			} catch {
-				return {};
-			}
-		})
-	);
-
-	app.get(
-		"/checkDir",
-		wrap(async ({ dir }: { dir: string }) => {
-			const full = ensureSafe(dir);
-			try {
-				const stat = await fs.stat(full);
-				if (stat.isFile()) return "file";
-				else return "directory";
-			} catch {
-				return {};
-			}
-		})
-	);
+	registerBrowserFileService(app, cfg.dirname, WRITE_BODY_LIMIT, accessToken);
 
 	app.setNotFoundHandler((req, reply) => {
 		reply.code(404).send("Sorry can't find that!");
 	});
 
-	app.setErrorHandler((err, req, reply) => {
-		reply.send(failedJson(400, String(err)));
-	});
+	app.setErrorHandler((err, _req, reply) => reply.send({ success: false, code: 400, errorMsg: String(err) }));
 
-	const callback = () => {
+	const callback = (error: Error | null) => {
+		if (error) {
+			console.error(error);
+			process.exitCode = 1;
+			return;
+		}
 		console.log(`Server listening on port ${cfg.port}`);
-		if (!cfg.server && !cfg.debug) exec(`start http://localhost:${cfg.port}/`);
+		if (!cfg.debug) exec(`start http://localhost:${cfg.port}/`);
 	};
 
-	// if (config.https) {
-	// 	const SSLOptions = {
-	// 		key: fs.readFileSync(path.join(config.dirname, "localhost.decrypted.key")),
-	// 		cert: fs.readFileSync(path.join(config.dirname, "localhost.crt")),
-	// 	};
-	// 	const httpsServer = https.createServer(SSLOptions, app);
-	// 	// 会提示NET::ERR_CERT_AUTHORITY_INVALID
-	// 	// 但浏览器还是可以访问的
-	// 	// todo: 解决sw注册问题
-	// 	httpsServer.listen(config.port, callback);
-	// } else {
-	// 	app.listen(config.port, callback);
-	// }
-	app.listen({ port: cfg.port }, callback);
+	app.listen({ host: "127.0.0.1", port: cfg.port }, callback);
 
 	return app;
 }
