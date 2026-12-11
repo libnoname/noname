@@ -4122,22 +4122,6 @@ const skills = {
 		audioname: ["yj_sb_guojia_shadow"],
 		position: "hs",
 		enable: "chooseToUse",
-		filter(event, player) {
-			if (!player.countCards("hs")) {
-				return false;
-			}
-			if (player.countCards("h", { color: "black" }) != player.countCards("h", { color: "red" })) {
-				return false;
-			}
-			if (event.type != "wuxie") {
-				return false;
-			}
-			let info = event.info_map;
-			if (!info || get.type(info.card) != "trick") {
-				return false;
-			}
-			return info.player != info.target;
-		},
 		filterCard: true,
 		viewAs: {
 			name: "wuxie",
@@ -4146,10 +4130,7 @@ const skills = {
 			if (!player.countCards("hs")) {
 				return false;
 			}
-			if (player.countCards("h", { color: "black" }) != player.countCards("h", { color: "red" })) {
-				return false;
-			}
-			return true;
+			return player.countCards("h", { color: "black" }) === player.countCards("h", { color: "red" });
 		},
 		prompt: "将一张手牌当无懈可击使用",
 		check(card) {
