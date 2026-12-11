@@ -4078,7 +4078,8 @@ const skills = {
 							const { player, target, targetHs } = get.event();
 							const attitude = get.attitude(player, target);
 							const value = get.value(button.link, target);
-							const willEmpty = ui.selected.buttons.length + 1 >= targetHs;
+							const selectedHandCount = ui.selected.buttons.filter(selected => get.position(selected.link) === "h").length;
+							const willEmpty = get.position(button.link) === "h" && selectedHandCount + 1 >= targetHs;
 							if (attitude > 0) {
 								return willEmpty ? 0 : -value;
 							}
