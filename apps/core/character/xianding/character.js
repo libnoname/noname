@@ -466,7 +466,7 @@ const characters = {
 	dc_zhushuo: {
 		sex: "male",
 		group: "wei",
-		hp: 4,
+		hp: 5,
 		skills: ["dczsshuhe", "dcjilie"],
 	},
 	v_caopi: {
