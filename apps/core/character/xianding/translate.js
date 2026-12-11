@@ -1168,7 +1168,7 @@ const translates = {
 	dcsbzhanban: "斩绊",
 	dcsbzhanban_info: "出牌阶段限一次，你可以摸或弃至多三张牌，然后令所有其他角色将手牌数调整至与你相同。以此法弃牌的角色摸三张牌；以此法摸牌的角色弃置三张牌；手牌数未变化的角色受到你对其造成的1点伤害。",
 	dcsbchensheng: "沉声",
-	dcsbchensheng_info: "其他角色的回合结束时，若你和当前回合角色都不是手牌数唯一最多的角色，则你可以摸一张牌。",
+	dcsbchensheng_info: "其他角色的回合结束时，若你和当前回合角色都不是手牌数唯一最多的角色，则你可以摸两张牌。",
 	dcsbtiancheng: "天承",
 	dcsbtiancheng_info: `主公技，你发动${get.poptip("dcsbzhanban")}时，可以选择任意群雄角色不成为此次技能的目标。`,
 	dc_zhongyu: "新杀钟毓",

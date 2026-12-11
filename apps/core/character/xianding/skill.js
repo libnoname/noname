@@ -19803,7 +19803,7 @@ const skills = {
 			return !player.isMaxHandcard(true) && !_status.currentPhase?.isMaxHandcard(true) && player !== _status.currentPhase;
 		},
 		async content(event, trigger, player) {
-			await player.draw();
+			await player.draw(2);
 		},
 	},
 	dcsbtiancheng: {
