@@ -4070,8 +4070,8 @@ const skills = {
 				await player
 					.discardPlayerCard({
 						target,
-						position: "h",
-						prompt: `是否弃置${get.translation(target)}至多${num}张手牌？`,
+						position: "he",
+						prompt: `是否弃置${get.translation(target)}至多${num}张牌？`,
 						selectButton: [1, num],
 						visible: true,
 						ai(button) {
