@@ -191,7 +191,7 @@ const characters = {
 	sb_zhouyu: {
 		sex: "male",
 		group: "wu",
-		hp: 3,
+		hp: 4,
 		skills: ["sbyingzi", "sbfanjian"],
 	},
 	sb_caoren: {

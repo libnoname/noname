@@ -9650,7 +9650,7 @@ const skills = {
 		trigger: { player: "phaseDrawBegin2" },
 		forced: true,
 		getNum(player) {
-			return (player.countCards("h") >= 2) + (player.hp >= 2) + (player.countCards("e") >= 1);
+			return !player.isMinHandcard(true) + !player.isMinEquip(true) + !player.isMinHp(true);
 		},
 		filter(event, player) {
 			return !event.numFixed && lib.skill.sbyingzi.getNum(player) > 0;
