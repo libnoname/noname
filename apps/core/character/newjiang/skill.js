@@ -6550,36 +6550,29 @@ const skills = {
 	},
 	//将星独具
 	xinzhilve: {
-		enable: "phaseUse",
-		audio: "zhilve",
 		mod: {
 			maxHandcard(player, num) {
 				return num + player.countMark("xinzhilve_mark");
 			},
 		},
-		markUsed(player, index) {
-			player.addTempSkill("xinzhilve_used", "phaseUseEnd");
-			player.markAuto("xinzhilve_used", [index]);
-		},
-		async afterUse(player) {
-			if (player.getStorage("xinzhilve_used").length < 2) {
-				return;
-			}
-			player.addSkill("xinzhilve_mark");
-			player.addMark("xinzhilve_mark", 1, false);
-			await player.loseHp();
+		locked: false,
+		audio: "zhilve",
+		enable: "phaseUse",
+		filter(event, player) {
+			const storage = player.getStorage("xinzhilve_used");
+			return (!storage.includes(0) && player.canMoveCard()) || (!storage.includes(1) && player.hasUseTarget({ name: "sha", isCard: true }, false, false));
 		},
 		chooseButton: {
 			dialog(event, player) {
 				const list = ["移动场上的一张牌", "摸一张牌并视为使用一张【杀】"];
-				const choiceList = ui.create.dialog("知略：请选择一项", "forcebutton", "hidden");
-				choiceList.add([
+				const dialog = ui.create.dialog("知略：请选择一项", "forcebutton", "hidden");
+				dialog.add([
 					list.map((item, i) => {
 						return [i, item];
 					}),
 					"textbutton",
 				]);
-				return choiceList;
+				return dialog;
 			},
 			filter(button, player) {
 				if (player.getStorage("xinzhilve_used").includes(button.link)) {
@@ -6588,7 +6581,7 @@ const skills = {
 				if (button.link == 0) {
 					return player.canMoveCard();
 				}
-				return player.hasUseTarget({ name: "sha", isCard: true }, false);
+				return player.hasUseTarget({ name: "sha", isCard: true }, false, false);
 			},
 			check(button) {
 				const player = get.player();
@@ -6596,13 +6589,13 @@ const skills = {
 				if (link == 0) {
 					return player.canMoveCard(true);
 				}
-				return player.hasValueTarget({ name: "sha", isCard: true }, false);
+				return player.hasValueTarget({ name: "sha", isCard: true }, false, false);
 			},
 			backup(links) {
 				return lib.skill["xinzhilve_" + ["move", "use"][links[0]]];
 			},
 			prompt(links, player) {
-				return links[0] == 0 ? "点击“确定”以移动场上一张牌" : "请选择【杀】的目标";
+				return "###知略###你可以" + (links[0] == 0 ? "移动场上一张牌" : "摸一张牌并视为使用一张【杀】");
 			},
 		},
 		ai: {
@@ -6611,7 +6604,7 @@ const skills = {
 			},
 			result: {
 				player(player) {
-					if (player.hp > 2 && (player.hasValueTarget({ name: "sha", isCard: true }, false) || player.canMoveCard(true))) {
+					if (player.hp > 2 && (player.hasValueTarget({ name: "sha", isCard: true }, false, false) || player.canMoveCard(true))) {
 						return 1;
 					}
 					return 0;
@@ -6622,16 +6615,15 @@ const skills = {
 			backup: {},
 			move: {
 				audio: "zhilve",
-				sourceSkill: "xinzhilve",
 				filterCard: () => false,
 				selectCard: -1,
 				delay: false,
 				async content(event, trigger, player) {
-					await lib.skill.xinzhilve.markUsed(player, 0);
+					player.addTempSkill(["xinzhilve_used", "xinzhilve_effect"], "phaseUseEnd");
+					player.markAuto("xinzhilve_used", [0]);
 					if (player.canMoveCard()) {
 						await player.moveCard({ forced: true });
 					}
-					await lib.skill.xinzhilve.afterUse(player);
 				},
 			},
 			use: {
@@ -6644,12 +6636,12 @@ const skills = {
 					return player.canUse({ name: "sha", isCard: true }, target, false);
 				},
 				async content(event, trigger, player) {
-					await lib.skill.xinzhilve.markUsed(player, 1);
+					player.addTempSkill(["xinzhilve_used", "xinzhilve_effect"], "phaseUseEnd");
+					player.markAuto("xinzhilve_used", [1]);
 					await player.draw();
 					const next = player.useCard({ card: { name: "sha", isCard: true }, targets: [event.target], addCount: false });
 					next.forceDie = true;
 					await next;
-					await lib.skill.xinzhilve.afterUse(player);
 				},
 				ai: {
 					result: {
@@ -6657,6 +6649,31 @@ const skills = {
 							return get.effect(target, { name: "sha" }, player, target);
 						},
 					},
+				},
+			},
+			effect: {
+				charlotte: true,
+				trigger: { player: "useSkillAfter" },
+				filter(event, player) {
+					if (event.skill !== "xinzhilve_backup") {
+						return false;
+					}
+					const evtx = event.getParent("phaseUse");
+					return (
+						player
+							.getHistory("useSkill", evt => {
+								return evt.skill == "xinzhilve_backup" && evt.event.getParent("phaseUse") == evtx;
+							})
+							.map(evt => evt.event)
+							.indexOf(event) == 1
+					);
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					player.addSkill("xinzhilve_mark");
+					player.addMark("xinzhilve_mark", 1, false);
+					await player.loseHp();
 				},
 			},
 			used: {
