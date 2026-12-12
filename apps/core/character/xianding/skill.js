@@ -18843,22 +18843,23 @@ const skills = {
 	dcjilie: {
 		audio: 2,
 		enable: "phaseUse",
-		filterCard: lib.filter.cardDiscardable,
-		position: "he",
-		selectCard() {
-			return get.player().getHp();
-		},
-		complexCard: true,
-		complexSelect: true,
 		usable: 1,
+		position: "he",
+		selectCard: [1, Infinity],
+		complexCard: true,
+		ignoreMod: true,
 		filter(event, player) {
-			return player.getHp() > 0 && player.countCards("he") >= player.getHp();
+			return player.hasCards("he", card => lib.skill.dcjilie.filterCard(card, player));
+		},
+		filterCard(card, player) {
+			return lib.filter.cardDiscardable(card, player, "dcjilie");
 		},
 		check(card) {
 			const player = get.player();
+			const suit = get.suit(card, player);
 			const value = get.value(card);
-			if (ui.selected.cards?.some(cardx => get.suit(cardx, player) === get.suit(card, player))) {
-				return 3 - value;
+			if (ui.selected.cards.some(selected => get.suit(selected, player) === suit)) {
+				return -value;
 			}
 			return 7 - value;
 		},
@@ -18866,27 +18867,27 @@ const skills = {
 			let num = event.cards.map(card => get.suit(card, player)).toUniqued().length * 2;
 			while (num > 0) {
 				num--;
-				const judgeEvent = player.judge(card => (card.name === "sha" ? 10 : -1));
-				judgeEvent.set("callback", async event => {
-					if (event.card?.name === "sha" && player.hasUseTarget(event.card)) {
-						const next = player.chooseUseTarget(event.card, false);
-						next.set("oncard", () => {
-							_status.event.baseDamage += player.getHistory("useCard", evt => evt.card.name === "sha").length;
-						});
-						await next;
-					}
-				});
-				await judgeEvent;
+				const judgeResult = await player.judge({ judge: card => (get.name(card) === "sha" ? 10 : -1) }).forResult();
+				if (judgeResult?.name !== "sha") {
+					continue;
+				}
+				const card = get.autoViewAs({ name: "sha", nature: get.nature(judgeResult.card, false), isCard: true }, []);
+				if (player.hasUseTarget(card, undefined, false)) {
+					await player.chooseUseTarget({ card, forced: true, addCount: false }).set("oncard", () => {
+						// 此时基础伤害为 1，本次用牌尚未计入历史。
+						_status.event.baseDamage += player.countHistory("useCard", evt => evt.card.name === "sha");
+					});
+				}
 			}
 		},
 		ai: {
 			order: 9,
 			result: {
-				player(player, target) {
-					if (!player.hasUseTarget({ name: "sha" }, null, false)) {
+				player(player) {
+					if (!player.hasCards("he", card => get.value(card) < 7 && lib.skill.dcjilie.filterCard(card, player))) {
 						return 0;
 					}
-					return 1;
+					return player.hasValueTarget({ name: "sha", isCard: true }, undefined, false) ? 1 : 0;
 				},
 			},
 		},
@@ -19802,7 +19803,7 @@ const skills = {
 			return !player.isMaxHandcard(true) && !_status.currentPhase?.isMaxHandcard(true) && player !== _status.currentPhase;
 		},
 		async content(event, trigger, player) {
-			await player.draw();
+			await player.draw(2);
 		},
 	},
 	dcsbtiancheng: {
