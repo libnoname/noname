@@ -249,7 +249,7 @@ const characters = {
 	dc_chenzhi: {
 		sex: "male",
 		group: "shu",
-		hp: 3,
+		hp: 4,
 		skills: ["dcquanshi", "dcczchouxi"],
 	},
 	dc_sb_liuzhang: {
