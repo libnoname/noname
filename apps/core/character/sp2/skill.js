@@ -7772,6 +7772,7 @@ const skills = {
 			storage += num;
 			target.setStorage(effect, storage, true);
 			target.addSkill(effect);
+			target.markSkill(effect);
 			await game.delayx();
 		},
 		subSkill: {

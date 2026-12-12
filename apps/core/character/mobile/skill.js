@@ -701,7 +701,7 @@ const skills = {
 			content(storage = [0, 0]) {
 				let str = `<li>使用牌数：${storage[0]}/2`;
 				if (storage[1] > 0) {
-					str += `<li>本回合蓄力点最大值：${storage[1]}`;
+					str += `<li>本回合蓄力值最大值：${storage[1]}`;
 				}
 				return str;
 			},
@@ -716,7 +716,7 @@ const skills = {
 						targets.length > 1
 							? await player
 									.chooseTarget({
-										prompt: "进趋：令一名有蓄力技的角色获得1点蓄力点",
+										prompt: "进趋：令一名有蓄力技的角色获得1点蓄力值",
 										forced: true,
 										filterTarget(card, player, target) {
 											return get.event().targets?.includes(target);
@@ -11409,11 +11409,11 @@ const skills = {
 							//无懈部分
 							if (event.name === "chooseToUse" && event.type === "wuxie") {
 								const { respondTo } = event;
-								if (!respondTo) {
+								if (!respondTo || !respondTo[0]) {
 									return;
 								}
 								//若被响应者有〖复难〗且响应者对被响应者态度值为负，则改收益为0，不用【无懈】
-								if (respondTo[1].hasSkill("mbfunan") && get.attitude(event.player, respondTo[0]) < 0) {
+								if (respondTo[0].hasSkill("mbfunan") && get.attitude(event.player, respondTo[0]) < 0) {
 									return 0;
 								}
 							}
