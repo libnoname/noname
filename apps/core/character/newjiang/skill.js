@@ -6791,80 +6791,93 @@ const skills = {
 		},
 	},
 	weifeng: {
+		initSkill(skill) {
+			if (!lib.skill[skill]) {
+				lib.skill[skill] = {
+					charlotte: true,
+					onremove(player, skill) {
+						delete player.storage[skill];
+						player.removeTip(skill);
+					},
+					marktext: "威",
+					intro: { content: `下次受到的伤害+#` },
+					trigger: { player: "damageBegin3" },
+					forced: true,
+					popup: false,
+					async content(event, trigger, player) {
+						trigger.num += player.countMark(event.name);
+						player.removeSkill(event.name);
+					},
+				};
+				lib.translate[skill] = "威风";
+				lib.translate[skill + "_bg"] = "威";
+			}
+		},
 		audio: 2,
 		zhuanhuanji: true,
 		mark: true,
 		marktext: "☯",
-		trigger: { player: "useCard" },
-		filter(event) {
-			return get.tag(event.card, "damage") && event.targets?.some(target => target.isIn());
+		intro: {
+			content(storage, player) {
+				return `当你使用伤害牌指定目标后，你可以${!storage ? "令任意名目标角色下次受到的伤害+1直到你下个回合开始" : "获得一名目标角色的一张牌"}`;
+			},
+		},
+		trigger: { player: "useCardToPlayered" },
+		filter(event, player) {
+			if (!event.isFirstTarget || !get.is.damageCard(event.card)) {
+				return false;
+			}
+			const storage = player.storage.weifeng;
+			return event.targets?.some(target => target.isIn() && (!storage || target.hasGainableCards(player, "hej")));
 		},
 		async cost(event, trigger, player) {
-			const targets = trigger.targets.filter(target => target.isIn());
-			if (!player.storage[event.skill]) {
-				event.result = await player
-					.chooseTarget({
-						prompt: get.prompt2(event.skill),
-						filterTarget: (card, player, target) => get.event().targets.includes(target),
-						selectTarget: [1, targets.length],
-						ai: target => -get.attitude(player, target),
-					})
-					.set("targets", targets)
-					.forResult();
+			const storage = player.storage[event.skill];
+			const targets = trigger.targets.filter(target => target.isIn() && (!storage || target.hasGainableCards(player, "hej")));
+			const next = player.chooseTarget({
+				prompt: get.prompt(event.skill),
+				filterTarget: (card, player, target) => get.event().targets.includes(target),
+				targets,
+			});
+			if (!storage) {
+				next.set("prompt2", "你可以令任意名目标角色下次受到的伤害+1直到你下个回合开始");
+				next.set("selectTarget", [1, Infinity]);
+				next.set("ai", target => {
+					const player = get.player();
+					return -get.attitude(player, target);
+				});
 			} else {
-				const targets2 = targets.filter(target => target.countGainableCards(player, "he") > 0);
-				if (!targets2.length) {
-					event.result = { bool: false };
-					return;
-				}
-				event.result = await player
-					.chooseTarget({
-						prompt: "威风：获得一名目标角色的一张牌",
-						filterTarget: (card, player, target) => get.event().targets.includes(target),
-						ai: target => get.effect(target, { name: "shunshou" }, player, player),
-					})
-					.set("targets", targets2)
-					.forResult();
+				next.set("prompt2", "你可以获得一名目标角色的一张牌");
+				next.set("ai", target => {
+					const player = get.player();
+					return get.effect(target, { name: "shunshou_copy", position: "hej" }, player, player);
+				});
 			}
+			event.result = await next.forResult();
 		},
 		async content(event, trigger, player) {
-			const storage = player.storage[event.name];
 			player.changeZhuanhuanji(event.name);
-			if (!storage) {
+			if (player.storage[event.name]) {
+				const skill = `weifeng_${player.playerid}`;
+				game.broadcastAll(lib.skill.weifeng.initSkill, skill);
 				for (const target of event.targets) {
-					target.addSkill("weifeng_damage");
-					target.addMark("weifeng_damage", 1, false);
+					target.addSkill(skill);
+					target.addMark(skill, 1, false);
+					target.addTip(skill, `威风 受伤+${target.countMark(skill)}`);
 				}
-				player.addSkill("weifeng_clear");
+				player.addTempSkill("weifeng_clear", { player: "phaseBegin" });
 			} else {
 				await player.gainPlayerCard({ target: event.targets[0], position: "he", forced: true });
 			}
 		},
-	},
-	weifeng_damage: {
-		charlotte: true,
-		onremove: true,
-		mark: true,
-		intro: { content: "下次受到的伤害+#" },
-		trigger: { player: "damageBegin3" },
-		forced: true,
-		silent: true,
-		async content(event, trigger, player) {
-			trigger.num += player.countMark("weifeng_damage");
-			player.removeSkill("weifeng_damage");
-		},
-	},
-	weifeng_clear: {
-		charlotte: true,
-		silent: true,
-		forced: true,
-		popup: false,
-		trigger: { player: "phaseBeforeStart" },
-		async content(event, trigger, player) {
-			for (const current of game.filterPlayer(current => current.hasSkill("weifeng_damage"))) {
-				current.removeSkill("weifeng_damage");
-			}
-			player.removeSkill("weifeng_clear");
+		subSkill: {
+			clear: {
+				charlotte: true,
+				onremove(player) {
+					game.filterPlayer().forEach(current => {
+						current.removeSkill(`weifeng_${player.playerid}`);
+					});
+				},
+			},
 		},
 	},
 	gnjinfan: {

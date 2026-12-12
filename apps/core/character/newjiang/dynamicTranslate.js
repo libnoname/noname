@@ -29,13 +29,13 @@ const dynamicTranslates = {
 	weifeng(player, skill) {
 		const bool = player.storage[skill];
 		let yang = "令任意名目标角色下次受到的伤害+1直到你下个回合开始",
-			yin = "获得一名目标角色的一张牌";
+			yin = "获得一名目标角色区域内的一张牌";
 		if (bool) {
 			yin = `<span class='bluetext'>${yin}</span>`;
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		return `转换技，你使用伤害牌指定目标后，你可：阳：${yang}；阴：${yin}。`;
+		return `转换技，当你使用伤害牌指定目标后，你可以：阳：${yang}；阴：${yin}。`;
 	},
 	xianmou(player) {
 		const bool = player.storage.xianmou;
