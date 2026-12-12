@@ -2,8 +2,9 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
-	// 唐棠：择行 by weiqiaocode
+	// 唐棠：by weiqiaocode
 	zexing: {
+		audio: 2,
 		enable: "phaseUse",
 		usable: 1,
 		position: "he",
@@ -73,7 +74,7 @@ const skills = {
 							const loss = picked.reduce((sum, card) => sum + get.value(card, target), 0);
 							const sourceGain = picked.reduce((sum, card) => sum + get.value(card, source), 0) - get.value(shown, source);
 							let zhiyiValue = 0;
-							if (source.hasSkill("tt_zhiyi") && (source.getStat("triggerSkill").tt_zhiyi || 0) < 1) {
+							if (source.hasSkill("ttzhiyi") && (source.getStat("triggerSkill").ttzhiyi || 0) < 1) {
 								const colors = [...new Set(picked.map(card => get.color(card, false)).filter(color => ["red", "black"].includes(color)))];
 								const shownColor = get.color(shown, source);
 								const shownInHand = get.position(shown) === "h";
@@ -166,8 +167,8 @@ const skills = {
 			refused: { charlotte: true, onremove: true },
 		},
 	},
-	// 唐棠：知意 by weiqiaocode
-	tt_zhiyi: {
+	ttzhiyi: {
+		audio: 2,
 		trigger: { global: ["gainAfter", "loseAsyncAfter"] },
 		usable: 1,
 		filter(event, player) {
@@ -187,7 +188,7 @@ const skills = {
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
-				.chooseTarget(get.prompt("tt_zhiyi"), "令一名角色摸一张牌", (card, player, target) => target.isIn())
+				.chooseTarget(get.prompt("ttzhiyi"), "令一名角色摸一张牌", (card, player, target) => target.isIn())
 				.set("ai", target => get.effect(target, { name: "draw" }, get.player(), get.player()))
 				.forResult();
 		},
@@ -197,7 +198,7 @@ const skills = {
 	},
 	// OL孙寒华 by WeiqiaoCode
 	ol_cailian_skill: {
-		charlotte: true,
+		equipSkill: true,
 		forced: true,
 		trigger: {
 			source: "damageBegin1",
@@ -229,6 +230,7 @@ const skills = {
 		},
 	},
 	olhuaguang: {
+		audio: 2,
 		trigger: {
 			global: "roundStart",
 			player: "phaseZhunbeiBegin",
@@ -337,6 +339,7 @@ const skills = {
 		},
 	},
 	olxuanbai: {
+		audio: 2,
 		forced: true,
 		popup: false,
 		derivation: ["oldangmo", "oljihui", "olxiaju"],
@@ -1673,9 +1676,7 @@ const skills = {
 	//王皑（春丽来咯）
 	qinmian: {
 		audio: 2,
-		trigger: {
-			player: ["phaseZhunbeiBegin", "damageEnd"],
-		},
+		trigger: { player: ["phaseZhunbeiBegin", "damageEnd"] },
 		getIndex: event => (event.name == "damage" ? event.num : 1),
 		check: () => true,
 		frequent: true,
@@ -1689,9 +1690,7 @@ const skills = {
 		subSkill: {
 			damage: {
 				audio: "qinmian",
-				trigger: {
-					global: "phaseJieshuBegin",
-				},
+				trigger: { global: "phaseEnd" },
 				filter(event, player) {
 					return player.hasCards("h", card => card.hasGaintag("qinmian"));
 				},
@@ -7245,9 +7244,8 @@ const skills = {
 	},
 	//OL蔡贞姬
 	olkedi: {
-		trigger: {
-			player: "useCardAfter",
-		},
+		audio: 2,
+		trigger: { player: "useCardAfter" },
 		filter(event, player) {
 			if (!player.hasHistory("lose", evtx => evtx?.hs?.length && (evtx.relatedEvent || evtx.getParent()) == event)) {
 				return false;
@@ -7305,9 +7303,8 @@ const skills = {
 		},
 	},
 	olcunze: {
-		trigger: {
-			player: "phaseJieshuBegin",
-		},
+		audio: 2,
+		trigger: { player: "phaseJieshuBegin" },
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseTarget(get.prompt2(event.skill))
