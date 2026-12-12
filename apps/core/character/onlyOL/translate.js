@@ -2,13 +2,13 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
 	ol_zhonghui: "OL界钟会",
-	ol_zhonghui_prefix: "OL|界",
+	ol_zhonghui_prefix: "OL界",
 	olquanji: "权计",
-	olquanji_info: "当你造成或受到1点伤害后，你可以摸一张牌，然后令当前回合角色将一张手牌置于你的武将牌上，称为“权”。你每有一张“权”，你的手牌上限便+1。",
+	olquanji_info: "当你造成或受到1点伤害后，你可以摸一张牌，然后令当前回合角色将一张手牌置于你的武将牌上，称为“权”。然后若你的手牌数最多，你将一张手牌置为“权”。你每有一张“权”，你的手牌上限便+1。",
 	olzili: "自立",
 	olzili_info: `觉醒技，每个准备阶段，若你“权”的数里大于等于3，你回复1点体力或摸两张牌，然后减少1点体力上限，获得${get.poptip("olpaiyi")}。`,
 	olpaiyi: "排异",
-	olpaiyi_info: "出牌阶段限一次，你可以移去一张“权”，指定一名角色并选择：1.其摸两张牌；2.你对其造成1点伤害。然后若其手牌数大于你，执行另一项，本阶段此技能改为限两次。",
+	olpaiyi_info: "出牌阶段限一次，你可以移去半数“权”（向上取整），指定一名角色并选择：1.其摸两张牌；2.你对其造成1点伤害。然后若其手牌数大于你，执行另一项，本阶段此技能改为限两次。",
 	ol_shen_huangzhong: "OL神黄忠",
 	ol_shen_huangzhong_prefix: "OL神",
 	shenyu: "神御",

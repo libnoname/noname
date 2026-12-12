@@ -155,32 +155,12 @@ const skills = {
 			},
 			gaoda: {
 				audio: "potwuyi",
-				locked: false,
-				mod: {
-					aiOrder(player, card, num) {
-						if (num > 0) {
-							return num;
-						}
-						if (card.name === "zhuge" && player.getCardUsable("sha", true) < 6) {
-							return 1;
-						}
-					},
-					aiValue(player, card, num) {
-						if (card.name === "zhuge") {
-							return 60 / (1 + player.getCardUsable("sha", true));
-						}
-					},
-					aiUseful(player, card, num) {
-						if (card.name === "zhuge") {
-							return 60 / (1 + player.getCardUsable("sha", true));
-						}
-					},
-				},
 				trigger: {
 					player: "loseAfter",
 					global: ["equipAfter", "addJudgeAfter", "gainAfter", "loseAsyncAfter", "addToExpansionAfter"],
 				},
 				forced: true,
+				locked: false,
 				filter(event, player) {
 					if (player.getStorage("potwuyi").length < 4) return false;
 					if (event.name === "gain" && event.player === player) {
@@ -5782,11 +5762,17 @@ const skills = {
 				event.getParent().set("mbsijian_both", true);
 			}
 		},
-		group: "mbsijian_die",
+		init(player) {
+			player.addSkill("mbsijian_die");
+		},
+		onremove(player) {
+			player.removeSkill("mbsijian_die");
+			game.countPlayer(current => current.removeSkill("mbsijian_discard"));
+		},
 		subSkill: {
 			die: {
+				charlotte: true,
 				silent: true,
-				popup: false,
 				forceDie: true,
 				trigger: { player: "die" },
 				async content(event, trigger, player) {

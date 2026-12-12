@@ -60,8 +60,6 @@ const characters = {
 		group: "wu",
 		hp: 4,
 		skills: ["oldanshou"],
-		img: "image/character/re_zhuran.jpg",
-		dieAudios: ["re_zhuran"],
 	},
 	ol_zhuhuan: {
 		sex: "male",

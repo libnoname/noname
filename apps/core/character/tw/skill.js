@@ -536,7 +536,7 @@ const skills = {
 					player.removeTip(skill);
 					player.removeSkill("twshuyin_used");
 				},
-				trigger: {player: "useCard"},
+				trigger: { player: "useCard" },
 				filter(event, player) {
 					return !player.getStorage("twshuyin_used").includes(get.suit(event.card, player));
 				},
@@ -8742,7 +8742,7 @@ const skills = {
 		},
 		frequent: true,
 		filter(event, player) {
-			if(!event.getl(player).cards2.length && !event.getg(player).length) {
+			if (!event.getl(player).cards2.length && !event.getg(player).length) {
 				return false;
 			}
 			const rawEvts = game.getAllGlobalHistory("everything", evt => {
@@ -8770,7 +8770,7 @@ const skills = {
 		},
 		async cost(event, trigger, player) {
 			const dialog = [["give", "展示牌堆顶的一张牌并令一名角色获得之"]];
-			if (game.hasPlayer(current => current.countCards("he", card => lib.filter.cardRecastable(card, player)))) {
+			if (game.hasPlayer(current => current.hasCards("he", card => lib.filter.cardRecastable(card, player)))) {
 				dialog.push(["recast", "重铸一名角色的三张牌"]);
 			}
 			const result = await player
@@ -8786,13 +8786,14 @@ const skills = {
 					event2: event,
 				})
 				.forResult();
-			if (!result.bool) return;
-			event.result = {
-				bool: result.bool,
-				cost_data: {
-					link: result.links[0],
-				},
-			};
+			if (result?.bool && result.links?.length) {
+				event.result = {
+					bool: result.bool,
+					cost_data: {
+						link: result.links[0],
+					},
+				};
+			}
 		},
 		async content(event, trigger, player) {
 			const { link } = event.cost_data;
@@ -8801,7 +8802,7 @@ const skills = {
 				const targetResult = await player
 					.chooseTarget({
 						filterTarget(card, player, target) {
-							return target.countCards("he", lib.filter.cardRecastable(card, player));
+							return target.hasCards("he", card => lib.filter.cardRecastable(card, player));
 						},
 						prompt: targetPrompt,
 						ai(target) {
@@ -8815,6 +8816,7 @@ const skills = {
 						forced: true,
 					})
 					.forResult();
+				if (!targetResult?.bool || !targetResult.targets?.length) return;
 				const thisTarget = targetResult.targets[0];
 				const phase = get.copy(event.getParent("phase"));
 				if (thisTarget !== player) player.setStorage("twdumou", [thisTarget, phase]);
@@ -8822,9 +8824,9 @@ const skills = {
 					return;
 				}
 				let cards;
-				if(thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player)) <=3){
+				if (thisTarget.countCards("he", card => lib.filter.cardRecastable(card, player)) <= 3) {
 					cards = thisTarget.getCards("he", card => lib.filter.cardRecastable(card, player));
-				}else{
+				} else {
 					const cardResult = await player
 						.choosePlayerCard({
 							forced: true,
@@ -28011,7 +28013,7 @@ const skills = {
 		},
 		logTarget: "player",
 		async content(event, trigger, player) {
-			trigger.player.addMark("equan", trigger.num, false);
+			trigger.player.addMark("equan", trigger.num);
 		},
 		group: ["equan_block", "equan_lose"],
 		marktext: "毒",
@@ -28025,14 +28027,10 @@ const skills = {
 				trigger: { player: "phaseZhunbeiBegin" },
 				forced: true,
 				filter() {
-					return game.hasPlayer(function (current) {
-						return current.hasMark("equan");
-					});
+					return game.hasPlayer(current => current.hasMark("equan"));
 				},
 				logTarget() {
-					return game.filterPlayer(function (current) {
-						return current.hasMark("equan");
-					});
+					return game.filterPlayer(current => current.hasMark("equan"));
 				},
 				async content(event, trigger, player) {
 					game.countPlayer(current => {
@@ -28053,9 +28051,10 @@ const skills = {
 					return evt.name == "equan_lose" && evt.player == player;
 				},
 				async content(event, trigger, player) {
-					trigger.player.addTempSkill("baiban");
+					trigger.player.addTempSkill("equan_baiban");
 				},
 			},
+			baiban: { charlotte: true, inherit: "baiban" },
 		},
 	},
 	manji: {

@@ -235,7 +235,7 @@ window.noname_character_replace = {
 	simazhou: ["simazhou", "mb_simazhou", "lx_simazhou"],
 	sunce: ["sunce", "re_sunce", "sp_sunce", "dc_sunce", "re_sunben", "sb_sunce", "jsrg_sunce", "pe_jun_sunce", "v_sunce", "huan_sunce", "ylyg_sunce"],
 	sundeng: ["sundeng", "re_sundeng", "ns_sundeng"],
-	sunhanhua: ["dc_sunhanhua", "sunhanhua", "scl_sunhanhua"],
+	sunhanhua: ["dc_sunhanhua", "sunhanhua", "scl_sunhanhua", "ol_sunhanhua"],
 	sunhao: ["sunhao", "std_sunhao", "hs_sunhao"],
 	sunjian: ["sunjian", "ol_sunjian", "ol_sb_sunjian", "re_sunjian", "ol_jsrg_sunjian", "star_sunjian", "tw_jsrg_sunjian", "jsrg_sunjian", "ns_sunjian"],
 	sunliang: ["sunliang", "xin_sunliang"],

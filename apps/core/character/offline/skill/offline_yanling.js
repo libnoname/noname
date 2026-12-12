@@ -403,9 +403,7 @@ const skills = {
 	//雁翎祝融
 	ylyg_lieren: {
 		audio: "lieren",
-		trigger: {
-			player: "useCardToPlayered",
-		},
+		trigger: { player: "useCardToPlayered" },
 		filter(event, player) {
 			if (get.name(event.card) !== "sha" || event.targets?.length !== 1) {
 				return false;
@@ -471,10 +469,8 @@ const skills = {
 		},
 	},
 	ylyg_juxiang: {
-		audio: "juxiang",
-		trigger: {
-			global: "useCard",
-		},
+		audio: "juxiang1",
+		trigger: { global: "useCard" },
 		filter(event, player) {
 			return event.card.name === "nanman";
 		},
@@ -871,12 +867,7 @@ const skills = {
 							return att * (cardsVal - eff) * (targetsList.indexOf(target) / targetsList.length);
 						})
 						.set("cardsVal", get.value(cards))
-						.set(
-							"targetsList",
-							(() => game
-								.filterPlayer(current => current !== player)
-								.sort((a, b) => get.attitude(player, b) - get.attitude(player, a)))()
-						)
+						.set("targetsList", (() => game.filterPlayer(current => current !== player).sort((a, b) => get.attitude(player, b) - get.attitude(player, a)))())
 						.forResult();
 				},
 				async content(event, trigger, player) {
