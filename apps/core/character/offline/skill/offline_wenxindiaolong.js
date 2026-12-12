@@ -3,6 +3,192 @@ import html from "dedent";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//钟会
+	wxdlzhenggong: {
+		trigger: { player: "damageEnd" },
+		filter(event, player) {
+			return event.source?.hasCards("e");
+		},
+		async cost(event, trigger, player) {
+			const att = get.attitude(player, trigger.source);
+			const result = await player
+				.gainPlayerCard({
+					prompt: get.prompt(event.skill),
+					target: trigger.source,
+					position: "e",
+					ai(button) {
+						if (get.event().att <= 0) {
+							return get.equipValue(button.link);
+						}
+						return 0;
+					},
+				})
+				.set("chooseonly", true)
+				.set("att", att)
+				.forResult();
+			if (result?.bool && result.links?.length) {
+				event.result = {
+					bool: true,
+					cards: result.links,
+				};
+			}
+		},
+		logTarget: "source",
+		async content(event, trigger, player) {
+			const { cards } = event;
+			await player.gain({ cards, source: trigger.source });
+			const card = cards[0];
+			if (player.hasCards("h", cardx => cardx === card) && player.canUse(card, player)) {
+				await player.chooseUseTarget({ card, forced: true, nopopup: true });
+			}
+		},
+		ai: { maixie_defend: true },
+	},
+	wxdlbaijiang: {
+		juexingji: true,
+		forced: true,
+		skillAnimation: true,
+		animationColor: "wood",
+		trigger: { player: "phaseZhunbeiBegin" },
+		filter(event, player) {
+			return player.countCards("e") >= 3;
+		},
+		async content(event, trigger, player) {
+			player.awakenSkill(event.name);
+			await player.gainMaxHp();
+			await player.changeSkills(["wxdlyexin"], ["zquanji", "wxdlzhenggong"]);
+		},
+		derivation: "wxdlyexin",
+	},
+	wxdlzili: {
+		juexingji: true,
+		forced: true,
+		skillAnimation: true,
+		animationColor: "wood",
+		trigger: { player: "phaseZhunbeiBegin" },
+		filter(event, player) {
+			return player.countExpansions("wxdlyexin") >= 3;
+		},
+		async content(event, trigger, player) {
+			player.awakenSkill(event.name);
+			await player.loseMaxHp();
+			await player.addSkills("wxdlpaiyi");
+		},
+		derivation: "wxdlpaiyi",
+		ai: { combo: "wxdlyexin" },
+	},
+	wxdlyexin: {
+		trigger: {
+			source: "damageSource",
+			player: "damageEnd",
+		},
+		frequent: true,
+		async content(event, trigger, player) {
+			await player.draw();
+			if (!player.hasCards("h")) return;
+			const result = await player
+				.chooseCard({
+					prompt: "野心：将一张手牌置于武将牌上称为“心”",
+					forced: true,
+					position: "h",
+					ai: card => 114514 - get.value(card),
+				})
+				.forResult();
+			if (result?.cards?.length) {
+				const cards = result.cards;
+				await player.addToExpansion({ cards, source: player, animate: "giveAuto", gaintag: ["wxdlyexin"] });
+			}
+		},
+		locked: false,
+		marktext: "心",
+		onremove(player, skill) {
+			const cards = player.getExpansions(skill);
+			if (cards.length) {
+				player.loseToDiscardpile(cards);
+			}
+		},
+		intro: {
+			content: "expansion",
+			markcount: "expansion",
+		},
+		mod: {
+			maxHandcard(player, num) {
+				return num + player.getExpansions("wxdlyexin").length;
+			},
+		},
+		ai: {
+			maixie: true,
+			maixie_hp: true,
+			notemp: true,
+			threaten: 0.8,
+			effect: {
+				target(card, player, target) {
+					if (get.tag(card, "damage") && !target.storage.wxdlzili) {
+						if (player.hasSkillTag("jueqing", false, target)) {
+							return [1, -2];
+						}
+						if (!target.hasFriend()) {
+							return;
+						}
+						if (target.hp >= 4) {
+							return [0.5, get.tag(card, "damage") * 2];
+						}
+						if (!target.hasSkill("wxdlpaiyi") && target.hp > 1) {
+							return [0.5, get.tag(card, "damage") * 1.5];
+						}
+						if (target.hp == 3) {
+							return [0.5, get.tag(card, "damage") * 1.5];
+						}
+						if (target.hp == 2) {
+							return [1, get.tag(card, "damage") * 0.5];
+						}
+					}
+				},
+			},
+		},
+	},
+	wxdlpaiyi: {
+		enable: "chooseToUse",
+		filter(event, player) {
+			return player.hasExpansions("wxdlyexin") && event.filterCard({ name: "wuzhong" }, player, event);
+		},
+		chooseButton: {
+			dialog(event, player) {
+				return ui.create.dialog("排异", player.getExpansions("wxdlyexin"), "hidden");
+			},
+			filter(button, player) {
+				const card = button.link;
+				if (!game.checkMod(card, player, "unchanged", "cardEnabled2", player)) {
+					return false;
+				}
+				const evt = _status.event.getParent();
+				return evt.filterCard(get.autoViewAs({ name: "wuzhong" }, [card]), player, evt);
+			},
+			backup(links, player) {
+				return {
+					audio: "wxdlpaiyi",
+					selectCard: -1,
+					position: "x",
+					filterCard: card => card == lib.skill.wxdlpaiyi_backup.card,
+					viewAs: { name: "wuzhong" },
+					card: links[0],
+				};
+			},
+			prompt(links, player) {
+				return "选择 【无中生有】（" + get.translation(links[0]) + "）的目标";
+			},
+		},
+		subSkill: { backup: {} },
+		ai: {
+			combo: "wxdlyexin",
+			order: 10,
+			result: {
+				player(player) {
+					return player.countExpansions("wxdlyexin") - 1;
+				},
+			},
+		},
+	},
 	//曹丕
 	wxdlyishi: {
 		audio: 2,
@@ -579,12 +765,14 @@ const skills = {
 					[`${get.translation(target)}的手牌`, cards],
 					[["弃置"], ["置于牌堆顶"]],
 				])
-				.set("filterOk", moved => (
-					moved[1]
-						.slice()
-						.concat(moved[2])
-						.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
-				))
+				.set(
+					"filterOk",
+					moved =>
+						moved[1]
+							.slice()
+							.concat(moved[2])
+							.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
+				)
 				.set("filterMove", (from, to, moved) => {
 					if (moved[0].includes(from.link) && moved[1].length + moved[2].length >= 1 && [1, 2].includes(to)) {
 						return false;
@@ -627,9 +815,7 @@ const skills = {
 		onremove: true,
 		trigger: { player: "damageBegin4" },
 		filter(event, player) {
-			return (
-				player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0
-			);
+			return player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1050,9 +1236,7 @@ const skills = {
 							return [1, 1];
 						}
 						let pos = player.hasSkillTag("viewHandcard", null, target, true) ? "hes" : "e";
-						if (
-							target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)
-						) {
+						if (target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)) {
 							return [1, 4];
 						}
 						if (pos === "e") {
@@ -1071,14 +1255,7 @@ const skills = {
 			if (event.getParent().triggeredTargets3.length > 1) {
 				return false;
 			}
-			return (
-				get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") &&
-				_status.currentPhase === event.player &&
-				event.targets &&
-				event.targets.length &&
-				event.player !== player &&
-				game.countPlayer2(current => current.getHistory("damage").length > 0) === 0
-			);
+			return get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") && _status.currentPhase === event.player && event.targets && event.targets.length && event.player !== player && game.countPlayer2(current => current.getHistory("damage").length > 0) === 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1128,13 +1305,16 @@ const skills = {
 				.when("useCardAfter")
 				.filter(evt => evt.getParent() === event.getParent())
 				.step(async (event, trigger, player) => {
-					const targets = game.filterPlayer(current => current.getHistory("lose", evt => {
-						const cards = evt.cards2;
-						if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
-							return false;
-						}
-						return evt.visible;
-					}).length);
+					const targets = game.filterPlayer(
+						current =>
+							current.getHistory("lose", evt => {
+								const cards = evt.cards2;
+								if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
+									return false;
+								}
+								return evt.visible;
+							}).length
+					);
 					if (!targets?.length) {
 						return;
 					}
@@ -1616,25 +1796,27 @@ const skills = {
 					}
 				};
 				await Promise.any(
-					humans.map(current => new Promise((resolve, reject) => {
-							if (current.isOnline()) {
-								current.send(send, current, player, eventId);
-								current.wait(solve(resolve, reject));
-							} else {
-								const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
-								const solver = solve(resolve, reject);
-								if (_status.connectMode) {
-									game.me.wait(solver);
-								}
-								return next.forResult().then(result => {
-									if (_status.connectMode && !answer_ok) {
-										game.me.unwait(result, current);
-									} else {
-										solver(result, current);
+					humans.map(
+						current =>
+							new Promise((resolve, reject) => {
+								if (current.isOnline()) {
+									current.send(send, current, player, eventId);
+									current.wait(solve(resolve, reject));
+								} else {
+									const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
+									const solver = solve(resolve, reject);
+									if (_status.connectMode) {
+										game.me.wait(solver);
 									}
-								});
-							}
-						})
+									return next.forResult().then(result => {
+										if (_status.connectMode && !answer_ok) {
+											game.me.unwait(result, current);
+										} else {
+											solver(result, current);
+										}
+									});
+								}
+							})
 					)
 				).catch(() => {});
 				game.broadcastAll("cancel", eventId);

@@ -1,4 +1,6 @@
 export default {
+	ps_devil_pangtong: "焚星凤鸣",
+	wxdl_old_zhonghui: "桀骜的野心家",
 	ym_luoguanzhong: "湖海散人",
 	lx_jiachong: "凶凶踽行",
 	lx_chengji: "劣犬良弓",
