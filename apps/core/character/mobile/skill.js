@@ -11681,95 +11681,42 @@ const skills = {
 	//SP甄宓
 	mbbojian: {
 		audio: 2,
-		init(player, skill) {
-			player.addSkill(skill + "_record");
-		},
-		onremove(player, skill) {
-			player.removeTip(skill + "_record");
-		},
 		trigger: { player: "phaseUseEnd" },
-		filter(event, player) {
-			_status.mbbojian ??= {};
-			_status.mbbojian[player.playerid] ??= [0, 0];
-			const record = _status.mbbojian;
-			const history = player.getHistory("useCard", evt => evt.getParent(event.name) == event);
-			const num1 = history.length,
-				num2 = history.map(evt => get.suit(evt.card)).toUniqued().length,
-				cards = history.reduce((list, evt) => list.addArray(evt.cards.filterInD("d")), []);
-			return (num1 != record[player.playerid][0] && num2 != record[player.playerid][1]) || cards.length;
-		},
 		forced: true,
-		async content(event, trigger, player) {
-			_status.mbbojian ??= {};
-			_status.mbbojian[player.playerid] ??= [0, 0];
-			const record = _status.mbbojian;
-			const history = player.getHistory("useCard", evt => evt.getParent(trigger.name) == trigger);
-			const num1 = history.length,
-				num2 = history.map(evt => get.suit(evt.card)).toUniqued().length,
-				cards = history.reduce((list, evt) => list.addArray(evt.cards.filterInD("d")), []);
-			if (num1 != record[player.playerid][0] && num2 != record[player.playerid][1]) {
-				await player.draw();
-			} else {
-				if (!cards.length) {
-					return;
-				}
-				const result = await player
-					.chooseButtonTarget({
-						createDialog: [`博鉴：请将其中一张牌交给一名角色`, cards],
-						forced: true,
-						filterTarget: true,
-						ai1(button) {
-							return get.value(button.link);
-						},
-						canHidden: true,
-						ai2(target) {
-							const player = get.player();
-							const card = ui.selected.buttons[0].link;
-							if (card) {
-								return get.value(card, target) * get.attitude(player, target);
-							}
-							return 1;
-						},
-					})
-					.forResult();
-				if (result?.bool) {
-					await result.targets[0].gain(result.links, "gain2");
-				}
-			}
+		getCards(event, player) {
+			const history = player.getHistory("useCard", evt => evt.getParent("phaseUse") === event);
+			return history.reduce((list, evt) => list.addArray(evt.cards.filterInD("d")), []);
 		},
-		subSkill: {
-			record: {
-				init(player, skill) {
-					_status.mbbojian ??= {};
-					_status.mbbojian[player.playerid] ??= [0, 0];
-					player.addTip(skill, `${get.translation(skill)} 上次 ${_status.mbbojian[player.playerid][0]}/${_status.mbbojian[player.playerid][1]}`);
-					player.markSkill(skill);
-				},
-				onremove(player, skill) {
-					player.removeTip(skill);
-				},
-				trigger: { player: "phaseUseAfter" },
-				firstDo: true,
-				charlotte: true,
-				forced: true,
-				popup: false,
-				async content(event, trigger, player) {
-					const history = player.getHistory("useCard", evt => evt.getParent(trigger.name) == trigger);
-					const num1 = history.length,
-						num2 = history.map(evt => get.suit(evt.card)).toUniqued().length;
-					_status.mbbojian ??= {};
-					_status.mbbojian[player.playerid] = [num1, num2];
-					player.addTip(event.name, `${get.translation(event.name)} 上次 ${_status.mbbojian[player.playerid][0]}/${_status.mbbojian[player.playerid][1]}`);
-					player.markSkill(event.name);
-				},
-				intro: {
-					markcount: () => 0,
-					content(storage, player) {
-						const record = _status.mbbojian || {};
-						return "上个出牌阶段使用牌情况：①牌数：" + (record[player.playerid]?.[0] || 0) + "；②花色数：" + (record[player.playerid]?.[1] || 0);
+		filter(event, player) {
+			return get.info("mbbojian").getCards(event, player).length > 0;
+		},
+		async content(event, trigger, player) {
+			const cards = get.info("mbbojian").getCards(trigger, player);
+			if (!cards.length) {
+				return;
+			}
+			const result = await player
+				.chooseButtonTarget({
+					createDialog: ["博鉴：请选择一张牌交给一名角色", cards],
+					forced: true,
+					filterTarget: true,
+					ai1(button) {
+						return get.value(button.link);
 					},
-				},
-			},
+					ai2(target) {
+						const card = ui.selected.buttons[0].link;
+						return get.value(card, target) * get.attitude(get.player(), target);
+					},
+				})
+				.forResult();
+			if (result.bool) {
+				const target = result.targets[0];
+				player.line(target, "green");
+				await target.gain({
+					cards: result.links,
+					animate: "gain2",
+				});
+			}
 		},
 	},
 	mbjiwei: {
