@@ -91,6 +91,8 @@ const translates = {
 	lx_chengji_prefix: "PE",
 	lxkuangli: "狂戾",
 	lxkuangli_info: "锁定技，当你使用伤害牌指定其他角色为目标后，你弃置你和目标角色各一张牌，若这两张牌的类别：相同，此牌伤害+1；不同，你摸两张牌。你于回合外使用伤害牌时，额外弃置目标角色一张牌。",
+	lxkuangli_faq: "关于弃牌的判断",
+	lxkuangli_faq_info: "弃置多张牌时，只要存在符合条件的两张牌就可以触发对应分支效果，不考虑弃牌来源。",
 	lxxiongsi: "凶肆",
 	lxxiongsi_info: "限定技，出牌阶段，若你已累计造成3点伤害，你可弃置所有手牌，然后令所有其他角色依次失去1点体力。",
 	lx_jiachong: "PE贾充",

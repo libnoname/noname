@@ -3753,7 +3753,7 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 				n += info.globalTo;
 			}
 			if (info.attackTo) {
-				m += info.attackTo;
+				n += info.attackTo;
 			}
 		}
 		if (method == "attack") {

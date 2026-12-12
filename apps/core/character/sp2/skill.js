@@ -1068,7 +1068,7 @@ const skills = {
 						}
 						const { target } = get.event();
 						const card = get.autoViewAs({ name: button.link[2] }, "unsure");
-						return Math.max(...game.players.map(targetx => (target.canUse(card, target) ? get.effect(targetx, card, target, get.player()) : 0)));
+						return target.getUseValue(card);
 					})
 					.forResult();
 				if (result?.bool && result.links?.length) {

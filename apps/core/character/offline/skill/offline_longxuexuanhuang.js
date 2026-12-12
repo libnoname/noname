@@ -99,6 +99,7 @@ const skills = {
 	},
 	//成济
 	lxkuangli: {
+		derivation: ["lxkuangli_faq"],
 		audio: "mbkuangli",
 		forced: true,
 		trigger: { player: "useCardToPlayered" },
@@ -123,12 +124,14 @@ const skills = {
 					cards.addArray(result.links);
 				}
 			}
-			if (cards.length) {
+			if (cards.length > 1) {
 				const types = cards.map(card => get.type2(card));
-				if (types.length == 1 || types[0] == types[1]) {
+				const typesx = types.toUniqued();
+				if (typesx.length < types.length) {
 					trigger.getParent().baseDamage ??= 1;
 					trigger.getParent().baseDamage++;
-				} else {
+				}
+				if (typesx.length !== 1) {
 					await player.draw(2);
 				}
 			}
