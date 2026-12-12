@@ -1068,7 +1068,7 @@ const skills = {
 						}
 						const { target } = get.event();
 						const card = get.autoViewAs({ name: button.link[2] }, "unsure");
-						return target.getUseValue(card) * get.sgnAttitude(player, target);
+						return target.getUseValue(card);
 					})
 					.forResult();
 				if (result?.bool && result.links?.length) {

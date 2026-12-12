@@ -127,7 +127,7 @@ const skills = {
 			if (cards.length > 1) {
 				const types = cards.map(card => get.type2(card));
 				const typesx = types.toUniqued();
-				if (typesx.length > types.length) {
+				if (typesx.length < types.length) {
 					trigger.getParent().baseDamage ??= 1;
 					trigger.getParent().baseDamage++;
 				}
