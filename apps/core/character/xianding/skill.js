@@ -407,8 +407,7 @@ const skills = {
 				.then(() => {
 					player.removeSkill("dccaiyun_eff");
 					target.removeSkill("dccaiyun_eff");
-				})
-				.vars({ target: target });
+				});
 		},
 		subSkill: {
 			eff: {
@@ -423,7 +422,7 @@ const skills = {
 					const type = player.getStorage("dccaiyun_eff")[0];
 					const cards = [];
 					for (const i of [0, 1]) {
-						const card = get.cardPile2(card => get.type2(card) !== type, "random");
+						const card = get.cardPile2(card => get.type2(card) !== type && !cards.includes(card), "random");
 						if (card) {
 							cards.push(card);
 						}
@@ -439,7 +438,7 @@ const skills = {
 				intro: {
 					onremove: true,
 					content(storage, player) {
-						return `使用${get.translation(storage[0])}牌后，随机获得牌堆中与之类型不同的2张牌。（剩余${get.cnNumber(storage[1])}次）`;
+						return `使用${get.translation(storage[0])}牌后，随机获得牌堆中与之类型不同的两张牌。（剩余${get.cnNumber(storage[1])}次）`;
 					},
 				},
 			},
