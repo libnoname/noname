@@ -2060,14 +2060,14 @@ div.popup-container.editor2 {
 	background: rgba(0, 0, 0, 0.4);
 }
 
-/* 移动端挂到 html 下，避免 document.body 的 scale 变换破坏 CodeMirror 的点击坐标计算 */
+/* 编辑器始终挂到 html 下，避免 document.body/system UI 缩放破坏 CodeMirror 的点击坐标计算 */
 div.popup-container.editor2.editor2-detached {
 	position: fixed;
 	left: 0;
 	top: 0;
 	width: 100%;
 	height: 100%;
-	z-index: 1000;
+	z-index: 2147483647;
 	font-family: "STHeiti", "SimHei", "Microsoft JhengHei", "Microsoft YaHei", "WenQuanYi Micro Hei", "Suits", Helvetica, Arial, sans-serif;
 }
 
