@@ -125,7 +125,7 @@ const skills = {
 				}
 			}
 			if (cardsList.length > 1) {
-				const typesList = cardsList.map(cards => cards.map(card => get.type(card)));
+				const typesList = cardsList.map(cards => cards.map(card => get.type2(card)));
 				const [big, small] = typesList[0].length > typesList[1].length ? typesList : typesList.reverse();
 				if (big.some(type => small.includes(type))) {
 					trigger.getParent().baseDamage ??= 1;
