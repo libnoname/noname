@@ -2077,6 +2077,31 @@ div.popup-container.editor2 > .editor-page {
 	background: #fff;
 }
 
+div.popup-container.editor2 > .editor2-loading {
+	display: flex;
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 10;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	width: 100%;
+	height: 100%;
+	font-size: 16px;
+	color: #fff;
+}
+
+div.popup-container.editor2 > .editor2-loading .editor2-button {
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
+div.popup-container.editor2 > .editor2-loading .editor2-button:hover {
+	background: rgba(255, 255, 255, 0.15);
+}
+
 div.popup-container.editor2 > .editor-page.editor2-fullscreen {
 	width: 100%;
 	height: 100%;
