@@ -10247,7 +10247,7 @@ const skills = {
 				.when("useCardAfter")
 				.filter(evt => evt.card === card)
 				.step(async (event, trigger, player) => {
-					const bool = player.hasHistory("sourceDamage", evt => evt.card === card);
+					const bool = game.hasPlayer2(current => current.hasHistory("sourceDamage", evt => evt.card === card));
 					if ((storage && bool) || (!storage && !bool)) {
 						player.tempBanSkill("dcquanshi");
 					}
@@ -10324,8 +10324,8 @@ const skills = {
 				forced: true,
 				locked: false,
 				async content(event, trigger, player) {
-					const num = player.countRoundHistory("useSkill", evt => get.sourceSkillFor(evt.skill) === "dcczchouxi") + 1;
-					const card = get.cardPile(cardx => get.cardNameLength(cardx) <= num);
+					const num = player.countRoundHistory("useSkill", evt => get.sourceSkillFor(evt.skill) === "dcczchouxi");
+					const card = get.cardPile(cardx => get.cardNameLength(cardx) <= num && get.is.damageCard(cardx));
 					player.addSkill("dcczchouxi_nocount");
 					if (card) await player.gain({ cards: [card], animate: "gain2", gaintag: ["dcczchouxi"] });
 				},
