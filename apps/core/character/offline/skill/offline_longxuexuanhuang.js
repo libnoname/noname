@@ -109,12 +109,14 @@ const skills = {
 		logTarget: "target",
 		async content(event, trigger, player) {
 			const target = event.targets[0];
-			let result;
+			let result,
+				stop = true;
 			const cards = [];
 			if (player.hasDiscardableCards(player, "he")) {
 				result = await player.chooseToDiscard({ forced: true, position: "he" }).forResult();
 				if (result?.bool && result.cards?.length) {
 					cards.addArray(result.cards);
+					stop = false;
 				}
 			}
 			let num = player == _status.currentPhase ? 1 : 2;
@@ -122,9 +124,10 @@ const skills = {
 				result = await player.discardPlayerCard({ forced: true, target, position: "he", selectButton: num }).forResult();
 				if (result?.bool && result.links?.length) {
 					cards.addArray(result.links);
+					stop = false;
 				}
 			}
-			if (cards.length > 1) {
+			if (cards.length > 1 && !stop) {
 				const types = cards.map(card => get.type2(card));
 				const typesx = types.toUniqued();
 				if (typesx.length < types.length) {
