@@ -2003,7 +2003,7 @@ div.popup-container.editor2 div,
 }
 
 .popup-container.editor > div,
-div.popup-container.editor2 > div {
+div.popup-container.editor2 > .editor-page {
 	width: 80%;
 	height: 90%;
 	position: absolute;
@@ -2091,6 +2091,7 @@ div.popup-container.editor2 > .editor2-loading {
 	height: 100%;
 	font-size: 16px;
 	color: #fff;
+	background: rgba(0, 0, 0, 0.4);
 }
 
 div.popup-container.editor2 > .editor2-loading .editor2-button {
