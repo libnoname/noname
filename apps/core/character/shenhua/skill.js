@@ -2111,15 +2111,41 @@ const skills = {
 			},
 		},
 		mark: true,
+		audio: 2,
+		onChooseToUse(event) {
+			event.targetprompt2.add(target => {
+				if (event.skill !== "nzry_feijun" || !target.classList.contains("selectable")) {
+					return;
+				}
+				let str = "";
+				const player = get.player();
+				if (target.countCards("h") > player.countCards("h") - ui.selected.cards.filter(card => get.position(card) == "h").length) {
+					str += "获得牌";
+				}
+				if (target.countCards("e") > player.countCards("e") && target.countCards("e") > 0) {
+					if (str.length) {
+						str += "<br>";
+					}
+					str += "弃置牌";
+				}
+				if (player.storage.nzry_feijun !== target) {
+					if (str.length) {
+						str += "<br>";
+					}
+					str += "摸牌";
+				}
+				return str;
+			});
+		},
 		enable: "phaseUse",
 		usable: 1,
-		position: "he",
-		audio: 2,
 		filter(event, player) {
-			return player.countCards("he") > 0 && game.hasPlayer(current => current !== player);
+			return player.hasCards("he") && game.hasPlayer(current => current !== player);
 		},
-		filterCard: true,
+		filterCard: lib.filter.cardDiscardable,
+		position: "he",
 		selectCard: [1, Infinity],
+		allowChooseAll: true,
 		filterTarget: lib.filter.notMe,
 		check(card) {
 			return 5 - get.value(card);
@@ -2153,28 +2179,28 @@ const skills = {
 	nzry_binglve: {
 		audio: 2,
 		trigger: { player: "loseAfter", global: "loseAsyncAfter" },
-		forced: false,
 		filter(event, player) {
 			if (event.type !== "discard" || event.getlx === false) {
 				return false;
 			}
 			const cards = event.getl?.(player)?.cards2 ?? [];
-			return cards.length > 0 && cards.length === player.hp && cards.every(card => card.name === cards[0].name) && game.hasPlayer(current => current !== player);
+			return cards.length > 0 && cards.length === player.getHp() && cards.every(card => card.name === cards[0].name) && game.hasPlayer(current => current !== player);
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseTarget({
-					prompt: get.prompt("nzry_binglve"),
-					prompt2: "对一名其他角色造成1点伤害",
+					prompt: get.prompt2(event.skill),
 					filterTarget: lib.filter.notMe,
-					ai: target => get.damageEffect(target, player, player),
+					ai: target => {
+						const player = get.player();
+						return get.damageEffect(target, player, player);
+					},
 				})
 				.forResult();
 		},
 		async content(event, trigger, player) {
 			await event.targets[0].damage({ source: player });
 		},
-		ai: { combo: "nzry_feijun" },
 	},
 	nzry_huaiju_ai: {
 		charlotte: true,
