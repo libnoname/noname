@@ -404,7 +404,7 @@ const skills = {
 			}
 			player
 				.when({ player: "phaseBegin" })
-				.then(() => {
+				.step(() => {
 					player.removeSkill("dccaiyun_eff");
 					target.removeSkill("dccaiyun_eff");
 				});
