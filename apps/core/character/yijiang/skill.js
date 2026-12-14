@@ -5958,9 +5958,8 @@ const skills = {
 				}
 				return;
 			}
-			trigger.card.storage ??= {};
-			trigger.card.storage[event.name] ??= [];
-			trigger.card.storage[event.name].add(trigger.target);
+			trigger.getParent()[event.name] ??= [];
+			trigger.getParent()[event.name].add(trigger.target);
 			player.addTempSkill("reqingxi_damage");
 			result = await player
 				.judge({
@@ -5986,7 +5985,7 @@ const skills = {
 					source: "damageBegin1",
 				},
 				filter(event, player) {
-					return event.player !== player && event.notLink() && event.card?.storage?.["reqingxi"]?.includes(event.player);
+					return event.player !== player && event.notLink() && event.getParent(2)?.["reqingxi"]?.includes(event.player);
 				},
 				forced: true,
 				popup: false,
