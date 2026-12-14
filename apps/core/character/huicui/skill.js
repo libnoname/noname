@@ -4486,7 +4486,7 @@ const skills = {
 					if (bool) {
 						const target = targets[0];
 						player.line(target);
-						await target.chooseToDiscard(num, "he", true);
+						await target.chooseToDiscard(num, "he", true, "allowChooseAll");
 					}
 				},
 			},
@@ -4513,7 +4513,7 @@ const skills = {
 						return;
 					}
 					const { bool, cards } = await player
-						.chooseCard(`重铸${get.cnNumber(num)}张牌`, "he", num, lib.filter.cardRecastable, true)
+						.chooseCard(`重铸${get.cnNumber(num)}张牌`, "he", num, lib.filter.cardRecastable, true, "allowChooseAll")
 						.set("ai", lib.skill.zhiheng.check)
 						.forResult();
 					if (bool) {
