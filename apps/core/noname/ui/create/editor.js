@@ -6,6 +6,11 @@ const fullscreenConfig = "codeMirror_fullscreen";
 const defaultFontSize = 16;
 const minFontSize = 12;
 const maxFontSize = 32;
+// 与 layout.css 中 .statusbar #window 的顶部留白保持一致
+const statusbarHeight = 24;
+
+/** @type {{ owner: unknown, theme: import("@codemirror/state").Extension } | null} */
+let fontThemeCache = null;
 
 /** @type {Record<string, string>} */
 const languageLabels = {
@@ -97,8 +102,6 @@ class CodeEditor {
 		/** @type {import("@codemirror/state").Text | undefined} */
 		this.savedDoc = undefined;
 		/** @type {any} */
-		this.fontCompartment = null;
-		/** @type {any} */
 		this.wrapCompartment = null;
 		/** @type {any} */
 		this.editableCompartment = null;
@@ -134,7 +137,6 @@ class CodeEditor {
 				return;
 			}
 			this.modules = { basicSetup, EditorView, keymap, linter, lintGutter, search, openSearchPanel, Compartment, EditorState, Prec, indentUnit, indentWithTab };
-			this.fontCompartment = new Compartment();
 			this.wrapCompartment = new Compartment();
 			this.editableCompartment = new Compartment();
 
@@ -183,7 +185,16 @@ class CodeEditor {
 		}
 
 		// 键盘事件不向游戏层冒泡（加载阶段同样生效）
-		container.addEventListener("keydown", event => event.stopPropagation());
+		container.addEventListener("keydown", event => {
+			event.stopPropagation();
+			if (event.defaultPrevented || event.isComposing) {
+				return;
+			}
+			if ((event.ctrlKey || event.metaKey) && !event.altKey && String(event.key ?? "").toLowerCase() === "s") {
+				event.preventDefault();
+				this.save();
+			}
+		});
 		container.addEventListener("keyup", event => event.stopPropagation());
 
 		const loading = ui.create.div(".editor2-loading", container);
@@ -291,9 +302,11 @@ class CodeEditor {
 		}
 		const vv = window.visualViewport;
 		const left = vv ? vv.offsetLeft : 0;
-		const top = vv ? vv.offsetTop : 0;
+		// 独立浮层脱离了 body，需要自行保留 iOS 嵌入式状态栏的顶部避让
+		const statusbarInset = document.body?.classList.contains("statusbar") ? statusbarHeight : 0;
+		const top = (vv ? vv.offsetTop : 0) + statusbarInset;
 		const width = vv ? vv.width : window.innerWidth;
-		const height = vv ? vv.height : window.innerHeight;
+		const height = Math.max(0, (vv ? vv.height : window.innerHeight) - statusbarInset);
 		this.container.style.left = `${left}px`;
 		this.container.style.top = `${top}px`;
 		this.container.style.width = `${width}px`;
@@ -319,23 +332,30 @@ class CodeEditor {
 	}
 
 	/**
-	 * @param {number} size
+	 * 固定主题只创建一次，字号通过 CSS 自定义属性调整，
+	 * 避免 CodeMirror 的 style-mod 在反复打开或调整字号时持续累积样式表。
 	 * @returns {import("@codemirror/state").Extension}
 	 */
-	fontTheme(size) {
-		const { EditorView } = this.modules;
-		return EditorView.theme({
-			"&": {
-				fontSize: `${size}px`,
-			},
-			".cm-scroller": {
-				fontFamily: 'SFMono-Regular, Consolas, "Liberation Mono", Menlo, "Courier New", monospace',
-				lineHeight: "1.6",
-			},
-			".cm-content": {
-				padding: "6px 0",
-			},
-		});
+	fontTheme() {
+		const EditorView = this.modules.EditorView;
+		if (!fontThemeCache || fontThemeCache.owner !== EditorView) {
+			fontThemeCache = {
+				owner: EditorView,
+				theme: EditorView.theme({
+					"&": {
+						fontSize: "var(--editor2-font-size, 16px)",
+					},
+					".cm-scroller": {
+						fontFamily: 'SFMono-Regular, Consolas, "Liberation Mono", Menlo, "Courier New", monospace',
+						lineHeight: "1.6",
+					},
+					".cm-content": {
+						padding: "6px 0",
+					},
+				}),
+			};
+		}
+		return fontThemeCache.theme;
 	}
 
 	createToolbar() {
@@ -424,7 +444,7 @@ class CodeEditor {
 			search({ top: true }),
 			EditorState.tabSize.of(4),
 			indentUnit.of("\t"),
-			this.fontCompartment.of(this.fontTheme(this.fontSize)),
+			this.fontTheme(),
 			this.wrapCompartment.of(this.wrap ? EditorView.lineWrapping : []),
 			this.editableCompartment.of(EditorView.editable.of(true)),
 			// 保存期间拒绝一切文档变更，避免回调完成时用旧快照关闭窗口而丢失后续输入。
@@ -639,6 +659,7 @@ class CodeEditor {
 	 */
 	createView(extensions) {
 		const { EditorView } = this.modules;
+		this.container?.style.setProperty("--editor2-font-size", `${this.fontSize}px`);
 		const view = new EditorView({
 			doc: this.value,
 			parent: this.body,
@@ -706,8 +727,9 @@ class CodeEditor {
 		if (this.fontSizeUp) {
 			this.fontSizeUp.disabled = this.fontSize >= maxFontSize;
 		}
+		this.container?.style.setProperty("--editor2-font-size", `${this.fontSize}px`);
 		if (this.view) {
-			this.view.dispatch({ effects: this.fontCompartment.reconfigure(this.fontTheme(this.fontSize)) });
+			this.view.requestMeasure();
 		}
 		this.updateStatus();
 	}

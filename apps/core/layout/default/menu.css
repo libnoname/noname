@@ -2094,6 +2094,10 @@ div.popup-container.editor2 > .editor2-loading {
 	background: rgba(0, 0, 0, 0.4);
 }
 
+div.popup-container.editor2 > .editor2-loading-text {
+	position: relative;
+}
+
 div.popup-container.editor2 > .editor2-loading .editor2-button {
 	color: #fff;
 	border-color: rgba(255, 255, 255, 0.5);
