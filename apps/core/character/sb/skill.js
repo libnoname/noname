@@ -6853,60 +6853,123 @@ const skills = {
 	//庞统
 	sblianhuan: {
 		audio: 2,
-		enable: "phaseUse",
+		hiddenCard(player, name) {
+			return name == "tiesuo" && player.hasCard(card => get.suit(card) == "club", "hes");
+		},
+		enable: "chooseToUse",
 		filter(event, player) {
-			const filterCard = lib.skill.sblianhuan.filterCard;
-			if (typeof filterCard !== "function") {
+			if (!player.hasCard(card => get.suit(card) == "club", "hes")) {
 				return false;
 			}
-			return player.hasCards(lib.skill.sblianhuan.position, card => filterCard(card, player));
+			return event.type == "phase" || event.filterCard(get.autoViewAs({ name: "tiesuo" }, "unsure"), player, event);
 		},
-		filterTarget(card, player, target) {
-			if (!ui.selected.cards.length) {
-				return false;
-			}
-			const vcard = get.autoViewAs({ name: "tiesuo" }, [ui.selected.cards[0]]);
-			return player.canUse(vcard, target);
-		},
-		filterCard: (card, player) => get.suit(card) === "club",
-		selectCard: 1,
 		position: "hes",
-		selectTarget() {
-			const card = get.card();
-			if (card === undefined) {
-				return 0;
+		filterCard(card, player, event) {
+			if (!event) {
+				event = _status.event;
 			}
-			/** @type { Select } */
-			const range = [0, 2];
-			game.checkMod(card, _status.event.player, range, "selectTarget", _status.event.player);
-			return range;
+			if (get.suit(card) != "club") {
+				return false;
+			}
+			if (event.type == "phase" && get.position(card) != "s" && player.canRecast(card)) {
+				return true;
+			} else {
+				if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
+					return false;
+				}
+				const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
+				return event._backup.filterCard(cardx, player, event);
+			}
+		},
+		filterTarget(fuck, player, target) {
+			const card = ui.selected.cards[0],
+				event = _status.event,
+				backup = event._backup;
+			if (!card || game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
+				return false;
+			}
+			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
+			return backup.filterCard(cardx, player, event) && backup.filterTarget(cardx, player, target);
+		},
+		selectTarget() {
+			const card = ui.selected.cards[0],
+				event = _status.event,
+				player = event.player,
+				backup = event._backup;
+			let recast = false,
+				use = false;
+			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
+			if (event.type == "phase" && player.canRecast(card)) {
+				recast = true;
+			}
+			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
+				if (backup.filterCard(cardx, player, event)) {
+					use = true;
+				}
+			}
+			if (!use) {
+				return [0, 0];
+			} else {
+				const select = backup.selectTarget(cardx, player);
+				if (recast && select[0] > 0) {
+					select[0] = 0;
+				}
+				return select;
+			}
 		},
 		filterOk() {
-			const card = ui.selected.cards[0];
-			if (!card) {
-				return false;
+			const card = ui.selected.cards[0],
+				event = _status.event,
+				player = event.player,
+				backup = event._backup;
+			const selected = ui.selected.targets.length;
+			let recast = false,
+				use = false;
+			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
+			if (event.type == "phase" && player.canRecast(card)) {
+				recast = true;
 			}
-			if (get.position(card) === "s" && !ui.selected.targets.length) {
-				return false;
+			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
+				if (backup.filterCard(cardx, player, event)) {
+					use = true;
+				}
 			}
-			return true;
+			if (recast && selected == 0) {
+				return true;
+			} else if (use) {
+				const select = backup.selectTarget(cardx, player);
+				if (select[0] <= -1) {
+					return true;
+				}
+				return selected >= select[0] && selected <= select[1];
+			}
 		},
-		check(card) {
+		ai1(card) {
 			return 6 - get.value(card);
 		},
-		prompt() {
-			return "重铸一张♣牌；或将一张♣牌当【铁索连环】使用";
+		ai2(target) {
+			const player = get.player();
+			const card = ui.selected.cards[0],
+				event = _status.event,
+				backup = event._backup;
+			if (!card || game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
+				return 0;
+			}
+			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
+			if (backup.filterCard(cardx, player, event) && backup.filterTarget(cardx, player, target)) {
+				return get.effect(target, { name: "tiesuo" }, player, player);
+			}
+			return 0;
 		},
-		group: ["sblianhuan_add"],
-		multitarget: true,
-		multiline: true,
 		discard: false,
 		lose: false,
 		delay: false,
-		viewAs: {
-			name: "tiesuo",
+		viewAs(cards, player) {
+			return {
+				name: "tiesuo",
+			};
 		},
-		prepare: () => void 0,
+		prepare: () => true,
 		async precontent(event, trigger, player) {
 			const result = event.result;
 			if (!result?.targets?.length) {
@@ -6917,35 +6980,37 @@ const skills = {
 			await player.recast(event.cards);
 		},
 		ai: {
-			order: 7,
-			result: {
-				player: 1,
-				target(player, target) {
-					return lib.card.tiesuo.ai.result.target(player, target);
-				},
+			order(item, player) {
+				if (game.hasPlayer(current => get.effect(current, { name: "tiesuo" }, player, player) > 0) || player.hasCard(card => get.suit(card) == "club" && player.canRecast(card), "h")) {
+					return 8;
+				}
+				return 1;
 			},
+			result: { player: 1 },
 		},
+		group: ["sblianhuan_add"],
 		subSkill: {
 			added: { charlotte: true },
 			add: {
+				audio: "sblianhuan",
 				trigger: { player: "useCard2" },
 				direct: true,
 				filter(event, player) {
-					return !player.hasSkill("sblianhuan_added") && event.targets?.some(target => target.isLinked());
+					return !game.getGlobalHistory("custom", evt => evt.sblianhuan_evts).length && event.targets?.some(target => target.isLinked());
 				},
 				async content(event, trigger, player) {
-					player.addTempSkill("sblianhuan_added");
+					game.getGlobalHistory().custom.push({ sblianhuan_evts: trigger });
 					const info = get.info(trigger.card);
 					if (info.multitarget || info.allowMultiple === false) {
 						return;
 					}
-					const candidates = game.filterPlayer(target => target.isLinked() && !trigger.targets.includes(target) && player.canUse(trigger.card, target));
+					const candidates = game.filterPlayer(target => target.isLinked() && !trigger.targets.includes(target) && lib.filter.targetEnabled2(trigger.card, trigger.player, target));
 					if (!candidates.length) {
 						return;
 					}
 					const result = await player
 						.chooseTarget({
-							prompt: get.prompt("sblianhuan"),
+							prompt: get.prompt(event.name),
 							prompt2: `为${get.translation(trigger.card)}额外指定任意名处于连环状态的角色为目标`,
 							selectTarget: [1, candidates.length],
 							filterTarget: (card, player, target) => get.event().candidates.includes(target),
@@ -6955,8 +7020,9 @@ const skills = {
 						.set("cardx", trigger.card)
 						.forResult();
 					if (result.bool) {
-						player.logSkill("sblianhuan", result.targets);
+						player.logSkill(event.name, result.targets);
 						trigger.targets.addArray(result.targets);
+						game.log(result.targets, "成为了", trigger.card, "的目标");
 					}
 				},
 			},
@@ -6965,7 +7031,6 @@ const skills = {
 	sbniepan: {
 		audio: 2,
 		enable: "chooseToUse",
-		mark: true,
 		skillAnimation: true,
 		limited: true,
 		animationColor: "orange",
@@ -6979,35 +7044,25 @@ const skills = {
 			player.awakenSkill(event.name);
 			await player.discard({ cards: player.getCards("hej") });
 			await player.draw(3);
-			if (player.hp < 3) {
-				await player.recover(3 - player.hp);
-			}
+			await player.recoverTo(3);
 			await player.turnOver(false);
 			await player.link(false);
-			player.addSkill(["sbniepan_fire", "sbniepan_fireSource"]);
+			player.addSkill(event.name + "_effect");
 		},
 		subSkill: {
-			fire: {
+			effect: {
 				audio: "sbniepan",
 				charlotte: true,
-				forced: true,
-				trigger: { player: "damageEnd" },
+				mark: true,
+				intro: { content: "本局游戏造成或受到火焰伤害后摸一张牌" },
+				trigger: {
+					player: "damageEnd",
+					source: "damageSource",
+				},
 				filter(event, player) {
-					return event.nature === "fire";
+					return event.hasNature("fire");
 				},
-				async content(event, trigger, player) {
-					await player.draw();
-				},
-			},
-			fireSource: {
-				audio: "sbniepan",
-				charlotte: true,
 				forced: true,
-				sourceSkill: "sbniepan",
-				trigger: { source: "damageSource" },
-				filter(event, player) {
-					return event.nature === "fire" && event.player !== player;
-				},
 				async content(event, trigger, player) {
 					await player.draw();
 				},

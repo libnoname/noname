@@ -6819,7 +6819,7 @@ const skills = {
 		marktext: "☯",
 		intro: {
 			content(storage, player) {
-				return `当你使用伤害牌指定目标后，你可以${!storage ? "令任意名目标角色下次受到的伤害+1直到你下个回合开始" : "获得一名目标角色的一张牌"}`;
+				return `当你使用伤害牌指定目标后，你可以${!storage ? "令任意名目标角色下次受到的伤害+1直到你下个回合开始" : "获得一名目标角色区域内的一张牌"}`;
 			},
 		},
 		trigger: { player: "useCardToPlayered" },
@@ -6866,7 +6866,7 @@ const skills = {
 				}
 				player.addTempSkill("weifeng_clear", { player: "phaseBegin" });
 			} else {
-				await player.gainPlayerCard({ target: event.targets[0], position: "he", forced: true });
+				await player.gainPlayerCard({ target: event.targets[0], position: "hej", forced: true });
 			}
 		},
 		subSkill: {

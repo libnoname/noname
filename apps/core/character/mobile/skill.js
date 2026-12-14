@@ -17096,23 +17096,23 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			const [card] = event.cards;
+			let noDamage = true;
 			const owner = game.findPlayer(target => trigger.getl(target)?.cards2?.includes(card));
 			await player.gain({ cards: [card], animate: "gain2" });
 			if (player.hasUseTarget(card, undefined, false) && player.getCards("h").includes(card) && get.name(card, player) == "sha") {
 				const next = player.chooseUseTarget({ card, addCount: false, forced: true });
 				const result = await next.forResult();
 				if (
-					result?.bool &&
-					owner?.isIn() &&
 					!game.hasPlayer2(target =>
 						target.hasHistory("damage", evt => {
 							return evt.getParent(3) === next;
 						})
 					)
 				) {
-					await owner.loseHp();
+					noDamage = false;
 				}
-			} else if (owner?.isIn()) {
+			}
+			if (noDamage && owner?.isIn()) {
 				await owner.loseHp();
 			}
 		},
@@ -19102,7 +19102,7 @@ const skills = {
 							["sha", "令其使用一张【杀】并将手牌中【杀】数补至1"],
 							["equip", "将弃牌堆中的一张随机装备牌置入其装备栏"],
 							["shan", "令其将手牌中【闪】数量补至1，你摸一张牌"],
-							["hujia", "令其其获得1点护甲"],
+							["hujia", "令其获得1点护甲"],
 						],
 						"textbutton",
 					],

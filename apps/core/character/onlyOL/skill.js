@@ -1468,7 +1468,7 @@ const skills = {
 					}
 					return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3] }, "unsure"), player, event);
 				});
-				return ui.create.dialog("振赡", [list, "vcard"], "hidden");
+				return ui.create.dialog("赈赡", [list, "vcard"], "hidden");
 			},
 			check(button) {
 				const player = _status.event.player;
@@ -3450,13 +3450,13 @@ const skills = {
 		},
 		selectTarget: [1, Infinity],
 		filterTarget(card, player, target) {
-			return target == player || target.countCards("h") <= target.getHp();
+			return target.countCards("h") <= target.getHp();
 		},
 		multiline: true,
 		multitarget: true,
 		async content(event, trigger, player) {
 			const { targets } = event;
-			await game.asyncDraw(targets.sortBySeat(), target => (player == target ? 2 : 1));
+			await game.asyncDraw([player, ...targets].sortBySeat());
 			const num = targets.length;
 			if (num > 0) {
 				player.addTempSkill(`${event.name}_effect`, { player: "phaseBeforeStart" });
