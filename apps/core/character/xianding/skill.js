@@ -402,12 +402,10 @@ const skills = {
 				i.addSkill("dccaiyun_eff");
 				i.storage["dccaiyun_eff"] = [control, 2];
 			}
-			player
-				.when({ player: "phaseBegin" })
-				.step(() => {
-					player.removeSkill("dccaiyun_eff");
-					target.removeSkill("dccaiyun_eff");
-				});
+			player.when({ player: "phaseBegin" }).step(() => {
+				player.removeSkill("dccaiyun_eff");
+				target.removeSkill("dccaiyun_eff");
+			});
 		},
 		subSkill: {
 			eff: {
@@ -10245,9 +10243,9 @@ const skills = {
 			}
 			player
 				.when("useCardAfter")
-				.filter(evt => evt.card === card)
+				.filter(evt => evt.card === card && evt == trigger)
 				.step(async (event, trigger, player) => {
-					const bool = game.hasPlayer2(current => current.hasHistory("sourceDamage", evt => evt.card === card));
+					const bool = game.hasPlayer2(current => current.hasHistory("sourceDamage", evt => evt.card === card && evt.getParent(2) == trigger));
 					if ((storage && bool) || (!storage && !bool)) {
 						player.tempBanSkill("dcquanshi");
 					}
