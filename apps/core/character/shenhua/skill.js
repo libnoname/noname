@@ -23,7 +23,7 @@ const skills = {
 			if (get.suit(card) != "club") {
 				return false;
 			}
-			if (event.type == "phase" && get.position(card) != "s" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				return true;
 			} else {
 				if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
@@ -51,7 +51,7 @@ const skills = {
 			let recast = false,
 				use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -2995,60 +2995,71 @@ const skills = {
 	nzry_shenshi: {
 		audio: ["nzry_shenshi_11.mp3", "nzry_shenshi_12.mp3"],
 		mark: true,
-		locked: false,
+		intro: {
+			content(storage, player) {
+				return `出牌阶段限一次，你可以${!storage ? "令任意名角色各将手牌摸至5-X张（X为所选角色数）" : "弃置任意名角色各一张牌，然后对其中手牌数唯一最多的角色造成1点伤害"}；`;
+			},
+		},
 		zhuanhuanji: true,
 		marktext: "☯",
+		onChooseToUse(event) {
+			event.targetprompt2.add(target => {
+				if (event.skill !== "nzry_shenshi" || !target.classList.contains("selectable")) {
+					return;
+				}
+				const player = get.player();
+				const storage = player.storage.nzry_shenshi;
+				if (storage) {
+					return;
+				}
+				const num = Math.max(0, 5 - ui.selected.targets.length - target.countCards("h"));
+				return `摸${num}`;
+			});
+		},
 		enable: "phaseUse",
 		usable: 1,
-		async content(event, trigger, player) {
+		filter(event, player) {
+			return game.hasPlayer(target => get.info("nzry_shenshi").filterTarget(void 0, player, target));
+		},
+		filterTarget(card, player, target) {
 			const storage = player.storage.nzry_shenshi;
-			player.changeZhuanhuanji("nzry_shenshi");
-			if (!storage) {
-				const result = await player
-					.chooseTarget({
-						prompt: "审时：令任意名角色各将手牌摸至5-X张（X为所选角色数）",
-						selectTarget: [1, Infinity],
-						ai: target => get.attitude(player, target),
-					})
-					.forResult();
-				const targets = result?.targets ?? [];
-				if (!targets.length) {
-					return;
-				}
+			return !storage || target.hasDiscardableCards(player, "he");
+		},
+		selectTarget: [1, Infinity],
+		async content(event, trigger, player) {
+			const targets = event.targets.sortBySeat();
+			player.changeZhuanhuanji(event.name);
+			if (player.storage[event.name]) {
 				const num = Math.max(0, 5 - targets.length);
-				for (const target of targets.sortBySeat()) {
-					if (target.countCards("h") < num) {
-						await target.drawTo(num);
-					}
-				}
+				await game.asyncDraw(targets, target => {
+					return num - target.countCards("h");
+				});
 			} else {
-				const result = await player
-					.chooseTarget({
-						prompt: "审时：弃置任意名角色各一张牌",
-						selectTarget: [1, Infinity],
-						filterTarget: (card, player, target) => target.countDiscardableCards(player, "he") > 0,
-						ai: target => -get.attitude(player, target),
-					})
-					.forResult();
-				const targets = result?.targets ?? [];
-				if (!targets.length) {
-					return;
-				}
 				for (const target of targets.sortBySeat()) {
 					await player.discardPlayerCard({ target, position: "he", forced: true });
 				}
-				const counts = targets.map(target => target.countCards("h"));
-				const max = Math.max(...counts);
-				const list = targets.filter((target, index) => counts[index] === max);
+				const list = targets.filter(target => target.isMinHandcard(true, current => targets.includes(current)));
 				if (list.length === 1) {
+					player.line(list[0], "green");
 					await list[0].damage({ source: player });
 				}
 			}
 		},
 		ai: {
-			order: 1,
+			order: 3,
 			result: {
-				player: 1,
+				target(player, target) {
+					const storage = player.storage.nzry_shenshi;
+					if (storage) {
+						return -1;
+					}
+					const att = get.attitude(player, target);
+					if (att <= 0) {
+						return 0;
+					}
+					const num = Math.max(0, 5 - ui.selected.targets.length);
+					return num - target.countCards("h");
+				},
 			},
 		},
 	},

@@ -6871,7 +6871,7 @@ const skills = {
 			if (get.suit(card) != "club") {
 				return false;
 			}
-			if (event.type == "phase" && get.position(card) != "s" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				return true;
 			} else {
 				if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
@@ -6899,7 +6899,7 @@ const skills = {
 			let recast = false,
 				use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -6926,7 +6926,7 @@ const skills = {
 			let recast = false,
 				use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -7040,6 +7040,7 @@ const skills = {
 			}
 			return event.type === "phase";
 		},
+		manualConfirm: true,
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
 			await player.discard({ cards: player.getCards("hej") });

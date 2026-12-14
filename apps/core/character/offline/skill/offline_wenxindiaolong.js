@@ -579,12 +579,14 @@ const skills = {
 					[`${get.translation(target)}的手牌`, cards],
 					[["弃置"], ["置于牌堆顶"]],
 				])
-				.set("filterOk", moved => (
-					moved[1]
-						.slice()
-						.concat(moved[2])
-						.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
-				))
+				.set(
+					"filterOk",
+					moved =>
+						moved[1]
+							.slice()
+							.concat(moved[2])
+							.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
+				)
 				.set("filterMove", (from, to, moved) => {
 					if (moved[0].includes(from.link) && moved[1].length + moved[2].length >= 1 && [1, 2].includes(to)) {
 						return false;
@@ -627,9 +629,7 @@ const skills = {
 		onremove: true,
 		trigger: { player: "damageBegin4" },
 		filter(event, player) {
-			return (
-				player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0
-			);
+			return player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1050,9 +1050,7 @@ const skills = {
 							return [1, 1];
 						}
 						let pos = player.hasSkillTag("viewHandcard", null, target, true) ? "hes" : "e";
-						if (
-							target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)
-						) {
+						if (target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)) {
 							return [1, 4];
 						}
 						if (pos === "e") {
@@ -1071,14 +1069,7 @@ const skills = {
 			if (event.getParent().triggeredTargets3.length > 1) {
 				return false;
 			}
-			return (
-				get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") &&
-				_status.currentPhase === event.player &&
-				event.targets &&
-				event.targets.length &&
-				event.player !== player &&
-				game.countPlayer2(current => current.getHistory("damage").length > 0) === 0
-			);
+			return get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") && _status.currentPhase === event.player && event.targets && event.targets.length && event.player !== player && game.countPlayer2(current => current.getHistory("damage").length > 0) === 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1128,13 +1119,16 @@ const skills = {
 				.when("useCardAfter")
 				.filter(evt => evt.getParent() === event.getParent())
 				.step(async (event, trigger, player) => {
-					const targets = game.filterPlayer(current => current.getHistory("lose", evt => {
-						const cards = evt.cards2;
-						if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
-							return false;
-						}
-						return evt.visible;
-					}).length);
+					const targets = game.filterPlayer(
+						current =>
+							current.getHistory("lose", evt => {
+								const cards = evt.cards2;
+								if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
+									return false;
+								}
+								return evt.visible;
+							}).length
+					);
 					if (!targets?.length) {
 						return;
 					}
@@ -1354,7 +1348,7 @@ const skills = {
 			if (get.suit(card) !== get.info("wxdl_huamao").getSuit(player, "huamao_lianhuan")) {
 				return false;
 			}
-			if (event.type === "phase" && get.position(card) !== "s" && player.canRecast(card)) {
+			if (event.type === "phase" && player.canRecast(card, player, true)) {
 				return true;
 			}
 			if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
@@ -1381,7 +1375,7 @@ const skills = {
 			let recast = false;
 			let use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type === "phase" && player.canRecast(card)) {
+			if (event.type === "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -1407,7 +1401,7 @@ const skills = {
 			let recast = false;
 			let use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type === "phase" && player.canRecast(card)) {
+			if (event.type === "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -1616,25 +1610,27 @@ const skills = {
 					}
 				};
 				await Promise.any(
-					humans.map(current => new Promise((resolve, reject) => {
-							if (current.isOnline()) {
-								current.send(send, current, player, eventId);
-								current.wait(solve(resolve, reject));
-							} else {
-								const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
-								const solver = solve(resolve, reject);
-								if (_status.connectMode) {
-									game.me.wait(solver);
-								}
-								return next.forResult().then(result => {
-									if (_status.connectMode && !answer_ok) {
-										game.me.unwait(result, current);
-									} else {
-										solver(result, current);
+					humans.map(
+						current =>
+							new Promise((resolve, reject) => {
+								if (current.isOnline()) {
+									current.send(send, current, player, eventId);
+									current.wait(solve(resolve, reject));
+								} else {
+									const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
+									const solver = solve(resolve, reject);
+									if (_status.connectMode) {
+										game.me.wait(solver);
 									}
-								});
-							}
-						})
+									return next.forResult().then(result => {
+										if (_status.connectMode && !answer_ok) {
+											game.me.unwait(result, current);
+										} else {
+											solver(result, current);
+										}
+									});
+								}
+							})
 					)
 				).catch(() => {});
 				game.broadcastAll("cancel", eventId);

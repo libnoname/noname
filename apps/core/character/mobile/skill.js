@@ -17103,7 +17103,7 @@ const skills = {
 				const next = player.chooseUseTarget({ card, addCount: false, forced: true });
 				const result = await next.forResult();
 				if (
-					!game.hasPlayer2(target =>
+					game.hasPlayer2(target =>
 						target.hasHistory("damage", evt => {
 							return evt.getParent(3) === next;
 						})

@@ -39,7 +39,8 @@ export default {
 						}
 					}
 					return "摸牌";
-				}).forResult();
+				})
+				.forResult();
 			event.result = { bool: control != "cancel2", cost_data: { result: control } };
 		},
 		/**
@@ -3368,7 +3369,7 @@ export default {
 			if (get.suit(card) != "club") {
 				return false;
 			}
-			if (event.type == "phase" && get.position(card) != "s" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				return true;
 			} else {
 				if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
@@ -3396,7 +3397,7 @@ export default {
 			let recast = false,
 				use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card)) {
+			if (event.type == "phase" && player.canRecast(card, player, true)) {
 				recast = true;
 			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
@@ -3936,12 +3937,15 @@ export default {
 				.sortBySeat(player);
 			for (const i of targets) {
 				const aim = list[1 - list.indexOf(i)];
-				const { bool } = await i.chooseBool(get.prompt("gz_hanzhan"), "获得" + get.translation(aim) + "装备区的一张牌").set(
-					"choice",
-					aim.hasCard(card => {
-						return get.value(card, aim) * get.attitude(i, aim) < 0;
-					}, "e")
-				).forResult();
+				const { bool } = await i
+					.chooseBool(get.prompt("gz_hanzhan"), "获得" + get.translation(aim) + "装备区的一张牌")
+					.set(
+						"choice",
+						aim.hasCard(card => {
+							return get.value(card, aim) * get.attitude(i, aim) < 0;
+						}, "e")
+					)
+					.forResult();
 				if (bool) {
 					users.push(i);
 				}
