@@ -2003,7 +2003,7 @@ div.popup-container.editor2 div,
 }
 
 .popup-container.editor > div,
-div.popup-container.editor2 > div {
+div.popup-container.editor2 > .editor-page {
 	width: 80%;
 	height: 90%;
 	position: absolute;
@@ -2015,8 +2015,7 @@ div.popup-container.editor2 > div {
 	overflow: hidden;
 }
 
-.popup-container.editor > div > .editbutton,
-.popup-container.editor2 > div > .editbutton {
+.popup-container.editor > div > .editbutton {
 	font-family: "lishu";
 	font-size: 18px;
 	color: rgb(60, 60, 60);
@@ -2028,19 +2027,16 @@ div.popup-container.editor2 > div {
 	cursor: pointer;
 }
 
-.popup-container.editor > div > .editbutton:not(:first-child),
-.popup-container.editor2 > div > .editbutton:not(:first-child) {
+.popup-container.editor > div > .editbutton:not(:first-child) {
 	position: relative;
 }
 
-.popup-container.editor > div > .editbutton:first-child,
-.popup-container.editor2 > div > .editbutton:first-child {
+.popup-container.editor > div > .editbutton:first-child {
 	left: auto;
 	right: 0;
 }
 
-.popup-container.editor > div > div:last-child,
-.popup-container.editor2 > div > div:last-child {
+.popup-container.editor > div > div:last-child {
 	width: 100%;
 	height: calc(100% - 40px);
 	position: absolute;
@@ -2050,14 +2046,227 @@ div.popup-container.editor2 > div {
 	border-top: 1px solid rgba(0, 0, 0, 0.2);
 }
 
-.popup-container.editor > div > div:last-child > textarea,
-.popup-container.editor2 > div > div:last-child > textarea {
+.popup-container.editor > div > div:last-child > textarea {
 	width: 100%;
 	height: 100%;
 	border: none;
 	margin: 0;
 	padding: 0;
 	resize: none;
+}
+
+/* CodeMirror 6 编辑器弹层 */
+div.popup-container.editor2 {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+/* 编辑器始终挂到 html 下，避免 document.body/system UI 缩放破坏 CodeMirror 的点击坐标计算 */
+div.popup-container.editor2.editor2-detached {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 2147483647;
+	font-family: "STHeiti", "SimHei", "Microsoft JhengHei", "Microsoft YaHei", "WenQuanYi Micro Hei", "Suits", Helvetica, Arial, sans-serif;
+}
+
+div.popup-container.editor2 > .editor-page {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+}
+
+div.popup-container.editor2 > .editor2-loading {
+	display: flex;
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 10;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	width: 100%;
+	height: 100%;
+	font-size: 16px;
+	color: #fff;
+	background: rgba(0, 0, 0, 0.4);
+}
+
+div.popup-container.editor2 > .editor2-loading > .editor2-loading-text {
+	position: relative;
+}
+
+div.popup-container.editor2 > .editor2-loading .editor2-button {
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
+div.popup-container.editor2 > .editor2-loading .editor2-button:hover {
+	background: rgba(255, 255, 255, 0.15);
+}
+
+div.popup-container.editor2 > .editor-page.editor2-fullscreen {
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	border-radius: 0;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-toolbar {
+	display: flex;
+	position: relative;
+	z-index: 2;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 4px;
+	min-height: 40px;
+	padding: 4px 8px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+	background: #f7f7f7;
+}
+
+.popup-container.editor2 .editor2-title {
+	display: block;
+	position: relative;
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-right: auto;
+	padding: 0 6px;
+	font-family: "lishu";
+	font-size: 20px;
+	line-height: 30px;
+	color: rgb(60, 60, 60);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.popup-container.editor2 .editor2-button {
+	flex: 0 0 auto;
+	-webkit-appearance: none;
+	appearance: none;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	padding: 6px 10px;
+	font-family: "lishu", "xinwei", sans-serif;
+	font-size: 18px;
+	line-height: 1;
+	color: rgb(60, 60, 60);
+	text-shadow: none;
+	cursor: pointer;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.popup-container.editor2 .editor2-button:hover {
+	background: rgba(0, 0, 0, 0.06);
+}
+
+.popup-container.editor2 .editor2-button.on {
+	background: rgba(0, 0, 0, 0.1);
+	border-color: rgba(0, 0, 0, 0.2);
+}
+
+.popup-container.editor2 .editor2-button.primary {
+	background: #455a64;
+	color: #fff;
+}
+
+.popup-container.editor2 .editor2-button.primary:hover {
+	background: #37474f;
+}
+
+.popup-container.editor2 .editor2-button:focus-visible {
+	outline: 2px solid #4a90d9;
+	outline-offset: 1px;
+}
+
+.popup-container.editor2 .editor2-button:disabled {
+	opacity: 0.4;
+	cursor: default;
+	background: transparent;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-body {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-body > .cm-editor {
+	height: 100%;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-body .cm-scroller {
+	-webkit-overflow-scrolling: touch;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-error {
+	display: none;
+	position: relative;
+	z-index: 2;
+	flex: 0 0 auto;
+	max-height: 30%;
+	overflow-y: auto;
+	padding: 8px 12px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #b3261e;
+	background: #fdecea;
+	border-top: 1px solid #f5c2c0;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-error.shown {
+	display: block;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-status {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: 0 0 auto;
+	position: relative;
+	z-index: 2;
+	padding: 2px 10px;
+	border-top: 1px solid rgba(0, 0, 0, 0.1);
+	border-radius: 0;
+	font-size: 12px;
+	line-height: 18px;
+	color: #666;
+	background: #fafafa;
+	white-space: nowrap;
+}
+
+.popup-container.editor2 > .editor-page > .editor2-status > div {
+	display: block;
+	position: relative;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+	.popup-container.editor2 .editor2-title {
+		display: none;
+	}
+
+	.popup-container.editor2 > .editor-page > .editor2-toolbar {
+		flex-wrap: wrap;
+		overflow-x: visible;
+		gap: 4px 2px;
+	}
+
+	.popup-container.editor2 .editor2-button {
+		padding: 10px 6px;
+	}
 }
 
 .menubutton.large.new_card,

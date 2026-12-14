@@ -1628,6 +1628,7 @@ export const extensionMenu = function (connectMenu) {
 
 				codeButton.onclick = function () {
 					ui.create.editor({
+						title: "编辑卡牌代码",
 						language: "javascript",
 						value: code,
 						saveInput: result => {
@@ -2023,6 +2024,7 @@ export const extensionMenu = function (connectMenu) {
 				commandline.appendChild(editbutton);
 				editbutton.onclick = function () {
 					ui.create.editor({
+						title: "编辑技能代码",
 						language: "javascript",
 						value: code,
 						saveInput: result => {
@@ -2317,6 +2319,7 @@ export const extensionMenu = function (connectMenu) {
 					page.appendChild(dash);
 					dash.listen(() => {
 						ui.create.editor({
+							title: fullName,
 							language: "javascript",
 							value: page.content[link] || defaultCode,
 							saveInput: result => {
