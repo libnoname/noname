@@ -160,8 +160,11 @@ class CodeEditor {
 			this.syncViewport();
 			return this.view;
 		} catch (error) {
+			const cancelled = this.closed;
 			this.destroy();
-			console.error("编辑器初始化失败", error);
+			if (!cancelled) {
+				throw error;
+			}
 			return undefined;
 		}
 	}

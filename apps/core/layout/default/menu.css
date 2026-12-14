@@ -2094,7 +2094,7 @@ div.popup-container.editor2 > .editor2-loading {
 	background: rgba(0, 0, 0, 0.4);
 }
 
-div.popup-container.editor2 > .editor2-loading-text {
+div.popup-container.editor2 > .editor2-loading > .editor2-loading-text {
 	position: relative;
 }
 
