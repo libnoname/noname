@@ -128,6 +128,7 @@ window.noname_package = {
 		effect_caomaoBJM: "向死存魏",
 		effect_yinzhanBGM: "势魏延饮战",
 		effect_tuishouBGM: "势魏延退守",
+		"music_xiaying.webm": "夏影 (To Atanami)",
 	},
 	font: {
 		xiaozhuan: "方正小篆体",
