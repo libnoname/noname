@@ -33070,10 +33070,11 @@ const skills = {
 				var info = get.info(skill);
 				return info && !info.juexingji && !info.hiddenSkill && !info.zhuSkill && !info.charlotte && !info.limited && !info.dutySkill;
 			});
+			let result;
 			if (list.length == 1) {
-				event._result = { control: list[0] };
+				result = { control: list[0] };
 			} else {
-				event._result = await trigger.player
+				result = await trigger.player
 					.chooseControl(list)
 					.set("prompt", "选择令" + get.translation(player) + "获得一个技能")
 					.set("forceDie", true)
@@ -33101,9 +33102,10 @@ const skills = {
 			if (player.storage.retuogu) {
 				player.removeSkill(player.storage.retuogu);
 			}
-			player.storage.retuogu = event._result.control;
+			if (typeof result?.control == "string") {
+			player.storage.retuogu = result.control;
 			player.markSkill("retuogu");
-			player.addSkills(event._result.control);
+			player.addSkills(result.control);
 			game.broadcastAll(function (skill) {
 				var list = [skill];
 				game.expandSkills(list);
@@ -33117,7 +33119,8 @@ const skills = {
 					}
 					info.audioname2.caoshuang = "tuogu";
 				}
-			}, event._result.control);
+			}, result.control);
+		}
 		},
 		mark: true,
 		intro: { content: "当前托孤技能：$" },
@@ -33138,6 +33141,7 @@ const skills = {
 					}
 					return get.buttonValue(card);
 				})
+				.set("target", trigger.player)
 				.forResult();
 			if (result.bool) {
 				player.logSkill("shanzhuan", trigger.player);
@@ -33160,7 +33164,7 @@ const skills = {
 				frequent: true,
 				prompt: "是否发动【擅专】摸一张牌？",
 				filter(event, player) {
-					return !player.getHistory("sourceDamage").length;
+					return !player.hasHistory("sourceDamage");
 				},
 				async content(event, trigger, player) {
 					player.draw();
