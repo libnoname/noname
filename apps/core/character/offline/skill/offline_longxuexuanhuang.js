@@ -109,32 +109,29 @@ const skills = {
 		logTarget: "target",
 		async content(event, trigger, player) {
 			const target = event.targets[0];
-			let result,
-				stop = true;
-			const cards = [];
+			let result;
+			const cardsList = [];
 			if (player.hasDiscardableCards(player, "he")) {
 				result = await player.chooseToDiscard({ forced: true, position: "he" }).forResult();
 				if (result?.bool && result.cards?.length) {
-					cards.addArray(result.cards);
-					stop = false;
+					cardsList.push(result.cards);
 				}
 			}
 			let num = player == _status.currentPhase ? 1 : 2;
 			if (target.hasCards("he")) {
 				result = await player.discardPlayerCard({ forced: true, target, position: "he", selectButton: num }).forResult();
 				if (result?.bool && result.links?.length) {
-					cards.addArray(result.links);
-					stop = false;
+					cardsList.push(result.links);
 				}
 			}
-			if (cards.length > 1 && !stop) {
-				const types = cards.map(card => get.type2(card));
-				const typesx = types.toUniqued();
-				if (typesx.length < types.length) {
+			if (cardsList.length > 1) {
+				const typesList = cardsList.map(cards => cards.map(card => get.type(card)));
+				const [big, small] = typesList[0].length > typesList[1].length ? typesList : typesList.reverse();
+				if (big.some(type => small.includes(type))) {
 					trigger.getParent().baseDamage ??= 1;
 					trigger.getParent().baseDamage++;
 				}
-				if (typesx.length !== 1) {
+				if (big.some(type => !small.includes(type))) {
 					await player.draw(2);
 				}
 			}
