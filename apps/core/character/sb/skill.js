@@ -6996,10 +6996,10 @@ const skills = {
 				trigger: { player: "useCard2" },
 				direct: true,
 				filter(event, player) {
-					return !game.getGlobalHistory("custom", evt => evt.sblianhuan_evts).length && event.targets?.some(target => target.isLinked());
+					return !player.hasSkill("sblianhuan_added") && event.targets?.some(target => target.isLinked());
 				},
 				async content(event, trigger, player) {
-					game.getGlobalHistory().custom.push({ sblianhuan_evts: trigger });
+					player.addTempSkill("sblianhuan_added");
 					const info = get.info(trigger.card);
 					if (info.multitarget || info.allowMultiple === false) {
 						return;
