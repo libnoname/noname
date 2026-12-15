@@ -698,7 +698,7 @@ const skills = {
 				if (evt.name == "lose" && evt.player != player && evt.position === ui.discardPile) {
 					cards.addArray(evt.cards);
 				} else if (evt.name == "cardsDiscard") {
-					for (const current of game.filterPlayer()) {
+					for (const current of game.filterPlayer2()) {
 						if (current != player) {
 							cards.addArray(evt.getd(current, "cards2"));
 						}
