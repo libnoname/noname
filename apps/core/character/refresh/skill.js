@@ -5320,7 +5320,7 @@ const skills = {
 				var selectedColor = get.color(result.cards[0], player);
 				var color = get.translation(selectedColor);
 				result = await player
-					.chooseTarget(true, "选择【潜袭】的目标", "令其本回合不能使用或打出" + color + "牌，且" + color + "防具失效，且回复体力时，你摸两张牌", function (card, player, target) {
+					.chooseTarget(true, "选择【潜袭】的目标", "令其本回合不能使用或打出" + color + "手牌，且" + color + "防具失效，且回复体力时，你摸两张牌", function (card, player, target) {
 						return target != player && get.distance(player, target) <= 1;
 					})
 					.set("ai", function (target) {

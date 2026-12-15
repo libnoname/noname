@@ -2643,6 +2643,7 @@ const skills = {
 		},
 	},
 	jiexun: {
+		intro: { content: "已经发动过了#次" },
 		audio: 2,
 		trigger: { player: "phaseJieshuBegin" },
 		onremove: true,
@@ -5958,9 +5959,21 @@ const skills = {
 				}
 				return;
 			}
-			trigger.getParent()[event.name] ??= [];
-			trigger.getParent()[event.name].add(trigger.target);
-			player.addTempSkill("reqingxi_damage");
+			if (trigger.card.name == "sha") {
+				const map = trigger.customArgs;
+				const id = trigger.target.playerid;
+				if (id) {
+					map[id] ??= {};
+					if (typeof map[id].extraDamage != "number") {
+						map[id].extraDamage = 0;
+					}
+					map[id].extraDamage++;
+				}
+			} else {
+				trigger.getParent()[event.name] ??= [];
+				trigger.getParent()[event.name].add(trigger.target);
+				player.addTempSkill("reqingxi_damage");
+			}
 			result = await player
 				.judge({
 					judge(card) {
@@ -5982,7 +5995,7 @@ const skills = {
 			damage: {
 				charlotte: true,
 				trigger: {
-					source: "damageBegin1",
+					global: "damageBegin3",
 				},
 				filter(event, player) {
 					return event.player !== player && event.notLink() && event.getParent(2)?.["reqingxi"]?.includes(event.player);
