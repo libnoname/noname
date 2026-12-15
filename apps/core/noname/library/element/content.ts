@@ -3340,15 +3340,9 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 			};
 
 			// 虚拟装备节点的 destroyed 可能是包装函数，原判定保存在 _destroyed_Virtua。
-			if (card._destroyed_Virtua != null) {
-				return evaluate(card._destroyed_Virtua) === true;
-			}
-			const result = evaluate(card.destroyed);
-			if (result !== undefined) {
-				return result === true;
-			}
-			const destroy = get.info(card[card.cardSymbol], false).destroy;
-			return destroy !== card.destroyed && evaluate(destroy) === true;
+			const wrapped = typeof card.destroyed === "function" && card.destroyed === card._destroyed_VirtuaWrapper;
+			const destroy = wrapped ? card._destroyed_Virtua : card.destroyed;
+			return evaluate(destroy === undefined ? get.info(card[card.cardSymbol], false).destroy : destroy) === true;
 		};
 
 		for (const card of cards[1]) {
@@ -3357,6 +3351,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 				continue;
 			}
 			if (shouldDestroy(card, player)) {
+				card.selfDestroy(event);
 				continue;
 			}
 			await player.equip(vcard);
@@ -3367,6 +3362,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 				continue;
 			}
 			if (shouldDestroy(card, target)) {
+				card.selfDestroy(event);
 				continue;
 			}
 			await target.equip(vcard);
