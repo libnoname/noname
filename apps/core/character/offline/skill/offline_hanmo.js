@@ -864,7 +864,7 @@ const skills = {
 			if (_status.currentPhase !== player || !get.discarded().length) {
 				return false;
 			}
-			return event.card.name === "sha" && event.card.hasNature();
+			return event.card.name === "sha" && event.card.hasNature("linked");
 		},
 		forced: true,
 		async content(event, trigger, player) {
