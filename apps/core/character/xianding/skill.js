@@ -39,8 +39,8 @@ const skills = {
 			const result = await player
 				.chooseBool({
 					prompt: `溃叛：你可令你与${get.translation(targets)}各失去1点体力`,
-					ai: () => get.event().goon,
-					goon: targets.reduce((sum, target) => sum + get.effect(target, { name: "losehp" }, player, player), 0),
+					ai: () => get.event().goon > 0,
+					goon: targets.concat([player]).reduce((sum, target) => sum + get.effect(target, { name: "losehp" }, player, player), 0),
 				})
 				.forResult();
 			if (result?.bool) {
@@ -81,6 +81,7 @@ const skills = {
 						gains = gains.filter(i => i.canUse(card, target, false, false)).sortBySeat();
 						if (!gains.length) return;
 						await game.doAsyncInOrder(gains, async use => {
+							if (!target.isIn()) return;
 							const result2 = await use
 								.chooseBool({
 									prompt: `溃叛：是否对${get.translation(target)}视为使用【${get.translation(card)}】`,
@@ -201,7 +202,7 @@ const skills = {
 						await player.discard({ cards: result.cards });
 						player.logSkill(event.name, targets);
 						await game.asyncDraw(targets, result.cards.length);
-						player.setStorage(event.name + "_effect", targets, true);
+						player.setStorage(event.name, targets, true);
 					}
 				},
 			},
