@@ -9485,7 +9485,7 @@ const skills = {
 		audio: 2,
 		trigger: { global: "damageBegin4" },
 		filter(event, player) {
-			return player !== event.player && player.countCards("he") >= Math.max(1, player.hp);
+			return player !== event.player && player.countCards("he") >= Math.max(1, player.getHp());
 		},
 		round: 1,
 		async cost(event, trigger, player) {
@@ -9536,7 +9536,8 @@ const skills = {
 		forced: true,
 		async content(event, trigger, player) {
 			const cards = [];
-			for (const type of ["basic", "trick", "equip"]) {
+			const types = lib.inpile.map(name => get.type2(name, false)).toUniqued();
+			for (const type of types) {
 				const card = get.cardPile2(card => get.type2(card, false) === type);
 				if (card) {
 					cards.push(card);
@@ -9556,6 +9557,7 @@ const skills = {
 					position: "he",
 					selectCard: num,
 					forced: true,
+					allowChooseAll: true,
 				});
 			}
 		},
@@ -9563,7 +9565,6 @@ const skills = {
 		subSkill: {
 			lose: {
 				audio: "tianyin",
-				charlotte: true,
 				forced: true,
 				trigger: {
 					player: "loseAfter",
