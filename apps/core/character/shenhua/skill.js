@@ -16,6 +16,9 @@ const skills = {
 			return event.type == "phase" || event.filterCard(get.autoViewAs({ name: "tiesuo" }, "unsure"), player, event);
 		},
 		position: "hs",
+		canRecast(card, player, event) {
+			return event.type === "phase" && get.position(card) === "h" && player.canRecast(card);
+		},
 		filterCard(card, player, event) {
 			if (!event) {
 				event = _status.event;
@@ -23,7 +26,7 @@ const skills = {
 			if (get.suit(card) != "club") {
 				return false;
 			}
-			if (event.type == "phase" && player.canRecast(card, player, true)) {
+			if (get.info("lianhuan").canRecast(card, player, event)) {
 				return true;
 			} else {
 				if (game.checkMod(card, player, "unchanged", "cardEnabled2", player) === false) {
@@ -48,12 +51,8 @@ const skills = {
 				event = _status.event,
 				player = event.player,
 				backup = event._backup;
-			let recast = false,
-				use = false;
+			let use = false;
 			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card, player, true)) {
-				recast = true;
-			}
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
 				if (backup.filterCard(cardx, player, event)) {
 					use = true;
@@ -63,7 +62,7 @@ const skills = {
 				return [0, 0];
 			} else {
 				const select = backup.selectTarget(cardx, player);
-				if (recast && select[0] > 0) {
+				if (select[0] > 0 && get.info("lianhuan").canRecast(card, player, event)) {
 					select[0] = 0;
 				}
 				return select;
@@ -75,20 +74,17 @@ const skills = {
 				player = event.player,
 				backup = event._backup;
 			const selected = ui.selected.targets.length;
-			let recast = false,
-				use = false;
-			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
-			if (event.type == "phase" && player.canRecast(card)) {
-				recast = true;
+			if (selected === 0) {
+				return get.info("lianhuan").canRecast(card, player, event);
 			}
+			let use = false;
+			const cardx = get.autoViewAs({ name: "tiesuo" }, [card]);
 			if (card && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false) {
 				if (backup.filterCard(cardx, player, event)) {
 					use = true;
 				}
 			}
-			if (recast && selected == 0) {
-				return true;
-			} else if (use) {
+			if (use) {
 				const select = backup.selectTarget(cardx, player);
 				if (select[0] <= -1) {
 					return true;
