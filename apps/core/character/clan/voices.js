@@ -1,4 +1,11 @@
 export default {
+	"#clankuanqu1": "敬我几分薄面，还你一个人情。",
+	"#clankuanqu2": "谅你拳拳款曲，留你一个全尸。",
+	"#clananliu1": "两帜旌旗明眼，暗里无数刀锋。",
+	"#clananliu2": "大江奔涌入海，下接三千暗流。",
+	"#clanzelie_clan_lutan1": "湖上川泽，藏尽多少英烈尸骨。",
+	"#clanzelie_clan_lutan2": "润泽无声，虚名留与后世评说。",
+	"#clan_lutan:die": "一生大业，终散入江湖……",
 	"#clanfenjian1": "削毛竹为剑，君子刚韧有襟怀。",
 	"#clanfenjian2": "铸紫金为剑，君子守正而藏锋。",
 	"#clandongxu1": "吾常佩剑有三，今方示其一。",
