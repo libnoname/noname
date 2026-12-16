@@ -45,7 +45,7 @@ window.noname_character_replace = {
 	caoxiu: ["caoxiu", "ol_caoxiu", "re_caoxiu", "xin_caoxiu", "tw_caoxiu", "old_caoxiu"],
 	caoxing: ["caoxing", "mb_caoxing"],
 	caoying: ["caoying", "scl_caoying"],
-	caozhang: ["caozhang", "ol_caozhang", "re_caozhang", "xin_caozhang"],
+	caozhang: ["caozhang", "ol_caozhang", "re_caozhang", "xin_caozhang", "v_caozhang"],
 	caozhen: ["caozhen", "re_caozhen", "xin_caozhen", "pot_caozhen", "old_caozhen", "std_caozhen"],
 	caozhi: ["caozhi", "ol_caozhi", "dc_caozhi", "yue_caozhi", "re_caozhi", "mb_caozhi", "huan_caozhi", "ps_caozhi", "wxdl_caozhi"],
 	cenhun: ["cenhun", "shi_cenhun", "std_cenhun"],
