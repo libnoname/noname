@@ -1,4 +1,5 @@
 export default {
+	sunhe: "位废南鲁",
 	dc_wangyuanji: "素业谦冲",
 	cuizhi: "烈烛烬明",
 	luwenyi: "卷中避世",

@@ -1814,10 +1814,9 @@ const skills = {
 	//曼巴
 	//关羽
 	sxrmhanguo: {
-		audio: 2,
-		trigger: {
-			global: "roundStart",
-		},
+		audio: 3,
+		logAudio: () => 2,
+		trigger: { global: "roundStart" },
 		filter(event, player) {
 			const targets = get.info("sxrmhanguo").getSelected(player);
 			return game.hasPlayer(current => !targets.includes(current));
@@ -1873,9 +1872,8 @@ const skills = {
 			effect: {
 				charlotte: true,
 				audio: "sxrmhanguo",
-				trigger: {
-					source: "damageSource",
-				},
+				logAudio: () => ["sxrmhanguo3.mp3"],
+				trigger: { source: "damageSource" },
 				filter(event, player) {
 					if (event.card?.name != "sha" || !event.player?.isIn()) {
 						return false;
@@ -2024,9 +2022,7 @@ const skills = {
 	},
 	sxrmweiwo: {
 		audio: 2,
-		trigger: {
-			player: "phaseJieshuBegin",
-		},
+		trigger: { player: "phaseJieshuBegin" },
 		limited: true,
 		skillAnimation: true,
 		animationColor: "fire",
@@ -2054,7 +2050,7 @@ const skills = {
 					},
 				})
 				.forResult();
-			if (result.bool) {
+			if (result?.bool && result.targets?.length && result.links?.length) {
 				event.result = {
 					bool: true,
 					targets: result.targets,
@@ -2286,10 +2282,8 @@ const skills = {
 				}
 			},
 		},
-		audio: "wushen",
-		trigger: {
-			player: "useCard",
-		},
+		audio: 2,
+		trigger: { player: "useCard" },
 		forced: true,
 		filter(event, player) {
 			return !event.audioed && event.card.name == "sha" && get.suit(event.card) == "heart";

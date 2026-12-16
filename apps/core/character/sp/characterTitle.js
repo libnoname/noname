@@ -1,14 +1,16 @@
 export default {
+	ol_xushao: "舆渊评龙",
 	tangtang: "伊侍佐佑",
-	//wangai: "",
-	//ol_huangfusong: "",
+	wangai: "流水行云",
+	ol_huangfusong: "汤雪折枯",
 	ol_caojinyu: "春秋盈昃",
-	//pangji: "",
+	pangji: "妄画蛇足",
 	ol_dongguiren: "衣雪宫柳",
 	ol_liuye: "算谋励樑",
 	ol_cuiyan: "时乎时乎",
 	//ol_yangfeng: "忠勇半途", //暂无称号
-	//ol_caizhenji: "舍心顾复", //暂无称号
+	ol_caizhenji: "半翳春晖",
+	ol_sunhanhua: "不羁尘",
 	sunyuan: "仗钺临戎", //暂无称号
 	ol_lvlingqi: "红袖仗钺",
 	zhangren: "索命神射",

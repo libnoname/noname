@@ -1,10 +1,10 @@
 export default {
-	//ol_zhonghui: "",
+	ol_zhonghui: "登岭峨眉",
 	ol_shen_huangzhong: "血刃斩穹",
 	ol_sb_zhurong: "见放崇山",
 	ol_sb_zhouyu: "雅量之魁英",
 	ol_bulianshi: "无冕之后",
-	//ol_liufeng: "",
+	ol_liufeng: "申生之忿",
 	ol_quancong: "其时声明",
 	ol_caoxiu: "千里骐骥",
 	ol_guanping: "威灵显化",

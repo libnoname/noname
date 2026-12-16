@@ -1,4 +1,10 @@
 const characters = {
+	v_caozhang: {
+		sex: "male",
+		group: "wei",
+		hp: 5,
+		skills: ["dckuipan", "dcningpao"],
+	},
 	dc_wangyuanji: {
 		sex: "female",
 		group: "wei",
