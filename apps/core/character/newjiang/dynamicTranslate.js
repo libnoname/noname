@@ -41,14 +41,14 @@ const dynamicTranslates = {
 	},
 	xianmou(player) {
 		const bool = player.storage.xianmou;
-		let yang = `观看牌堆顶五张牌并获得至多X张牌，若未获得X张牌则获得${get.poptip("new_reyiji")}直到再发动此项`,
-			yin = "观看一名角色手牌并弃置其中至多X张牌，若弃置X张牌则你进行一次【闪电】判定";
+		let yang = `观看牌堆顶五张牌并获得至多X张牌，若未全部获得观看的牌则获得${get.poptip("new_reyiji")}直到再发动此项`,
+			yin = "观看一名角色手牌并弃置其至多X张牌，若其没有手牌则你进行一次【闪电】判定";
 		if (bool) {
 			yin = `<span class='bluetext'>${yin}</span>`;
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技。①游戏开始时，你可以转换此技能状态；②你失去过牌的回合结束时，你可以：",
+		let start = "转换技，①游戏开始时，你可以转换此技能状态；②你失去过牌的回合结束时，你可以：",
 			end = "（X为你本回合失去牌数）。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},

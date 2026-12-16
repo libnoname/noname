@@ -472,7 +472,7 @@ const characters = {
 	dc_zhushuo: {
 		sex: "male",
 		group: "wei",
-		hp: 4,
+		hp: 5,
 		skills: ["dczsshuhe", "dcjilie"],
 	},
 	v_caopi: {
@@ -498,7 +498,7 @@ const characters = {
 	dc_sb_liuxie: {
 		sex: "male",
 		group: "qun",
-		hp: 3,
+		hp: 4,
 		skills: ["dcsbzhanban", "dcsbchensheng", "dcsbtiancheng"],
 		isZhugong: true,
 	},
