@@ -6275,43 +6275,11 @@ const skills = {
 	},
 	//王凌
 	xingqi: {
-		audio: 2,
-		enable: "phaseUse",
-		usable: 1,
-		mark: true,
-		marktext: "备",
-		intro: {
-			content: "$",
-			onunmark(storage, player) {
-				delete player.storage.xingqi;
-			},
-		},
-		group: "xingqi_record",
 		countSha(player, phase) {
 			return player.countHistory("useCard", evt => evt.card.name === "sha" && evt.addCount !== false && evt.getParent(phase.name) === phase);
 		},
-		async content(event, trigger, player) {
-			const phase = trigger?.name === "phaseZhunbei" ? trigger : event.getParent("phaseUse");
-			const beishui = lib.skill.xingqi.countSha(player, phase) >= player.getCardUsable("sha", true);
-			const controls = ["选项一", "选项二"];
-			const choiceList = ["随机获得2个未拥有的“备”", "移去1个“备”，从牌堆中获得一张同名牌"];
-			if (beishui) {
-				controls.push("背水");
-				choiceList.push("背水：依次执行上述两项，然后令你于此阶段使用【杀】的次数+1");
-			}
-			const result = await player
-				.chooseControl({
-					controls,
-					choiceList,
-					prompt: "星启：请选择一项",
-					ai: () => (controls.includes("背水") ? "背水" : "选项一"),
-				})
-				.forResult();
-			const choice = result?.control;
-			if (!choice) {
-				return;
-			}
-			if (choice === "选项一" || choice === "背水") {
+		async choices(trigger, player, control) {
+			if (["选项一", "背水！"].includes(control)) {
 				const names = get
 					.inpileVCardList(info => !player.getStorage("xingqi").includes(info[2]))
 					.map(info => info[2])
@@ -6322,16 +6290,20 @@ const skills = {
 					game.log(player, "获得了一个", `#g【备(${get.translation(name)})】`);
 				}
 			}
-			if (choice === "选项二" || choice === "背水") {
-				const list = player.getStorage("xingqi").filter(name => get.cardPile2(card => card.name === name));
+			if (["选项二", "背水！"].includes(control)) {
+				const list = player.getStorage("xingqi");
 				if (list.length) {
-					const resultx = await player
+					const result = await player
 						.chooseButton({
-							createDialog: ["星启：移去一个“备”", [list.map(name => ["", "", name]), "vcard"]],
+							createDialog: ["星启：移去1个“备”并从牌堆中获得一张同名牌", [list.map(name => [get.type(name), "", name]), "vcard"]],
 							forced: true,
 						})
+						.set("ai", button => {
+							const player = get.player();
+							return player.getUseValue({ name: button.link[2] });
+						})
 						.forResult();
-					const name = resultx?.links?.[0]?.[2];
+					const name = result?.links?.[0]?.[2];
 					if (name) {
 						player.unmarkAuto("xingqi", [name]);
 						game.log(player, "移去了一个", `#g【备(${get.translation(name)})】`);
@@ -6342,52 +6314,149 @@ const skills = {
 					}
 				}
 			}
-			if (choice === "背水") {
-				player.addTempSkill("xingqi_beishui", { player: `${phase.name}After` });
-				player.addMark("xingqi_beishui", 1, false);
+			if (control === "背水！") {
+				const phase = !trigger ? "phaseUse" : "phaseZhunbei";
+				player.addTempSkill("xingqi_effect", { player: `${phase}After` });
+				player.addMark("xingqi_effect", 1, false);
 			}
 		},
+		audio: 2,
+		marktext: "备",
+		intro: { content: "已获得牌名：$" },
+		onremove: true,
+		onChooseToUse(event) {
+			if (!game.online) {
+				const player = event.player;
+				const beishui = lib.skill.xingqi.countSha(player, event.getParent("phaseUse")) >= player.getCardUsable("sha", true);
+				event.set("xingqi_beishui", beishui);
+			}
+		},
+		enable: "phaseUse",
+		usable: 1,
+		chooseButton: {
+			dialog(event, player) {
+				const dialog = ui.create.dialog("星启：你可以选择一项", "hidden");
+				const choiceList = ["随机获得2个未拥有的“备”"];
+				if (player.getStorage("xingqi").length > 0) {
+					choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
+				}
+				if (event.xingqi_beishui) {
+					choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
+				}
+				dialog.add([choiceList.map((str, i) => `选项${get.cnNumber(i + 1, true)}：${str}`), "textbutton"]);
+				return dialog;
+			},
+			chooseControl(event, player) {
+				const controls = ["选项一"];
+				const choiceList = ["随机获得2个未拥有的“备”"];
+				if (player.getStorage("xingqi").length > 0) {
+					controls.push("选项二");
+					choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
+				}
+				if (event.xingqi_beishui) {
+					controls.push("背水！");
+					choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
+				}
+				controls.push("cancel2");
+				return {
+					controls,
+					choiceList,
+				};
+			},
+			check(event, player) {
+				const controls = get.event().controls.slice();
+				if (controls.includes("背水！")) {
+					return 2;
+				}
+				if (controls.includes("选项二") && player.getStorage("xingqi").length > 2) {
+					return 1;
+				}
+				return 0;
+			},
+			backup(result, player) {
+				return {
+					control: result.control,
+					audio: "xingqi",
+					filterCard: () => false,
+					selectCard: -1,
+					async content(event, trigger, player) {
+						const control = lib.skill.xingqi_backup.control;
+						await lib.skill.xingqi.choices(trigger, player, control);
+					},
+				};
+			},
+			prompt(result, player) {
+				const list = ["随机获得2个未拥有的“备”", "移去1个“备”，从牌堆中获得一张同名牌", "背水！随机获得2个未拥有的“备”，移去1个“备”，从牌堆中获得一张同名牌，然后令你于此阶段使用【杀】的次数上限+1"];
+				return "###星启###你可以" + list[result.index];
+			},
+		},
 		ai: {
-			order: 2,
+			order: 7,
 			result: { player: 1 },
 		},
-	},
-	xingqi_record: {
-		audio: "xingqi",
-		charlotte: true,
-		sourceSkill: "xingqi",
-		trigger: { player: "useCard" },
-		forced: true,
-		locked: false,
-		filter(event, player) {
-			return get.type(event.card, null, false) !== "delay" && !player.getStorage("xingqi").includes(event.card.name);
-		},
-		async content(event, trigger, player) {
-			player.markAuto("xingqi", [trigger.card.name]);
-			game.log(player, "获得了一个", `#g【备(${get.translation(trigger.card.name)})】`);
-		},
-	},
-	xingqi_extra: {
-		audio: "xingqi",
-		charlotte: true,
-		trigger: { player: "phaseZhunbei" },
-		filter(event, player) {
-			return player.hasSkill("xingqi");
-		},
-		prompt: "是否在准备阶段发动【星启】？",
-		check: () => true,
-		async content(event, trigger, player) {
-			await lib.skill.xingqi.content(event, trigger, player);
-		},
-	},
-	xingqi_beishui: {
-		charlotte: true,
-		onremove: true,
-		mod: {
-			cardUsable(card, player, num) {
-				if (card.name === "sha") {
-					return num + player.countMark("xingqi_beishui");
-				}
+		group: ["xingqi_record", "xingqi_extra"],
+		subSkill: {
+			backup: {},
+			effect: {
+				charlotte: true,
+				onremove: true,
+				intro: { content: "本阶段使用【杀】的次数上限+1" },
+				mod: {
+					cardUsable(card, player, num) {
+						if (card.name === "sha") {
+							return num + player.countMark("xingqi_effect");
+						}
+					},
+				},
+			},
+			record: {
+				audio: "xingqi",
+				trigger: { player: "useCard" },
+				forced: true,
+				locked: false,
+				filter(event, player) {
+					return get.type(event.card, null, false) !== "delay" && !player.getStorage("xingqi").includes(event.card.name);
+				},
+				async content(event, trigger, player) {
+					player.markAuto("xingqi", [trigger.card.name]);
+					game.log(player, "获得了一个", `#g【备(${get.translation(trigger.card.name)})】`);
+				},
+			},
+			extra: {
+				audio: "xingqi",
+				trigger: { player: "phaseZhunbei" },
+				filter(event, player) {
+					return player.storage.xingqi_extra;
+				},
+				async cost(event, trigger, player) {
+					const beishui = lib.skill.xingqi.countSha(player, trigger) >= player.getCardUsable("sha", true);
+					const controls = ["选项一"];
+					const choiceList = ["随机获得2个未拥有的“备”"];
+					if (player.getStorage("xingqi").length > 0) {
+						controls.push("选项二");
+						choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
+					}
+					if (beishui) {
+						controls.push("背水");
+						choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
+					}
+					controls.push("cancel2");
+					const result = await player
+						.chooseControl({
+							controls,
+							choiceList,
+							prompt: "星启：你可以选择一项",
+							ai: () => (controls.includes("背水") ? "背水" : "选项一"),
+						})
+						.forResult();
+					event.result = {
+						bool: result.control != "cancel2",
+						cost_data: result.control,
+					};
+				},
+				async content(event, trigger, player) {
+					await lib.skill.xingqi.choices(trigger, player, event.cost_data);
+				},
 			},
 		},
 	},
@@ -6402,15 +6471,9 @@ const skills = {
 			return lib.skill.xingqi.countSha(player, event) < player.getCardUsable("sha", true);
 		},
 		async content(event, trigger, player) {
+			player.setStorage("xingqi", [], true);
 			game.log(player, "移去了所有", "#g【备】");
-			player.unmarkSkill("xingqi");
-			if (player.hasSkill("mibei") && !player.awakenedSkills.includes("mibei")) {
-				player.awakenSkill("mibei");
-				game.log(player, "使命失败");
-				await player.loseMaxHp();
-				player.addSkill("xingqi_extra");
-				game.log(player, "可以于准备阶段发动", "#g【星启】");
-			}
+			await event.trigger("xingqiFail");
 		},
 		ai: {
 			neg: true,
@@ -6442,7 +6505,7 @@ const skills = {
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
 			game.log(player, "成功完成使命");
-			const types = ["basic", "equip", "trick"];
+			const types = player.getStorage("xingqi");
 			const cards = [];
 			for (const type of types) {
 				const card = get.cardPile2(card => get.type2(card) === type);
@@ -6453,104 +6516,143 @@ const skills = {
 			if (cards.length) {
 				await player.gain({ cards, animate: "gain2" });
 			}
-			player.addSkills("xinmouli");
+			await player.addSkills("xinmouli");
 		},
-		ai: {
-			combo: "xingqi",
-		},
+		ai: { combo: "xingqi" },
 		derivation: "xinmouli",
+		group: "mibei_fail",
+		subSkill: {
+			fail: {
+				audio: "mibei",
+				trigger: { player: "xingqiFail" },
+				filter(event, player) {
+					return event.name === "xinzifu";
+				},
+				forced: true,
+				locked: false,
+				logAudio: () => 2,
+				async content(event, trigger, player) {
+					player.awakenSkill("mibei");
+					game.log(player, "使命失败");
+					await player.loseMaxHp();
+					player.storage.xingqi_extra = true;
+					game.log(player, "可以于准备阶段发动", "#g【星启】");
+				},
+			},
+		},
 	},
 	xinmouli: {
 		audio: "mouli",
 		enable: "phaseUse",
 		usable: 1,
-		onChooseToUse(event) {
-			if (!game.online) {
-				event.set(
-					"xinmouliAvailable",
-					event.player.getStorage("xingqi").some(name => get.cardPile2(card => card.name === name))
-				);
-			}
-		},
-		filter(event) {
-			return event.xinmouliAvailable;
+		filter(event, player) {
+			return player.getStorage("xingqi").length > 0;
 		},
 		filterTarget: true,
-		async content(event, trigger, player) {
-			const { target } = event;
-			player.storage.xinmouli = target;
-			const list = player.getStorage("xingqi").filter(name => get.cardPile2(card => card.name === name));
-			const result = await player
-				.chooseButton({
-					createDialog: ["谋立：选择移去一个“备”", [list.map(name => ["", "", name]), "vcard"]],
-					forced: true,
-				})
-				.forResult();
-			const name = result?.links?.[0]?.[2];
-			if (!name) {
-				return;
-			}
-			player.unmarkAuto("xingqi", [name]);
-			game.log(player, "移去了一个", `#g【备(${get.translation(name)})】`);
-			const card = get.cardPile2(card => card.name === name);
-			if (card) {
-				await target.gain({ cards: [card], animate: "gain2" });
-			}
+		chooseButton: {
+			dialog(event, player) {
+				const name = get.translation(event.result.targets[0]);
+				const list = player.getStorage("xingqi");
+				const dialog = ui.create.dialog(`谋立：请选择要令${name}获得的牌`, [list.map(name => [get.type(name), "", name]), "vcard"], "hidden");
+				return dialog;
+			},
+			check(button) {
+				const player = get.player();
+				const target = get.event().getParent().result.targets[0];
+				const link = button.link;
+				return target.getUseValue({ name: link[2] });
+			},
+			backup(links) {
+				return {
+					audio: "xinmouli",
+					target: get.event().result.targets[0],
+					link: links[0][2],
+					filterTarget(card, player, target) {
+						return target === lib.skill.xinmouli_backup.target;
+					},
+					selectTarget: -1,
+					async content(event, trigger, player) {
+						const name = lib.skill.xinmouli_backup.link;
+						const { target } = event;
+						player.removeSkill("xinmouli_damage");
+						player.unmarkAuto("xingqi", [name]);
+						game.log(player, "移去了一个", `#g【备(${get.translation(name)})】`);
+						const card = get.cardPile2(card => card.name === name);
+						if (card) {
+							await target.gain({ cards: [card], animate: "gain2" });
+						}
+						player.addSkill("xinmouli_damage");
+						player.markAuto("xinmouli_damage", [target]);
+					},
+				};
+			},
+			prompt(links) {
+				return "点击“确定”以执行效果";
+			},
 		},
-		group: "xinmouli_damage",
+		ai: {
+			combo: "xingqi",
+			order: 10,
+			result: {
+				target(player, target) {
+					if (target.hasSkillTag("nogain")) {
+						return 0;
+					}
+					return 1;
+				},
+			},
+		},
 		subSkill: {
-			used: { charlotte: true, onremove: true },
+			backup: {},
+			record: { charlotte: true, onremove: true, intro: { content: "已移去“备”：$" } },
 			damage: {
+				charlotte: true,
+				onremove: true,
+				marktext: "立",
+				intro: { content: "已拥立$" },
 				audio: "mouli",
-				trigger: { global: "damageEnd" },
+				trigger: { global: "damageSource" },
 				filter(event, player) {
-					const target = player.storage.xinmouli;
-					if (!target?.isIn() || event.source !== target) {
+					const target = event.source;
+					if (!target?.isIn() || !player.getStorage("xinmouli_damage").includes(target)) {
 						return false;
 					}
-					const used = player.getStorage("xinmouli_used");
-					return lib.skill.xinmouli.getList(player, used).length > 0;
+					return player.getStorage("xingqi").some(name => !player.getStorage("xinmouli_record").includes(get.type2(name)));
 				},
 				async cost(event, trigger, player) {
-					const target = player.storage.xinmouli;
-					const list = lib.skill.xinmouli.getList(player, player.getStorage("xinmouli_used"));
+					const target = trigger.source;
+					const list = player.getStorage("xingqi").filter(name => !player.getStorage("xinmouli_record").includes(get.type2(name)));
 					const result = await player
 						.chooseButton({
-							createDialog: [`###${get.prompt("xinmouli")}###是否移去一个“备”，令${get.translation(target)}获得一张同名牌？`, [list.map(name => ["", "", name]), "vcard"]],
+							createDialog: [`###${get.prompt(event.skill, target)}###<div class='text center'>移去1个“备”，令${get.translation(target)}获得一张同名牌</div>`, [list.map(name => [get.type(name), "", name]), "vcard"]],
 						})
+						.set("ai", button => {
+							const { player, target } = get.event();
+							const att = get.attitude(player, target);
+							if (att <= 0) {
+								return 0;
+							}
+							return target.getUseValue({ name: button.link[2] });
+						})
+						.set("target", target)
 						.forResult();
 					event.result = {
-						bool: !!result?.links?.length,
+						bool: result?.bool,
 						cost_data: result?.links,
 					};
 				},
+				logTarget: "source",
 				async content(event, trigger, player) {
-					const target = player.storage.xinmouli;
+					const target = event.targets[0];
 					const name = event.cost_data[0][2];
-					player.addTempSkill("xinmouli_used");
-					player.markAuto("xinmouli_used", [get.type2(name)]);
+					player.addTempSkill("xinmouli_record");
+					player.markAuto("xinmouli_record", [get.type2(name)]);
 					player.unmarkAuto("xingqi", [name]);
 					game.log(player, "移去了一个", `#g【备(${get.translation(name)})】`);
 					const card = get.cardPile2(card => card.name === name);
 					if (card) {
 						await target.gain({ cards: [card], animate: "gain2" });
 					}
-				},
-			},
-		},
-		getList(player, used) {
-			return player.getStorage("xingqi").filter(name => !used.includes(get.type2(name)) && get.cardPile2(card => card.name === name));
-		},
-		ai: {
-			combo: "xingqi",
-			order: 1,
-			result: {
-				player: 1,
-				target(player, target) {
-					if (target.hasSkillTag("nogain")) {
-						return 0;
-					}
-					return 1;
 				},
 			},
 		},

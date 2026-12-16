@@ -2122,7 +2122,7 @@ const skills = {
 				if (target.countCards("h") > player.countCards("h") - ui.selected.cards.filter(card => get.position(card) == "h").length) {
 					str += "获得牌";
 				}
-				if (target.countCards("e") > player.countCards("e") && target.countCards("e") > 0) {
+				if (target.countCards("e") > 0 && target.countCards("e") > player.countCards("e") - ui.selected.cards.filter(card => get.position(card) == "e").length) {
 					if (str.length) {
 						str += "<br>";
 					}
