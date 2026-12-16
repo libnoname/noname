@@ -5320,7 +5320,7 @@ const skills = {
 				var selectedColor = get.color(result.cards[0], player);
 				var color = get.translation(selectedColor);
 				result = await player
-					.chooseTarget(true, "选择【潜袭】的目标", "令其本回合不能使用或打出" + color + "牌，且" + color + "防具失效，且回复体力时，你摸两张牌", function (card, player, target) {
+					.chooseTarget(true, "选择【潜袭】的目标", "令其本回合不能使用或打出" + color + "手牌，且" + color + "防具失效，且回复体力时，你摸两张牌", function (card, player, target) {
 						return target != player && get.distance(player, target) <= 1;
 					})
 					.set("ai", function (target) {
@@ -5346,14 +5346,14 @@ const skills = {
 					content(storage, player) {
 						var color = get.translation(storage[0]),
 							source = get.translation(storage[1]);
-						return "本回合不能使用或打出" + color + "牌，且" + color + "防具失效，且回复体力时，" + source + "摸两张牌";
+						return "本回合不能使用或打出" + color + "手牌，且" + color + "防具失效，且回复体力时，" + source + "摸两张牌";
 					},
 				},
 				charlotte: true,
 				onremove: true,
 				mod: {
 					cardEnabled2(card, player) {
-						if (get.itemtype(card) == "card" && get.color(card) == player.getStorage("reqianxi_effect")[0]) {
+						if (get.itemtype(card) === "card" && get.color(card) === player.getStorage("reqianxi_effect")[0] && get.position(card) === "h") {
 							return false;
 						}
 					},

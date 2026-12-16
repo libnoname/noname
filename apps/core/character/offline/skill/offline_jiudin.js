@@ -2416,8 +2416,44 @@ const skills = {
 		onremove(player) {
 			player.removeAdditionalSkill("jdsbtongye");
 		},
-		derivation: ["sbyingzi", "olguzheng"],
+		derivation: ["jdsbyingzi", "olguzheng"],
 		locked: true,
+	},
+	jdsbyingzi: {
+		audio: "sbyingzi",
+		trigger: { player: "phaseDrawBegin2" },
+		forced: true,
+		getNum(player) {
+			return (player.countCards("h") >= 2) + (player.hp >= 2) + (player.countCards("e") >= 1);
+		},
+		filter(event, player) {
+			return !event.numFixed && get.info("jdsbyingzi").getNum(player) > 0;
+		},
+		async content(event, trigger, player) {
+			const num = get.info("jdsbyingzi").getNum(player);
+			trigger.num += num;
+			player.addTempSkill("jdsbyingzi_limit");
+			player.addMark("jdsbyingzi_limit", num, false);
+		},
+		ai: {
+			threaten: 2,
+		},
+		subSkill: {
+			limit: {
+				charlotte: true,
+				forced: true,
+				onremove: true,
+				marktext: "英",
+				intro: {
+					content: "本回合手牌上限+#",
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("jdsbyingzi_limit");
+					},
+				},
+			},
+		},
 	},
 	jdsbjiuyuan: {
 		audio: "sbjiuyuan",

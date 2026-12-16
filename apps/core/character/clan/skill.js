@@ -563,7 +563,6 @@ const skills = {
 				return evt.clanshixi.some(([suit, name]) => suit === button.link);
 			},
 			check(button) {
-				const player = get.player();
 				const evt = get.event().getParent();
 				const { clanshixi } = evt;
 				const name = clanshixi.find(([suit, name]) => suit === button.link)[1];
@@ -2424,59 +2423,75 @@ const skills = {
 		clanSkill: true,
 		async cost(event, trigger, player) {
 			event.result = await player
-				.chooseTarget(get.prompt2(event.skill))
-				.set("ai", target => {
-					const player = get.player(),
-						att = get.attitude(player, target);
-					return att;
+				.chooseTarget({
+					prompt: get.prompt2(event.skill),
+					ai(target) {
+						const player = get.player();
+						return Math.max(get.effect(target, { name: "draw" }, player, player), get.effect(target, { name: "guohe_copy2" }, player, player)) * (_status.currentPhase === target ? 3 : 1);
+					},
 					//相信后人智慧
+					//后人玩三国杀玩傻了
 				})
 				.forResult();
 		},
 		async content(event, trigger, player) {
 			const target = event.targets[0];
-			target.addTempSkill("clanzelie_effect");
-			target.addMark("clanzelie_effect", 1, false);
+			const result = await player
+				.chooseControl({
+					prompt: `${get.translation(event.name)}：请选择一项`,
+					controls: ["摸牌", "弃牌"],
+					choiceList: [`令${get.translation(target)}本回合下次摸牌后摸一张牌`, `令${get.translation(target)}本回合下次弃牌后弃置一张牌`],
+					target,
+					ai() {
+						const { player, target } = get.event();
+						return get.effect(target, { name: "draw" }, player, player) > get.effect(target, { name: "guohe_copy2" }, player, player) ? 0 : 1;
+					},
+				})
+				.forResult();
+			if (typeof result?.index === "number") target.addTempSkill(`${event.name}_effect${result.index}`);
 		},
 		ai: {
 			noe: true,
 			skillTagFilter(player, tag, arg) {
-				return player.countCards("ej") == 1;
+				return player.countCards("ej") === 1;
 			},
 		},
 		subSkill: {
-			effect: {
+			effect0: {
+				charlotte: true,
 				trigger: {
-					player: ["gainAfter", "loseAfter"],
+					player: "gainAfter",
 					global: "loseAsyncAfter",
 				},
+				filter(event, player) {
+					return event.getParent().name === "draw";
+				},
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					player.removeSkill(event.name);
+					await player.draw();
+				},
+				mark: true,
+				intro: { content: "本回合下次摸牌后摸一张牌" },
+			},
+			effect1: {
 				charlotte: true,
-				direct: true,
-				firstDo: true,
-				onremove: true,
-				getIndex(event, player) {
-					return player.countMark("clanzelie_effect");
+				trigger: {
+					player: "loseAfter",
+					global: "loseAsyncAfter",
 				},
 				filter(event, player) {
-					if (!player.hasMark("clanzelie_effect")) {
-						return false;
-					}
-					if (event.name == "gain") {
-						return event.getParent().name == "draw";
-					}
-					return event.type == "discard" && event.getl(player).cards2.length && player.countCards("he");
+					return event.type === "discard" && event.getl(player).cards2.length;
 				},
-				intro: {
-					content: "本回合下$次摸牌/弃置牌后，摸一张牌/弃置一张牌",
-				},
+				forced: true,
+				popup: false,
 				async content(event, trigger, player) {
-					player.removeMark("clanzelie_effect", 1, false);
-					if (trigger.name == "gain") {
-						await player.draw();
-					} else {
-						await player.chooseToDiscard("he", true);
-					}
+					player.removeSkill(event.name);
+					await player.chooseToDiscard("he", true);
 				},
+				mark: true,
+				intro: { content: "本回合下次弃牌后弃置一张牌" },
 			},
 		},
 	},

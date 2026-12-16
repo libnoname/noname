@@ -2829,7 +2829,8 @@ export class Game {
 		} else if (music.startsWith("ext:")) {
 			ui.backgroundMusic.src = `${lib.assetURL}extension/${music.slice(4)}`;
 		} else {
-			ui.backgroundMusic.src = `${lib.assetURL}audio/background/${music}.mp3`;
+			const hasExtension = /\.(mp3|webm|ogg|m4a|wav|aac|flac)$/i.test(music);
+			ui.backgroundMusic.src = `${lib.assetURL}audio/background/${hasExtension ? music : `${music}.mp3`}`;
 		}
 	}
 	// 某种意义上，改不了，得重写

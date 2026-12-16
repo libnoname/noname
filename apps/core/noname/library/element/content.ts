@@ -3328,9 +3328,30 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 			})
 			.setContent("swapHandcardsx");
 
+		const shouldDestroy = (card, recipient) => {
+			if (!card.isViewAsCard) {
+				return false;
+			}
+			const evaluate = destroy => {
+				if (typeof destroy === "string") {
+					return lib.skill[destroy] ? !recipient.hasSkill(destroy) : destroy === "equip";
+				}
+				return get.dynamicVariable(destroy, card, "equip", recipient, event);
+			};
+
+			// 虚拟装备节点的 destroyed 可能是包装函数，原判定保存在 _destroyed_Virtua。
+			const wrapped = typeof card.destroyed === "function" && card.destroyed === card._destroyed_VirtuaWrapper;
+			const destroy = wrapped ? card._destroyed_Virtua : card.destroyed;
+			return evaluate(destroy === undefined ? get.info(card[card.cardSymbol], false).destroy : destroy) === true;
+		};
+
 		for (const card of cards[1]) {
 			const vcard = card[card.cardSymbol];
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
+				continue;
+			}
+			if (shouldDestroy(card, player)) {
+				card.selfDestroy(event);
 				continue;
 			}
 			await player.equip(vcard);
@@ -3338,6 +3359,10 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 		for (const card of cards[0]) {
 			const vcard = card[card.cardSymbol];
 			if (vcard.cards?.length && vcard.cards.some(i => get.position(i, true) !== "o")) {
+				continue;
+			}
+			if (shouldDestroy(card, target)) {
+				card.selfDestroy(event);
 				continue;
 			}
 			await target.equip(vcard);

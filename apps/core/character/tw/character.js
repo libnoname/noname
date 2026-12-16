@@ -146,7 +146,7 @@ const characters = {
 		sex: "female",
 		group: "qun",
 		hp: 3,
-		skills: ["mbbojian", "twjiwei"],
+		skills: ["twbojian", "twjiwei"],
 		dieAudios: ["mb_sp_zhenji"],
 	},
 	tw_zhuzhi: {

@@ -9650,7 +9650,7 @@ const skills = {
 		trigger: { player: "phaseDrawBegin2" },
 		forced: true,
 		getNum(player) {
-			return (player.countCards("h") >= 2) + (player.hp >= 2) + (player.countCards("e") >= 1);
+			return !player.isMinHandcard(true) + !player.isMinEquip(true) + !player.isMinHp(true);
 		},
 		filter(event, player) {
 			return !event.numFixed && lib.skill.sbyingzi.getNum(player) > 0;
@@ -9684,145 +9684,120 @@ const skills = {
 	sbfanjian: {
 		audio: 2,
 		enable: "phaseUse",
-		usable: 5,
-		chooseButton: {
-			dialog() {
-				return ui.create.dialog(`###反间###${get.translation("sbfanjian_info")}`);
-			},
-			chooseControl(event, player) {
-				return [...lib.suit, "cancel2"];
-			},
-			check(event, player) {
-				const suits = lib.suit.filter(suit => !player.getStorage("sbfanjian_guessed").includes(suit));
-				return suits.randomGet();
-			},
-			backup(result, player) {
-				return {
-					audio: "sbfanjian",
-					filterCard(card, player) {
-						return !player.getStorage("sbfanjian_guessed").includes(get.suit(card, player));
-					},
-					suit: result.control,
-					position: "h",
-					filterTarget: lib.filter.notMe,
-					check(card) {
-						return 6 - get.value(card);
-					},
-					discard: false,
-					lose: false,
-					delay: false,
-					async content(event, trigger, player) {
-						const cards = event.cards;
-						const target = event.targets[0];
-						const claimSuit = lib.skill.sbfanjian_backup.suit;
-						const cardSuit = get.suit(cards, player);
-						event.claimSuit = claimSuit;
-						event.cardSuit = cardSuit;
-						player.addTempSkill("sbfanjian_guessed");
-						const claim = get.translation(`${claimSuit}2`);
-						player.chat(`我声明${claim}`);
-						game.log(player, "声明了", `#y${claim}`);
-						const choiceList = [`猜测此牌花色为${claim}`, `猜测此牌花色不为${claim}`, "不猜测，你翻面并令其〖反间〗失效"];
-						const { index } = await target
-							.chooseControl({
-								choiceList,
-								prompt: `${get.translation(player)}对你发动了【反间】并选择了一张牌，请选择一项`,
-								ai: () => {
-									const player = _status.event.player;
-									const user = _status.event.getParent().player;
-									const claim = _status.event.getParent().claimSuit;
-									const suit = _status.event.getParent().cardSuit;
-									if (player.isTurnedOver()) {
-										return 2;
-									}
-									const lose = get.effect(player, { name: "losehp" }, user, player);
-									if (user.getStorage("sbfanjian_guessed").includes(claim) && claim === suit) {
-										return lose <= 0 ? 0 : 1;
-									}
-									if (get.attitude(player, user) > 0) {
-										return 0;
-									}
-									const list = [0, 1];
-									if (player.hp <= 1 && player.getFriends().length > 0) {
-										list.push(2);
-									}
-									return list.randomGet();
-								},
-							})
-							.forResult();
-						const skill = "sbfanjian_guessed";
-						player.markAuto(skill, [cardSuit]);
-						const suits = player
-							.getStorage(skill)
-							.map(suit => get.translation(suit))
-							.join("");
-						player.addTip(skill, `${get.translation(skill)} ${suits}`);
-						if (index === 2) {
-							game.log(target, "选择", "#y不猜测");
-							target.chat("不猜！");
-							await target.turnOver();
-						} else {
-							target.chat(`我猜花色${index === 1 ? "不" : ""}为${claim}`);
-							game.log(target, "猜测花色", `#g${index === 1 ? "不" : ""}为${claim}`);
-						}
-						if (event.isMine() && !event.isOnline()) {
-							await game.delayx();
-						}
-						await target.gain({
-							cards,
-							source: player,
-							animate: "giveAuto",
-							bySelf: true,
-						});
-						if ((index === 0 && claimSuit !== cardSuit) || (index === 1 && claimSuit === cardSuit)) {
-							game.log(target, "猜测", "#y错误");
-							await target.loseHp();
-							return;
-						}
-						if (index !== 2) {
-							game.log(target, "猜测", "#g正确");
-						}
-						player.tempBanSkill("sbfanjian");
-					},
-					ai: {
-						result: {
-							target(player, target) {
-								if (!ui.selected.cards.length) {
-									return 0;
-								}
-								const val = get.value(ui.selected.cards, target);
-								if (val < 0) {
-									return val + get.effect(target, { name: "losehp" }, player, target);
-								}
-								if (val > 5 || get.value(ui.selected.cards, player) > 5) {
-									return target.isTurnedOver() ? 5 : 0;
-								}
-								if (target.isTurnedOver()) {
-									return 1;
-								}
-								return get.effect(target, { name: "losehp" }, player, target);
-							},
+		filter(event, player) {
+			return !player.storage.sbfanjian_used?.locked && player.countCards("h") > 0 && game.hasPlayer(target => get.info("sbfanjian").filterTarget(null, player, target));
+		},
+		filterTarget(card, player, target) {
+			return target !== player && !player.storage.sbfanjian_used?.targets.includes(target);
+		},
+		position: "h",
+		filterCard: true,
+		selectCard: [1, Infinity],
+		allowChooseAll: true,
+		discard: false,
+		lose: false,
+		delay: false,
+		check(card) {
+			const player = get.player();
+			if (ui.selected.cards.length >= 2 || ui.selected.cards.some(current => get.suit(current, player) === get.suit(card, player))) {
+				return 0;
+			}
+			return 6 - get.value(card, player);
+		},
+		async content(event, trigger, player) {
+			const { cards, target } = event;
+			// 先开始计数，目标濒死时使用刚收回的【桃】也计入本次进度。
+			player.addTempSkill("sbfanjian_used", "phaseUseAfter");
+			player.storage.sbfanjian_used ??= { targets: [] };
+			const state = player.storage.sbfanjian_used;
+			state.targets.add(target);
+			state.locked = true;
+			state.used = 0;
+			state.need = cards.length;
+			player.addTip("sbfanjian_used", `反间 0/${state.need}`);
+
+			const suits = cards.map(card => get.suit(card, player)).toUniqued();
+			await player.addToExpansion({
+				cards,
+				source: player,
+				gaintag: ["sbfanjian"],
+				animate: "giveAuto",
+			});
+			let index = 1;
+			if (target.hasCards("h")) {
+				const result = await target
+					.chooseControl({
+						prompt: `反间：${get.translation(player)}扣置了${get.cnNumber(cards.length)}张手牌，请选择一项`,
+						choiceList: ["展示手牌并弃置所有与扣置牌花色相同的牌", "失去1点体力"],
+						ai(event, target) {
+							const loseHp = get.effect(target, { name: "losehp" }, event.player, target);
+							if (target.hp <= 1 && loseHp < 0) {
+								return 0;
+							}
+							const cards = target.getCards("he", card => lib.filter.cardDiscardable(card, target, "sbfanjian"));
+							// 盲选时仅按扣置张数估计花色命中率。
+							const probability = 1 - 0.75 ** event.cards.length;
+							const loss = cards.reduce((sum, card) => sum + get.value(card, target), 0) * probability;
+							return loseHp > -loss ? 1 : 0;
 						},
-					},
-				};
-			},
-			prompt(result) {
-				return `你选择了${get.translation(result.control)}，请选择一张手牌和【反间】的目标`;
-			},
+					})
+					.forResult();
+				index = result.index;
+			}
+
+			const expansions = player.getExpansions("sbfanjian").filter(card => cards.includes(card));
+			if (expansions.length) {
+				await player.showCards(expansions, `${get.translation(player)}亮出了〖反间〗扣置的牌`);
+				const gainCards = player.getExpansions("sbfanjian").filter(card => expansions.includes(card));
+				if (gainCards.length) {
+					await player.gain({ cards: gainCards, animate: "gain2" });
+				}
+			}
+			if (index === 0) {
+				if (target.hasCards("h")) {
+					await target.showHandcards(`${get.translation(target)}响应〖反间〗展示了手牌`);
+				}
+				const toDiscard = target.getCards("he", card => suits.includes(get.suit(card, target)) && lib.filter.cardDiscardable(card, target, "sbfanjian"));
+				if (toDiscard.length) {
+					await target.discard({ cards: toDiscard });
+				}
+			} else {
+				await target.loseHp();
+			}
 		},
 		subSkill: {
-			guessed: {
+			used: {
+				charlotte: true,
+				trigger: { player: "useCard1" },
+				forced: true,
+				popup: false,
+				filter(event, player) {
+					return player.storage.sbfanjian_used?.locked && event.isPhaseUsing(player);
+				},
+				async content(event, trigger, player) {
+					const state = player.storage.sbfanjian_used;
+					state.used++;
+					if (state.used >= state.need) {
+						state.locked = false;
+						player.removeTip("sbfanjian_used");
+					} else {
+						player.addTip("sbfanjian_used", `反间 ${state.used}/${state.need}`);
+					}
+				},
 				onremove(player, skill) {
 					delete player.storage[skill];
 					player.removeTip(skill);
 				},
-				charlotte: true,
 			},
-			backup: {},
 		},
 		ai: {
-			order: 4,
-			result: { player: 1 },
+			order: 10,
+			result: {
+				target(player, target) {
+					const loseHp = get.effect(target, { name: "losehp" }, player, target);
+					return target.countCards("h") ? Math.max(loseHp, -target.countCards("he")) : loseHp;
+				},
+			},
 		},
 	},
 	//黄盖

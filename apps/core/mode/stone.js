@@ -2677,17 +2677,26 @@ export default {
 			next.player = player;
 			next.setContent(async (event, trigger, player) => {
 				_status.roundStart = game.me;
-				await event.player.phase();
-				await event.trigger("phaseOver");
-				if (event.player.actcharacterlist.length > 0) {
-					for (const current2 of event.player.actcharacterlist) {
-						event.player = current2;
-						await event.player.phase();
+				// 随从行动时会改写 event.player，因此单独记录当前回合的主将
+				let leader = event.player;
+				const fellowPhases = async () => {
+					for (const fellow of leader.actcharacterlist) {
+						// 阵亡随从留下的空位为 null
+						if (!fellow) {
+							continue;
+						}
+						event.player = fellow;
+						await fellow.phase();
 						await event.trigger("phaseOver");
 					}
-				}
+				};
+				await leader.phase();
+				await event.trigger("phaseOver");
+				await fellowPhases();
 				while (true) {
-					event.player = event.player === game.me ? game.enemy : game.me;
+					// 按阵营切换：主将阵亡换人后，对象不同但阵营不变
+					leader = leader.side === game.me.side ? game.enemy : game.me;
+					event.player = leader;
 					const next = event.player.phase();
 					event.next.remove(next);
 					if (lib.onround.every(i => i(next, event.player))) {
@@ -2699,13 +2708,7 @@ export default {
 					event.next.push(next);
 					await next;
 					await event.trigger("phaseOver");
-					if (event.player.actcharacterlist.length > 0) {
-						for (const current2 of event.player.actcharacterlist) {
-							event.player = current2;
-							await event.player.phase();
-							await event.trigger("phaseOver");
-						}
-					}
+					await fellowPhases();
 				}
 			});
 		},

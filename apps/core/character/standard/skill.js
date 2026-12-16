@@ -960,6 +960,7 @@ const skills = {
 	},
 	rende: {
 		audio: 2,
+		audioname: ["sxrm_guanyu"],
 		enable: "phaseUse",
 		filterCard: true,
 		selectCard: [1, Infinity],
@@ -2048,6 +2049,7 @@ const skills = {
 	},
 	qingnang: {
 		audio: 2,
+		audioname: ["sxrm_guanyu"],
 		enable: "phaseUse",
 		filterCard: true,
 		usable: 1,

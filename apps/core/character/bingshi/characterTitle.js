@@ -5,7 +5,7 @@ export default {
 	pot_zhouyu: "燎琰涤浪",
 	pot_chengpu: "焚乌荡寇",
 	//pot_xiahouba: "",
-	//pot_chenqun: "",
+	pot_chenqun: "片言折狱",
 	pot_caozhen: "荷国天督",
 	//pot_lvyi: "",
 	pot_caoshuang: "擅政专权",

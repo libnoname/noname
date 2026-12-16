@@ -1,5 +1,6 @@
 export default {
 	//clan_lutan: "",
+	clan_xunguan: "如鹘翩然",
 	clan_lujing: "烈泽吴土",
 	clan_xunyu: "宏汉公衡",
 	clan_luyusheng: "精心坚白",
