@@ -10,7 +10,6 @@ const characters = {
 		group: "wu",
 		hp: 3,
 		skills: ["olhuaguang", "olxuanbai"],
-		names: "孙|寒华",
 	},
 	ol_xushao: {
 		sex: "male",
