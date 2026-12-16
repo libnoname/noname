@@ -84,7 +84,7 @@ const skills = {
 							const result2 = await use
 								.chooseBool({
 									prompt: `溃叛：是否对${get.translation(target)}视为使用【${get.translation(card)}】`,
-									ai: () => get.event().goon,
+									ai: () => get.event().goon > 0,
 									goon: get.effect(target, { name: card.name }, use, use),
 								})
 								.forResult();
