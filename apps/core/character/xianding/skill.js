@@ -45,55 +45,55 @@ const skills = {
 				.forResult();
 			if (result?.bool) {
 				await game.doAsyncInOrder([player].concat(targets), async target => await target.loseHp());
-				//这里不知道不失去体力能不能触发后半段效果
-				player
-					.when({ player: "useCardAfter" })
-					.filter(evt => evt == trigger)
-					.step(async (_, trigger, player) => {
-						//新杀结算：疑似属性杀会变成普通杀使用
-						let gains = game.filterPlayer(current => current.hasHistory("gain"));
-						const card = get.autoViewAs({ name: trigger.card.name }, "unsure"),
-							name = card.name;
-						const targets = trigger.targets.filter(target => target.isIn());
-						if (!targets.length || !gains.length) return;
-						const result =
-							targets.length > 1
-								? await player
-										.chooseTarget({
-											prompt: `溃叛：选择一名角色并令本回合获得过牌的角色选择是否视为对其使用【${get.translation(card)}】`,
-											forced: true,
-											filterTarget(card, player, target) {
-												return get.event().targets?.includes(target);
-											},
-											targets,
-											ai: target => get.effect(target, { name: get.event().namex }, get.player(), get.player()),
-											namex: name,
-										})
-										.forResult()
-								: { bool: true, targets };
-						if (result?.bool && result.targets?.length) {
-							const target = result.targets[0];
-							player.logSkill(event.name, target);
-							gains = gains.filter(i => i.canUse(card, target, false, false)).sortBySeat();
-							if (!gains.length) return;
-							await game.doAsyncInOrder(gains, async use => {
-								const result2 = await use
-									.chooseBool({
-										prompt: `溃叛：是否对${get.translation(target)}视为使用【${get.translation(card)}】`,
-										ai: () => get.event().goon,
-										goon: get.effect(target, { name: card.name }, use, use),
-									})
-									.forResult();
-								if (result2?.bool && use.canUse(card, target, false, false)) {
-									await use.useCard({ card, targets: [target], addCount: false });
-								}
-							});
-						}
-					});
 			}
 			if (player.isDamaged()) {
 				await player.draw({ num: player.getDamagedHp() });
 			}
+			//狗屎新杀描述
+			player
+				.when({ player: "useCardAfter" })
+				.filter(evt => evt == trigger)
+				.step(async (_, trigger, player) => {
+					let gains = game.filterPlayer(current => current.hasHistory("gain"));
+					//新杀结算：疑似属性杀会变成普通杀使用
+					const card = get.autoViewAs({ name: trigger.card.name }, "unsure"),
+						name = card.name;
+					const targets = trigger.targets.filter(target => target.isIn());
+					if (!targets.length || !gains.length) return;
+					const result =
+						targets.length > 1
+							? await player
+									.chooseTarget({
+										prompt: `溃叛：选择一名角色并令本回合获得过牌的角色选择是否视为对其使用【${get.translation(card)}】`,
+										forced: true,
+										filterTarget(card, player, target) {
+											return get.event().targets?.includes(target);
+										},
+										targets,
+										ai: target => get.effect(target, { name: get.event().namex }, get.player(), get.player()),
+										namex: name,
+									})
+									.forResult()
+							: { bool: true, targets };
+					if (result?.bool && result.targets?.length) {
+						const target = result.targets[0];
+						player.logSkill(event.name, target);
+						gains = gains.filter(i => i.canUse(card, target, false, false)).sortBySeat();
+						if (!gains.length) return;
+						await game.doAsyncInOrder(gains, async use => {
+							const result2 = await use
+								.chooseBool({
+									prompt: `溃叛：是否对${get.translation(target)}视为使用【${get.translation(card)}】`,
+									ai: () => get.event().goon,
+									goon: get.effect(target, { name: card.name }, use, use),
+								})
+								.forResult();
+							if (result2?.bool && use.canUse(card, target, false, false)) {
+								await use.useCard({ card, targets: [target], addCount: false });
+							}
+						});
+					}
+				});
 		},
 		init(player, skill) {
 			player.addSkill(`${skill}_mark`);
