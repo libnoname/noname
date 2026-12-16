@@ -2207,6 +2207,11 @@ div.popup-container.editor2 > .editor-page.editor2-fullscreen {
 	-webkit-overflow-scrolling: touch;
 }
 
+.popup-container.editor2 > .editor-page > .editor2-body .cm-content,
+.popup-container.editor2 > .editor-page > .editor2-body .cm-textfield {
+	cursor: text;
+}
+
 .popup-container.editor2 > .editor-page > .editor2-error {
 	display: none;
 	position: relative;
