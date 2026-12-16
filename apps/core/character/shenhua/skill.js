@@ -3038,7 +3038,9 @@ const skills = {
 				if (storage) {
 					return;
 				}
-				const num = Math.max(0, 5 - ui.selected.targets.length - target.countCards("h"));
+				const targets = ui.selected.targets;
+				const count = targets.length + (targets.includes(target) ? 0 : 1);
+				const num = Math.max(0, 5 - count - target.countCards("h"));
 				return `摸${num}`;
 			});
 		},
@@ -3052,6 +3054,7 @@ const skills = {
 			return !storage || target.hasDiscardableCards(player, "he");
 		},
 		selectTarget: [1, Infinity],
+		multitarget: true,
 		async content(event, trigger, player) {
 			const targets = event.targets.sortBySeat();
 			player.changeZhuanhuanji(event.name);
@@ -3064,7 +3067,7 @@ const skills = {
 				for (const target of targets.sortBySeat()) {
 					await player.discardPlayerCard({ target, position: "he", forced: true });
 				}
-				const list = targets.filter(target => target.isMinHandcard(true, current => targets.includes(current)));
+				const list = targets.filter(target => target.isMaxHandcard(true, current => targets.includes(current)));
 				if (list.length === 1) {
 					player.line(list[0], "green");
 					await list[0].damage({ source: player });
