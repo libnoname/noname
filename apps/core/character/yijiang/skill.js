@@ -7323,7 +7323,7 @@ const skills = {
 	},
 	longyin: {
 		audio: 2,
-		audioname: ["ol_guanping"],
+		audioname: ["ol_guanping", "sxrm_guanyu"],
 		init: player => {
 			game.addGlobalSkill("longyin_order");
 		},
