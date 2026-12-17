@@ -3051,6 +3051,7 @@ const skills = {
 		},
 		selectTarget: [1, Infinity],
 		multitarget: true,
+		multiline: true,
 		async content(event, trigger, player) {
 			const targets = event.targets.sortBySeat();
 			player.changeZhuanhuanji(event.name);

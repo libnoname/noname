@@ -6294,7 +6294,7 @@ const skills = {
 		async choices(trigger, player, control) {
 			if (["选项一", "背水！"].includes(control)) {
 				const names = get
-					.inpileVCardList(info => !player.getStorage("xingqi").includes(info[2]))
+					.inpileVCardList(info => info[0] != "delay" && !player.getStorage("xingqi").includes(info[2]))
 					.map(info => info[2])
 					.unique()
 					.randomGets(2);
@@ -6350,10 +6350,12 @@ const skills = {
 			dialog(event, player) {
 				const dialog = ui.create.dialog("星启：你可以选择一项", "hidden");
 				const choiceList = ["随机获得2个未拥有的“备”"];
-				if (player.getStorage("xingqi").length > 0) {
+				const bool1 = player.getStorage("xingqi").length > 0;
+				const bool2 = event.xingqi_beishui;
+				if (bool1) {
 					choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
 				}
-				if (event.xingqi_beishui) {
+				if (bool1 && bool2) {
 					choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
 				}
 				dialog.add([choiceList.map((str, i) => `选项${get.cnNumber(i + 1, true)}：${str}`), "textbutton"]);
@@ -6362,11 +6364,13 @@ const skills = {
 			chooseControl(event, player) {
 				const controls = ["选项一"];
 				const choiceList = ["随机获得2个未拥有的“备”"];
-				if (player.getStorage("xingqi").length > 0) {
+				const bool1 = player.getStorage("xingqi").length > 0;
+				const bool2 = event.xingqi_beishui;
+				if (bool1) {
 					controls.push("选项二");
 					choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
 				}
-				if (event.xingqi_beishui) {
+				if (bool1 && bool2) {
 					controls.push("背水！");
 					choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
 				}
@@ -6399,7 +6403,7 @@ const skills = {
 				};
 			},
 			prompt(result, player) {
-				const list = ["随机获得2个未拥有的“备”", "移去1个“备”，从牌堆中获得一张同名牌", "背水！随机获得2个未拥有的“备”，移去1个“备”，从牌堆中获得一张同名牌，然后令你于此阶段使用【杀】的次数上限+1"];
+				const list = ["随机获得2个未拥有的“备”", "移去1个“备”，从牌堆中获得一张同名牌", "随机获得2个未拥有的“备”，移去1个“备”，从牌堆中获得一张同名牌，然后令你于此阶段使用【杀】的次数上限+1"];
 				return "###星启###你可以" + list[result.index];
 			},
 		},
@@ -6442,14 +6446,15 @@ const skills = {
 					return player.storage.xingqi_extra;
 				},
 				async cost(event, trigger, player) {
-					const beishui = lib.skill.xingqi.countSha(player, trigger) >= player.getCardUsable("sha", true);
+					const bool1 = player.getStorage("xingqi").length > 0;
+					const bool2 = lib.skill.xingqi.countSha(player, trigger) >= player.getCardUsable("sha", true);
 					const controls = ["选项一"];
 					const choiceList = ["随机获得2个未拥有的“备”"];
-					if (player.getStorage("xingqi").length > 0) {
+					if (bool1) {
 						controls.push("选项二");
 						choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
 					}
-					if (beishui) {
+					if (bool1 && bool2) {
 						controls.push("背水");
 						choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
 					}
@@ -6503,12 +6508,11 @@ const skills = {
 			if (!player.getStorage("xingqi").length) {
 				return false;
 			}
-			const map = { basic: 0, trick: 0, equip: 0 };
+			const types = lib.inpile.map(name => get.type2(name)).toUniqued();
+			const map = Object.fromEntries(types.map(type => [type, 0]));
 			for (const name of player.getStorage("xingqi")) {
 				const type = get.type2(name);
-				if (typeof map[type] === "number") {
-					map[type]++;
-				}
+				map[type] = (map[type] ?? 0) + 1;
 			}
 			return Object.values(map).every(num => num >= 2);
 		},
