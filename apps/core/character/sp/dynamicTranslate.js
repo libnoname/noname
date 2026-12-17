@@ -3,16 +3,11 @@ import { lib, game, ui, get, ai, _status } from "noname";
 const dynamicTranslates = {
 	olfenyue(player, skill) {
 		const bool = player.storage[skill];
-		let yang = "摸两张牌",
-			yin = "使用一张【杀】";
-		if (!bool) {
-			yang = `<span class=firetext>${yang}</span>`;
-		} else {
-			yin = `<span class=bluetext>${yin}</span>`;
-		}
-		const start = "转换技，每回合结束时，若本回合有角色受到过属性伤害，你可以：",
-			end = "。";
-		return `${start}阳：${yang}；阴：${yin}${end}`;
+		let yang = "阳：摸两张牌",
+			yin = "阴：使用一张【杀】";
+		if (!bool) yang = `<span class=firetext>${yang}</span>`;
+		else yin = `<span class=bluetext>${yin}</span>`;
+		return `转换技，每回合结束时，若本回合你受到过伤害或有角色受到过属性伤害，你可以：${yang}；${yin}。`;
 	},
 	olchunhui(player, skill) {
 		const bool = player.storage[`${skill}_rewrite`];
