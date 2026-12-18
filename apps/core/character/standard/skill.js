@@ -1326,7 +1326,7 @@ const skills = {
 		},
 	},
 	paoxiao_xiahouba: { audio: 2 },
-	guanxing_fail: {},
+	guanxing_fail: { charlotte: true },
 	guanxing: {
 		audio: 2,
 		audioname: ["jiangwei", "re_jiangwei", "re_zhugeliang", "ol_jiangwei"],

@@ -3,6 +3,116 @@ import html from "dedent";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//魔庞统
+	psptranjin: {
+		audio: 2,
+		trigger: { player: "phaseBegin" },
+		filter(event, player) {
+			return game.hasPlayer(current => !current.isLinked());
+		},
+		async cost(event, trigger, player) {
+			event.result = await player
+				.chooseTarget({
+					prompt: get.prompt(event.skill),
+					prompt2: "你可以横置任意名角色",
+					filterTarget: (card, player, target) => !target.isLinked(),
+					selectTarget: [1, Infinity],
+					ai: target => -get.attitude(get.player(), target),
+				})
+				.forResult();
+		},
+		async content(event, trigger, player) {
+			const targets = event.targets;
+			if (targets.length) {
+				for (const target of targets.sortBySeat()) await target.link(true);
+			}
+			if (!game.hasPlayer(current => !current.isLinked())) return;
+			const choice = await player
+				.chooseControl({
+					controls: ["摸牌", "造成伤害"],
+					choiceList: [`摸${get.cnNumber(game.countPlayer(current => !current.isLinked()))}张牌`, `对一名未横置角色造成${get.cnNumber(player.hp)}点火焰伤害`],
+					prompt: "燃烬：请选择一项",
+					ai() {
+						const list = game.filterPlayer(current => !current.isLinked());
+						const value = list.reduce((max, current) => Math.max(max, get.damageEffect(current, player, player, "fire")), 0);
+						return value > list.length ? "造成伤害" : "摸牌";
+					},
+				})
+				.forResult();
+			if (choice.control !== "造成伤害") {
+				const num = game.countPlayer(current => !current.isLinked());
+				if (num > 0) await player.draw(num);
+				return;
+			}
+			const list = game.filterPlayer(current => !current.isLinked());
+			if (!list.length) return;
+			let target = list[0];
+			if (list.length > 1) {
+				const result = await player
+					.chooseTarget({
+						prompt: "燃烬",
+						prompt2: "对一名未横置角色造成火焰伤害",
+						filterTarget: (card, player2, target2) => !target2.isLinked(),
+						forced: true,
+						ai: target2 => get.damageEffect(target2, player, player, "fire"),
+					})
+					.forResult();
+				if (!result.bool || !result.targets?.length) return;
+				target = result.targets[0];
+			}
+			await target.damage({ num: player.hp, nature: "fire" });
+		},
+		ai: { threaten: 1.2, expose: 0.2 },
+	},
+	psfengxi: {
+		audio: 2,
+		forced: true,
+		round: 1,
+		trigger: { player: "dying" },
+		async content(event, trigger, player) {
+			const num = game.countPlayer(current => current.isLinked());
+			game.log(player, "将体力值和手牌数调整至", num);
+			if (num > player.hp) await player.recover(num - player.hp);
+			else if (num < player.hp) {
+				await player.loseHp(player.hp - num);
+			}
+			const nh = player.countCards("h");
+			if (nh < num) await player.drawTo(num);
+			else if (nh > num) await player.chooseToDiscard({ position: "h", selectCard: nh - num, forced: true });
+		},
+		ai: { threaten: 0.1 },
+	},
+	psyinfen: {
+		audio: 2,
+		limited: true,
+		skillAnimation: true,
+		animationColor: "fire",
+		trigger: { global: "damageBegin4" },
+		filter(event, player) {
+			return event.hasNature() && event.num > 0 && !event.psyinfen && game.hasPlayer(current => current !== event.player && !current.isLinked() && current.isIn()) && event.source;
+		},
+		check(event, player) {
+			return game.filterPlayer(current => current !== event.player && !current.isLinked()).reduce((sum, target) => sum + get.damageEffect(target, event.source, player, event.nature), 0) > 0;
+		},
+		async content(event, trigger, player) {
+			player.awakenSkill(event.name);
+			trigger.psyinfen = true;
+			player
+				.when({ global: ["damageAfter", "damageCancelled", "damageZero"] })
+				.filter(evt => evt == trigger && evt.source && evt.num > 0)
+				.then(async (event, trigger, player) => {
+					const { num, nature, source, card, cards } = trigger;
+					const targets = game.filterPlayer(current => current !== trigger.player && !current.isLinked() && current.isIn()).sortBySeat(trigger.player);
+					for (const target of targets) {
+						if (!target.isIn() || target.isLinked()) continue;
+						const next = target.damage({ num, nature, source, card, cards });
+						next.notLink = () => false;
+						await next;
+					}
+				});
+		},
+		ai: { threaten: 1.6, expose: 0.2 },
+	},
 	//神姜维
 	psfenzhi: {
 		audio: 2,
