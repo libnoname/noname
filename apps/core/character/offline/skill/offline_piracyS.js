@@ -2418,7 +2418,7 @@ const skills = {
 				}
 				const result = await current
 					.chooseBool({
-						prompt: `众矢：对${get.translation(target)}造成一点伤害或点“取消”失去一点体力`,
+						prompt: `众矢：对${get.translation(target)}造成1点伤害或点“取消”失去1点体力`,
 						ai() {
 							const { player, target } = get.event();
 							return get.attitude(player, target) > 0 ? 0 : 1;
