@@ -181,7 +181,7 @@ const skills = {
 			await player.loseToDiscardpile(cards);
 			const result = await player
 				.chooseControl({
-					prompt: `权计：令${get.translation(target)}摸两张牌或对其造成一点伤害`,
+					prompt: `权计：令${get.translation(target)}摸两张牌或对其造成1点伤害`,
 					controls: ["摸牌", "伤害"],
 					choice: get.damageEffect(target, player, player) > 0 ? 1 : 0,
 				})
