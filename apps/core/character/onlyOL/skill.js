@@ -1420,10 +1420,12 @@ const skills = {
 			const {
 				targets: [target],
 			} = event;
-			if (player.countCards("h") <= target.countCards("h")) {
+			const num1 = player.countCards("h"),
+				num2 = target.countCards("h");
+			if (num1 <= num2) {
 				await player.discardPlayerCard({ target, position: "he", forced: true });
 			}
-			if (player.countCards("h") >= target.countCards("h")) {
+			if (num1 >= num2) {
 				await target.draw();
 			}
 			if (_status.currentPhase == target) {
