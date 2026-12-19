@@ -6890,7 +6890,7 @@ const skills = {
 			});
 			if (list.length) {
 				const max = Math.min(list.length, cards.length);
-				const result = await target
+				const result = await player
 					.chooseTarget(true, [1, max], "对至多" + get.cnNumber(max) + "名范围内的角色各造成1点伤害", function (card, player, target) {
 						return _status.event.list.includes(target);
 					})
