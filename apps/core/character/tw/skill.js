@@ -20911,7 +20911,7 @@ const skills = {
 			if (!controls.length) {
 				return;
 			}
-			if (player.hasCards("he", card => get.type(card) !== "basic")) {
+			if (controls.length > 1 && player.hasCards("he", card => get.type(card) !== "basic")) {
 				controls.push("背水！");
 			} else {
 				choiceList[2] = `<span style="opacity:0.5">${choiceList[2]}</span>`;
@@ -20923,7 +20923,7 @@ const skills = {
 					prompt: "直辩：选择一项",
 					choiceList,
 					ai: event => {
-						if (controls.includes("背水！") && player.isDamaged() && (target.hasCards("h") || target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp()))) {
+						if (get.event().controls.includes("背水！") && player.isDamaged() && (target.hasCards("h") || target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp()))) {
 							return 2;
 						}
 						if (player.isDamaged() && (player.hp <= 2 || (!target.hasCards("h") && !target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp())))) {
@@ -20937,23 +20937,29 @@ const skills = {
 			if (control === "cancel2") {
 				return;
 			}
-			if (control === "背水！" && player.hasCards("he", card => get.type(card) !== "basic")) {
-				await player.chooseToDiscard({
-					position: "he",
-					forced: true,
-					filterCard: card => get.type(card) !== "basic",
-				});
-			}
-			if (control === "选项一" || control === "背水！") {
+			if ((control === "选项一" || control === "背水！") && target.hasCards("hej")) {
 				const cardResult = await player
 					.choosePlayerCard({
 						target,
 						position: "hej",
-						forced: true,
+						filterButton(button, player) {
+							const card = button.link;
+							switch (get.position(card)) {
+								case "h":
+									return true;
+								case "e":
+									return player.canEquip(card);
+								case "j":
+									return player.canAddJudge(card);
+								default:
+									return false;
+							}
+						},
 						ai: get.buttonValue,
+						forced: true,
 					})
 					.forResult();
-				if (cardResult.bool) {
+				if (cardResult?.bool) {
 					const card = cardResult.cards[0];
 					switch (get.position(card)) {
 						case "h":
@@ -20972,6 +20978,16 @@ const skills = {
 			}
 			if (control === "选项二" || control === "背水！") {
 				await player.recover();
+			}
+
+			if (control === "背水！" && player.hasCards("he", card => get.type(card) !== "basic")) {
+				await player
+					.chooseToDiscard({
+						position: "he",
+						forced: true,
+						filterCard: card => get.type(card) !== "basic",
+					})
+					.forResult();
 			}
 		},
 	},
