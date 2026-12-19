@@ -20979,7 +20979,7 @@ const skills = {
 		audio: "yuyan",
 		trigger: { target: "useCardToTarget" },
 		filter(event, player) {
-			return event.card.name === "sha" && event.card.isCard && player.hp < event.player.hp;
+			return event.card.name === "sha" && player.hp < event.player.hp;
 		},
 		forced: true,
 		logTarget: "player",
@@ -20999,15 +20999,19 @@ const skills = {
 				result = await trigger.player
 					.chooseCard({
 						position: "he",
-						filterCard: card => (typeof num === "number" ? get.number(card) > num : get.type(card) !== "basic"),
+						filterCard(card) {
+							const num = get.event()?.num;
+							return typeof num === "number" ? get.number(card) > num : get.type(card) !== "basic";
+						},
 						prompt: `交给${get.translation(player)}一张${str}牌，或取消${get.translation(trigger.card)}对其的目标`,
 						ai: card => {
 							if (card.name === "shan" || card.name === "tao" || card.name === "jiu") {
-								return false;
+								return 0;
 							}
 							return 6 - get.value(card);
 						},
 					})
+					.set("number", num)
 					.forResult();
 			}
 			if (result.bool) {
@@ -21023,7 +21027,7 @@ const skills = {
 				target_use(card, player, target, current) {
 					if (card.name === "sha" && player.hp > target.hp && get.attitude(player, target) < 0) {
 						const num = get.number(card);
-						const bs = player.getCards("h", cardx => (typeof num === "number" ? get.number(cardx) > num : get.type(cardx) !== "basic") && !["", "", ""].includes(cardx.name));
+						const bs = player.getCards("he", cardx => (typeof num === "number" ? get.number(cardx) > num : get.type(cardx) !== "basic") && !["tao", "jiu", "shan"].includes(cardx.name));
 						if (bs.length < 2) {
 							return 0;
 						}
