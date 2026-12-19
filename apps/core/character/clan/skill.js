@@ -2198,7 +2198,7 @@ const skills = {
 				forced: true,
 				async content(event, trigger, player) {
 					const card = get.cardPile(card => card.name == "huntianyi");
-					if (card && player.canEquip(card, true)) {
+					if (card && player.canEquip(card)) {
 						player.$gain2(card);
 						await game.delayx();
 						await player.equip(card);
