@@ -22,7 +22,7 @@ const translates = {
 	sxrm_huatuo: "疑华佗",
 	sxrm_huatuo_prefix: "疑",
 	sxrmmiehai: "灭害",
-	sxrmmiehai_info: "你可以将两张牌当作无距离次数限制的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌且已受伤的角色摸两张牌并回复1点体力。",
+	sxrmmiehai_info: "你可以将两张牌当作无距离次数限制且不计入次数的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌且已受伤的角色摸两张牌并回复1点体力。",
 	sxrm_lvboshe: "疑吕伯奢",
 	sxrm_lvboshe_prefix: "疑",
 	sxrmqingjun: "请君",

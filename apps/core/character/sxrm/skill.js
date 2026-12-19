@@ -3882,6 +3882,7 @@ const skills = {
 		},
 		prompt: "将两张牌当刺【杀】使用或打出",
 		async precontent(event, trigger, player) {
+			event.getParent().addCount = false;
 			player
 				.when("useCardAfter")
 				.filter(evt => evt.getParent() == event.getParent())
