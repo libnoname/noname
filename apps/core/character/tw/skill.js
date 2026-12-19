@@ -30131,6 +30131,7 @@ const skills = {
 			}
 			let result;
 			let gains = [];
+			let link;
 			if (list.length) {
 				result = await player
 					.chooseButtonTarget({
@@ -30210,7 +30211,7 @@ const skills = {
 					})
 					.forResult();
 				if (!result?.links?.length) return;
-				const [link] = result.links;
+				[link] = result.links;
 				if (link === 0) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项一");
 					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, target, player)));
@@ -30240,7 +30241,18 @@ const skills = {
 				}
 			}
 			if (gains.length) {
-				await player.gain(gains, "gain2");
+				if (link == 0) {
+					for (const [target, cards] of list) {
+						const cardsx = cards.filter(card => lib.filter.canBeGained(card, target, player));
+						if (cardsx.length) {
+							target.$give(cardsx, player);
+						}
+					}
+				} else {
+					const [target] = result.targets;
+					target.$giveAuto(gains, player);
+				}
+				await player.gain(gains);
 				await player.showCards(gains);
 			}
 			if (!gains.some(card => get.suit(card, false) === "heart")) {
