@@ -9403,8 +9403,8 @@ const skills = {
 					list = Object.keys(map);
 				if (list.length > 0) {
 					const skill = list.randomGet(),
-						voiceMap = get.Audio.skill({ skill, player: map[skill] }).audioList;
-					player.storage.dcbenxi_pending = skill;
+						voiceMap = get.Audio.skill({ skill, player: map[skill] }).audioList.randomSort();
+					player.setStorage("dcbenxi_pending", skill, true);
 					findaudio: for (let data of voiceMap) {
 						if (!data.text) {
 							continue;
@@ -9433,14 +9433,14 @@ const skills = {
 					} else {
 						await player.addTempSkills([skill], { player: "phaseBegin" });
 					}
-					delete player.storage.dcbenxi_pending;
+					player.removeStorage("dcbenxi_pending");
 				}
 			}
 			player.markSkill(event.name);
 		},
-		onremove(player) {
-			delete player.storage.dcbenxi;
-			delete player.storage.dcbenxi_pending;
+		onremove(player, skill) {
+			player.removeStorage(skill, true);
+			player.removeStorage("dcbenxi_pending");
 		},
 		mark: true,
 		marktext: "☯",
