@@ -49,7 +49,7 @@ const skills = {
 				return {
 					audio: "mbweiqing",
 					logAudio(event, player) {
-						if (_status.mbyousijing.includes(player)) {
+						if (_status.mbyousijing?.includes(player)) {
 							return ["mbweiqing5.mp3", "mbweiqing6.mp3", "mbweiqing7.mp3"];
 						}
 						return ["mbweiqing1.mp3", "mbweiqing2.mp3"];
@@ -109,7 +109,7 @@ const skills = {
 			draw: {
 				audio: "mbweiqing",
 				logAudio(event, player) {
-					if (_status.mbyousijing.includes(player)) {
+					if (_status.mbyousijing?.includes(player)) {
 						return ["mbweiqing8.mp3", "mbweiqing9.mp3", "mbweiqing10.mp3"];
 					}
 					return ["mbweiqing3.mp3", "mbweiqing4.mp3"];
@@ -171,6 +171,9 @@ const skills = {
 	mbyousijing: {
 		audio: 2,
 		firstDo: true,
+		forced: true,
+		locked: false,
+		forceaudio: true,
 		trigger: { global: "phaseEnd" },
 		filter(event, player) {
 			if (!_status.mbyousijing.includes(player)) return false;
@@ -214,7 +217,7 @@ const skills = {
 		filterCard: lib.filter.cardDiscardable,
 		position: "he",
 		check(card) {
-			if (player.hasSkill("mbshiwei", null, false, false) && !player.isTempBanned("mbshiwei") && get.suit(card) == "suit") {
+			if (player.hasSkill("mbshiwei", null, false, false) && !player.isTempBanned("mbshiwei") && get.suit(card) == "club") {
 				return 114514 - get.value(card);
 			}
 			return 8 - get.value(card);
