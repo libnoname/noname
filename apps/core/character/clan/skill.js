@@ -2198,7 +2198,7 @@ const skills = {
 				forced: true,
 				async content(event, trigger, player) {
 					const card = get.cardPile(card => card.name == "huntianyi");
-					if (card && player.canEquip(card, true)) {
+					if (card && player.canEquip(card)) {
 						player.$gain2(card);
 						await game.delayx();
 						await player.equip(card);
@@ -2302,40 +2302,44 @@ const skills = {
 				.forResult();
 		},
 		async content(event, trigger, player) {
-			const targets = event.targets.filter(target => target.countDiscardableCards(target, "he"));
+			const targets = event.targets.filter(target => target.countDiscardableCards(target, "he")).sortBySeat(player);
 			if (!targets?.length) {
 				return;
 			}
 			if (!event.isMine() && !event.isOnline()) {
 				await game.delayx();
 			}
-			const nextx = player
-				.chooseCardOL(targets, "he", true, 1, "奋驽：弃置一张牌", (card, player, target) => {
-					return lib.filter.cardDiscardable(card, player, "clanfennu");
-				})
-				.set("ai", card => {
-					return 7 - get.value(card);
-				});
-			nextx._args.remove("glow_result");
-			const result = await nextx.forResult();
-			const lose_list = [],
-				cards = [];
-			for (let i = 0; i < result.length; i++) {
-				const current = targets[i],
-					cards2 = result[i].cards;
-				cards.addArray(cards2);
-				//lose_list.push([current, cards2]);
-				await current.modedDiscard(cards2);
+			const cards = [],
+				names = ["discard", "chooseToDiscard", event.name];
+			for (const target of targets) {
+				if (target.hasDiscardableCards(target, "he")) {
+					const next = target.chooseToDiscard({
+						prompt: "奋驽：弃置一张牌",
+						position: "he",
+						forced: true,
+					});
+					await next;
+					target.checkHistory("lose", evt => {
+						if (!evt.cards2?.length) {
+							return false;
+						}
+						for (let i in names) {
+							const evtx = evt.getParent(Number(i) + 1);
+							if (evtx.name !== names[i]) {
+								return false;
+							} else if (names[i] === "chooseToDiscard" && evtx !== next) {
+								return false;
+							}
+						}
+						cards.addArray(evt.cards2);
+					});
+				}
 			}
-			/*await game
-				.loseAsync({
-					lose_list: lose_list,
-					discarder: player,
-				})
-				.setContent("discardMultiple");*/
-			const next = player.addToExpansion(cards, "gain2");
-			next.gaintag.add("clanfennu");
-			await next;
+			if (cards.someInD("d")) {
+				const next = player.addToExpansion(cards.filterInD("d"), "gain2");
+				next.gaintag.add("clanfennu");
+				await next;
+			}
 		},
 		marktext: "逸",
 		intro: {

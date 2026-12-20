@@ -20911,7 +20911,7 @@ const skills = {
 			if (!controls.length) {
 				return;
 			}
-			if (player.hasCards("he", card => get.type(card) !== "basic")) {
+			if (controls.length > 1 && player.hasCards("he", card => get.type(card) !== "basic")) {
 				controls.push("背水！");
 			} else {
 				choiceList[2] = `<span style="opacity:0.5">${choiceList[2]}</span>`;
@@ -20923,7 +20923,7 @@ const skills = {
 					prompt: "直辩：选择一项",
 					choiceList,
 					ai: event => {
-						if (controls.includes("背水！") && player.isDamaged() && (target.hasCards("h") || target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp()))) {
+						if (get.event().controls.includes("背水！") && player.isDamaged() && (target.hasCards("h") || target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp()))) {
 							return 2;
 						}
 						if (player.isDamaged() && (player.hp <= 2 || (!target.hasCards("h") && !target.hasCards("e", card => player.canEquip(card) && get.value(card, target) >= 4 + player.getDamagedHp())))) {
@@ -20937,23 +20937,29 @@ const skills = {
 			if (control === "cancel2") {
 				return;
 			}
-			if (control === "背水！" && player.hasCards("he", card => get.type(card) !== "basic")) {
-				await player.chooseToDiscard({
-					position: "he",
-					forced: true,
-					filterCard: card => get.type(card) !== "basic",
-				});
-			}
-			if (control === "选项一" || control === "背水！") {
+			if ((control === "选项一" || control === "背水！") && target.hasCards("hej")) {
 				const cardResult = await player
 					.choosePlayerCard({
 						target,
 						position: "hej",
-						forced: true,
+						filterButton(button, player) {
+							const card = button.link;
+							switch (get.position(card)) {
+								case "h":
+									return true;
+								case "e":
+									return player.canEquip(card);
+								case "j":
+									return player.canAddJudge(card);
+								default:
+									return false;
+							}
+						},
 						ai: get.buttonValue,
+						forced: true,
 					})
 					.forResult();
-				if (cardResult.bool) {
+				if (cardResult?.bool) {
 					const card = cardResult.cards[0];
 					switch (get.position(card)) {
 						case "h":
@@ -20973,13 +20979,23 @@ const skills = {
 			if (control === "选项二" || control === "背水！") {
 				await player.recover();
 			}
+
+			if (control === "背水！" && player.hasCards("he", card => get.type(card) !== "basic")) {
+				await player
+					.chooseToDiscard({
+						position: "he",
+						forced: true,
+						filterCard: card => get.type(card) !== "basic",
+					})
+					.forResult();
+			}
 		},
 	},
 	twyuyan: {
 		audio: "yuyan",
 		trigger: { target: "useCardToTarget" },
 		filter(event, player) {
-			return event.card.name === "sha" && event.card.isCard && player.hp < event.player.hp;
+			return event.card.name === "sha" && player.hp < event.player.hp;
 		},
 		forced: true,
 		logTarget: "player",
@@ -20999,15 +21015,19 @@ const skills = {
 				result = await trigger.player
 					.chooseCard({
 						position: "he",
-						filterCard: card => (typeof num === "number" ? get.number(card) > num : get.type(card) !== "basic"),
+						filterCard(card) {
+							const num = get.event()?.number;
+							return typeof num === "number" ? get.number(card) > num : get.type(card) !== "basic";
+						},
 						prompt: `交给${get.translation(player)}一张${str}牌，或取消${get.translation(trigger.card)}对其的目标`,
 						ai: card => {
 							if (card.name === "shan" || card.name === "tao" || card.name === "jiu") {
-								return false;
+								return 0;
 							}
 							return 6 - get.value(card);
 						},
 					})
+					.set("number", num)
 					.forResult();
 			}
 			if (result.bool) {
@@ -21023,7 +21043,7 @@ const skills = {
 				target_use(card, player, target, current) {
 					if (card.name === "sha" && player.hp > target.hp && get.attitude(player, target) < 0) {
 						const num = get.number(card);
-						const bs = player.getCards("h", cardx => (typeof num === "number" ? get.number(cardx) > num : get.type(cardx) !== "basic") && !["", "", ""].includes(cardx.name));
+						const bs = player.getCards("he", cardx => (typeof num === "number" ? get.number(cardx) > num : get.type(cardx) !== "basic") && !["tao", "jiu", "shan"].includes(cardx.name));
 						if (bs.length < 2) {
 							return 0;
 						}
@@ -30111,6 +30131,7 @@ const skills = {
 			}
 			let result;
 			let gains = [];
+			let link;
 			if (list.length) {
 				result = await player
 					.chooseButtonTarget({
@@ -30190,7 +30211,7 @@ const skills = {
 					})
 					.forResult();
 				if (!result?.links?.length) return;
-				const [link] = result.links;
+				[link] = result.links;
 				if (link === 0) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项一");
 					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, target, player)));
@@ -30220,7 +30241,18 @@ const skills = {
 				}
 			}
 			if (gains.length) {
-				await player.gain(gains, "gain2");
+				if (link == 0) {
+					for (const [target, cards] of list) {
+						const cardsx = cards.filter(card => lib.filter.canBeGained(card, target, player));
+						if (cardsx.length) {
+							target.$give(cardsx, player);
+						}
+					}
+				} else {
+					const [target] = result.targets;
+					target.$giveAuto(gains, player);
+				}
+				await player.gain(gains);
 				await player.showCards(gains);
 			}
 			if (!gains.some(card => get.suit(card, false) === "heart")) {
