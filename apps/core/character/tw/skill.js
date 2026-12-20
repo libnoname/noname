@@ -21016,7 +21016,7 @@ const skills = {
 					.chooseCard({
 						position: "he",
 						filterCard(card) {
-							const num = get.event()?.num;
+							const num = get.event()?.number;
 							return typeof num === "number" ? get.number(card) > num : get.type(card) !== "basic";
 						},
 						prompt: `交给${get.translation(player)}一张${str}牌，或取消${get.translation(trigger.card)}对其的目标`,
