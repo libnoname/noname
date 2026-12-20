@@ -1,4 +1,5 @@
 export default {
+	mb_dm_caozhi: "顾望怀愁",
 	mb_mayunlu: "巾帼花武",
 	mb_dingshangwan: "泪咽无声",
 	re_wangji: "学行坚白",
