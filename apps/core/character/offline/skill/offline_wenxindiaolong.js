@@ -38,7 +38,7 @@ const skills = {
 			const { cards } = event;
 			await player.gain({ cards, source: trigger.source });
 			const card = cards[0];
-			if (player.hasCards("h", cardx => cardx === card) && player.canUse(card, player)) {
+			if (player.hasCards("h", cardx => cardx === card) && player.hasUseTarget(card)) {
 				await player.chooseUseTarget({ card, forced: true, nopopup: true });
 			}
 		},
