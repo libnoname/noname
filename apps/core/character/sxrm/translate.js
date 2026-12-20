@@ -90,7 +90,7 @@ const translates = {
 	sxrmchanyu_info: "出牌阶段限一次，你可以令一名其他角色摸其体力值张牌并与其用各自点数最小的牌拼点，然后双方展示手牌：赢的角色可以交换双方一种颜色或类别的所有手牌。",
 	sxrmchanyu_tag: "invisible",
 	sxrmcongfeng: "从风",
-	sxrmcongfeng_info: "转换技，你使用牌或成为牌的目标后，你可以阳：与使用者各摸一张牌；阴：弃置使用者两张牌。",
+	sxrmcongfeng_info: "转换技，你使用牌指定或成为牌的目标后，你可以阳：与使用者各摸一张牌；阴：弃置使用者两张牌。",
 	sxrm_lvmeng: "慢吕蒙",
 	sxrm_lvmeng_prefix: "慢",
 	sxrmkongzhi: "空志",

@@ -2936,7 +2936,7 @@ const skills = {
 			},
 		},
 		trigger: {
-			player: "useCard",
+			player: "useCardToPlayered",
 			target: "useCardToTargeted",
 		},
 		filter(event, player) {
