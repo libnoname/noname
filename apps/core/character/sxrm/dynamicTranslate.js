@@ -36,7 +36,7 @@ const dynamicTranslates = {
 		} else {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
-		let start = "转换技，你使用牌或成为牌的目标后，你可以",
+		let start = "转换技，你使用牌指定或成为牌的目标后，你可以",
 			end = "。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
