@@ -33,6 +33,7 @@ const skills = {
 					choiceList: [`摸${get.cnNumber(game.countPlayer(current => !current.isLinked()))}张牌`, `对一名未横置角色造成${get.cnNumber(player.hp)}点火焰伤害`],
 					prompt: "燃烬：请选择一项",
 					ai() {
+						const player = get.player();
 						const list = game.filterPlayer(current => !current.isLinked());
 						const value = list.reduce((max, current) => Math.max(max, get.damageEffect(current, player, player, "fire")), 0);
 						return value > list.length ? "造成伤害" : "摸牌";
