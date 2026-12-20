@@ -1,4 +1,11 @@
 const characters = {
+	mb_dm_caozhi: {
+		sex: "male",
+		group: "devil",
+		hp: 3,
+		skills: ["mbweiqing", "mbshiwei", "mbshuli"],
+		dieAudios: ["2"],
+	},
 	mb_mayunlu: {
 		sex: "female",
 		group: "shu",

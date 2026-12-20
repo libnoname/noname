@@ -41,6 +41,7 @@ const characterSort = {
 	mobile_yijiang7: ["re_jikang", "mb_xuezong"],
 	mobile_changshi: ["scs_zhangrang", "scs_zhaozhong", "scs_sunzhang", "scs_bilan", "scs_xiayun", "scs_hankui", "scs_lisong", "scs_duangui", "scs_guosheng", "scs_gaowang"],
 	mobile_yuan: ["o_sunquan", "o_tanshihuai", "o_lvbu", "o_gaoshun", "o_guanyu", "o_meicheng", "o_chenlan", "o_tadun"],
+	mobile_dm: ["mb_dm_caozhi"],
 	mobile_others: [],
 };
 
@@ -85,6 +86,7 @@ const characterSortTranslate = {
 	mobile_laoyouji: "老友季",
 	mobile_laoyouji_hefei: "千里之骥",
 	mobile_yuan: "移动版·缘",
+	mobile_dm: "移动版·魔",
 	mobile_others: "其他",
 	mobile_changshi: "十常侍单体",
 	extra_mb: "神将异构·移动版",
