@@ -39,10 +39,14 @@ const cards = {
 			}
 			if (target.isDying() || event.getParent(2).type === "dying") {
 				target.recover();
+
 				const useEvent = event.getParent();
 				const stat = player.getStat().card;
-				if (useEvent.name === "useCard" && useEvent.addCount !== false && !useEvent._jiuCountRefunded && stat.jiu > 0) {
-					stat.jiu--;
+				// 引擎实际记入 stat.card 的牌名：使用愁醴时是 mbchouli，使用酒时是 jiu
+				const usedName = useEvent?.card?.name;
+
+				if (useEvent?.name === "useCard" && useEvent.addCount !== false && !useEvent._jiuCountRefunded && usedName && stat[usedName] > 0) {
+					stat[usedName]--;
 					useEvent._jiuCountRefunded = true;
 				}
 			} else {
