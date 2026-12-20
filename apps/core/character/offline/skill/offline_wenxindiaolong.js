@@ -150,7 +150,7 @@ const skills = {
 	wxdlpaiyi: {
 		enable: "chooseToUse",
 		filter(event, player) {
-			return player.hasExpansions("wxdlyexin") && event.filterCard({ name: "wuzhong" }, player, event);
+			return player.hasExpansions("wxdlyexin") && player.getExpansions("wxdlyexin").some(card => event.filterCard(get.autoViewAs({ name: "wuzhong", cards: [card] }, [card]), player, event));
 		},
 		chooseButton: {
 			dialog(event, player) {
