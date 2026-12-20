@@ -13251,17 +13251,28 @@ const skills = {
 				.chooseTarget({
 					prompt: get.prompt2(event.skill),
 					ai: target => {
-						const player = _status.event.player;
-						const attitude = get.attitude(player, target);
-						const handcardCount = target.countCards("h");
-						const maxHp = target.maxHp;
-						if (handcardCount >= maxHp && target.isMaxHandcard()) {
-							return -attitude * handcardCount;
+						const owner = get.player();
+						// 备战在自身回合结束后发动；目标选择即决定是否触发，分数<=0时AI会取消整个技能
+						const relation = get.sgnAttitude(owner, target);
+						const handCount = target.countCards("h");
+						const drawLimit = Math.min(5, target.maxHp);
+						const drawNum = Math.max(0, drawLimit - handCount);
+						const finalHandCount = handCount + drawNum;
+						const alreadyMarked = target.hasSkill("beizhan2");
+						// 用当前场上手牌数预测目标下个回合开始时是否手牌最多，不模拟中间回合的变化
+						const willBeMax = !game.hasPlayer(current => current !== target && current.countCards("h") > finalHandCount);
+						// 既摸不到牌，也不会新触发自守：发动无收益，直接放弃
+						if (drawNum === 0 && (!willBeMax || alreadyMarked)) {
+							return 0;
 						}
-						if (handcardCount < maxHp && game.hasPlayer(current => current.countCards("h") > maxHp)) {
-							return attitude * 2 * (maxHp - handcardCount);
+						// 自身下回合会被自守限制，优先规避
+						else if (target === owner && willBeMax && !alreadyMarked) {
+							return -1;
 						}
-						return 0;
+						const cardValue = drawNum * relation * 0.6;
+						const restrictionValue = willBeMax && !alreadyMarked ? (relation < 0 ? 2 : -1.5) : 0;
+						const selfFactor = target === owner ? 0.5 : 1;
+						return (cardValue + restrictionValue) * selfFactor;
 					},
 				})
 				.forResult();
