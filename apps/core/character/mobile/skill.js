@@ -234,7 +234,7 @@ const skills = {
 								prompt: get.prompt("mbweiqing"),
 								prompt2: "翻面且本回合使用梅花牌无距离与次数限制",
 								ai: () => get.event().goon,
-								goon: player.countCards("hs", card => card.name == "sha" && get.suit(card) == "club" && player.getUseValue(card, false, false) > 0) >= 2,
+								goon: (player.countCards("hs", card => card.name == "sha" && get.suit(card) == "club" && player.getUseValue(card, false, false) > 0) >= 2) || player.isTurnedOver(),
 							})
 							.forResult();
 						if (result?.bool) {
