@@ -382,6 +382,7 @@ const skills = {
 		filterCard: lib.filter.cardDiscardable,
 		position: "he",
 		check(card) {
+			const player = get.player();
 			if (player.hasSkill("mbshiwei", null, false, false) && !player.isTempBanned("mbshiwei") && get.suit(card) == "club") {
 				return 114514 - get.value(card);
 			}
