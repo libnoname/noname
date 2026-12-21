@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	mb_guohuanghou: "手杀界郭皇后",
+	mb_guohuanghou_prefix: "手杀界",
+	mbjiaozhao: "矫诏",
+	mbjiaozhao_info: "出牌阶段每名角色限一次，你可展示一名距离1以内的角色的一张手牌，并声明一个基本或普通锦囊牌名，你下次对其发动此技能前，其可将此牌当你声明的牌使用（不能对其或本轮已成为过“矫诏”牌目标的角色使用）。",
+	mbdanxin: "殚心",
+	mbdanxin_info: "你受到伤害后或有角色因“矫诏”使用牌后，你摸一张牌，并可令一名角色将其“矫诏”牌当做【无中生有】使用。",
 	mb_dm_caozhi: "手杀魔曹植",
 	mb_dm_caozhi_prefix: "手杀|魔",
 	mbweiqing: "维清",

@@ -2,6 +2,161 @@
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//界郭皇后
+	mbjiaozhao: {
+		audio: 2,
+		enable: "phaseUse",
+		filter(event, player) {
+			return game.hasPlayer(current => lib.skill.mbjiaozhao.filterTarget(null, player, current));
+		},
+		filterTarget(card, player, target) {
+			return !player.getStorage("mbjiaozhao_used").includes(target) && get.distance(player, target) <= 1 && target.hasCards("h");
+		},
+		async content(event, trigger, player) {
+			const { target } = event;
+			player.addTempSkill(event.name + "_used", "phaseAnyAfter");
+			player.markAuto(event.name + "_used", [target]);
+			if (!target.hasCards("h")) return;
+			let result = await player
+				.choosePlayerCard({
+					prompt: `矫诏：展示${get.translation(target)}一张手牌`,
+					forced: true,
+					position: "h",
+					target,
+				})
+				.forResult();
+			if (result?.bool && result.links?.length) {
+				const card = result.links[0];
+				await player.showCards(card, `${get.translation(player)}发动了〖${get.translation(event.name)}〗`);
+				const list = get.inpileVCardList(info => ["basic", "trick"].includes(info[0]));
+				if (!list.length) return;
+				result = await player
+					.chooseButton({
+						createDialog: [`矫诏：请为${get.translation(target)}声明一个基本牌或普通锦囊牌名`, [list, "vcard"]],
+						forced: true,
+						ai: button => {
+							const { player, target } = get.event();
+							if (get.attitude(player, target) < 0) {
+								//矫诏【无中生有】
+								return button.link[2] == "wuzhong";
+							}
+							return target.getUseValue({ name: button.link[2], nature: button.link[3] }) && button.link[2] != "wuzhong";
+						},
+						target,
+					})
+					.forResult();
+				if (result?.bool && result.links?.length) {
+					//先清除旧牌的标记
+					if (target.hasSkill("mbjiaozhao_use")) {
+						target.removeSkill("mbjiaozhao_use");
+					}
+					target.addSkill(event.name + "_use");
+					const vcard = get.autoViewAs({ name: result.links[0][2], nature: result.links[0][3], cards: [card] }, [card]);
+					target.setStorage(event.name + "_use", [card, vcard], true);
+					target.addGaintag([card], event.name + "_use");
+				}
+			}
+		},
+		subSkill: {
+			used: { charlotte: true, onremove: true },
+			use: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.removeGaintag(skill);
+					delete player.storage[skill];
+				},
+				enable: "chooseToUse",
+				hiddenCard(player, name) {
+					const storage = player.storage.mbjiaozhao_use;
+					return storage?.length && player.getCards("h").includes(storage[0]) && name == storage[1].name;
+				},
+				filter(event, player) {
+					const storage = player.storage.mbjiaozhao_use;
+					return storage?.length && player.getCards("h").includes(storage[0]) && event.filterCard(get.autoViewAs({ name: storage[1].name, nature: storage[1].nature, cards: [storage[0]] }, [storage[0]]), player, event);
+				},
+				viewAs(cards, player) {
+					const storage = player.storage.mbjiaozhao_use;
+					if (cards.length && storage.length) {
+						return { name: storage[1].name, nature: storage[1].nature };
+					}
+					return null;
+				},
+				prompt(event, player) {
+					const storage = player.storage.mbjiaozhao_use;
+					return `将“矫诏”牌当做${get.translation(storage[1].nature) || ""}${get.translation(storage[1].name)}使用`;
+				},
+				filterCard(card, player) {
+					const storage = player.storage.mbjiaozhao_use;
+					return card == storage[0];
+				},
+				onChooseToUse(event) {
+					if (!game.online && !event.mbjiaozhao_use) {
+						const targets = [];
+						game.getRoundHistory("useCard", evt => {
+							if (evt.targets?.length && evt.skill == "mbjiaozhao_use") {
+								targets.addArray(evt.targets);
+							}
+						});
+						event.set("mbjiaozhao_use", targets);
+					}
+				},
+				filterTarget(card, player, target) {
+					if (player == target) return false;
+					const targets = get.event().mbjiaozhao_use ?? [];
+					return !targets.includes(target);
+				},
+				async precontent(event, trigger, player) {
+					player.removeSkill("mbjiaozhao_use");
+				},
+				ai: {
+					order: 5,
+					result: { player: 1 },
+				},
+			},
+		},
+		ai: {
+			order: 9,
+			result: { player: 1 },
+		},
+	},
+	mbdanxin: {
+		audio: 2,
+		trigger: {
+			player: "damageEnd",
+			global: "useCardAfter",
+		},
+		locked: false,
+		forced: true,
+		filter(event, player) {
+			return event.name == "damage" || event.skill == "mbjiaozhao_use";
+		},
+		async content(event, trigger, player) {
+			await player.draw();
+			const targets = game.filterPlayer(current => current.hasCards("h", card => card.hasGaintag("mbjiaozhao_use")));
+			if (!targets.length) return;
+			const result = await player
+				.chooseTarget({
+					prompt: "殚心：你可令一名有矫诏牌的角色将其“矫诏”牌当做【无中生有】使用",
+					filterTarget(card, player, target) {
+						return get.event().targets?.includes(target);
+					},
+					targets,
+					ai: target => get.effect(target, { name: "wuzhong" }, get.player(), get.player()),
+				})
+				.forResult();
+			if (result?.bool && result.targets?.length) {
+				const target = result.targets[0];
+				player.line(target, "green");
+				const cards = target.getCards("h", card => card.hasGaintag("mbjiaozhao_use"));
+				if (!cards.length) return;
+				const card = get.autoViewAs({ name: "wuzhong", cards }, cards);
+				if (target.hasUseTarget(card)) {
+					await target.chooseUseTarget({ card, forced: true, cards });
+					target.removeSkill("mbjiaozhao_use");
+				}
+			}
+		},
+	},
 	//魔曹植
 	mbweiqing: {
 		audio: 10,

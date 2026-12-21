@@ -1,4 +1,9 @@
 export default {
+	"#mbjiaozhao1": "卿若念明帝旧恩，自明此诏真意。",
+	"#mbjiaozhao2": "卿等奉诏而行，可延大魏正统。",
+	"#mbdanxin1": "河山万里，尽系哀家一人。",
+	"#mbdanxin2": "汝等贵为国栋，岂欲弄权掌君乎？",
+	"#mb_guohuanghou:die": "矫诏犹在，忠良不存……",
 	"#mbweiqing1": "欲通雅理实丽，效吾万一便可。",
 	"#mbweiqing2": "莫忧寿尽荣止，谁堪望吾行尘？",
 	"#mbweiqing3": "昔日洛水共仙游，步履凌波。",
