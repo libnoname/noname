@@ -10,7 +10,7 @@
 // 传参
 set(key: string, value: any): this
 set(entries: readonly (readonly [string, any])[]): this
-set(map: Record<string, any>): this
+set<T extends Record<string, any>>(map: T extends readonly unknown[] ? never : T): this
 _args: any[]                   // 构造参数缓存（联机同步用）
 _set: [string, any][]          // set 调用记录（联机同步用）
 

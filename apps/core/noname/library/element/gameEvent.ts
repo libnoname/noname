@@ -55,7 +55,7 @@ export class GameEvent implements PromiseLike<void> {
 	 *
 	 * @param map - 普通对象，仅使用自身可枚举的字符串键。
 	 */
-	set(map: Record<string, any>): this;
+	set<T extends Record<string, any>>(map: T extends readonly unknown[] ? never : T): this;
 	set(key: string | readonly (readonly [string, any])[] | Record<string, any>, ...args: [any?]): this {
 		if (Array.isArray(key)) {
 			for (let i = 0; i < key.length; i++) {
@@ -80,7 +80,7 @@ export class GameEvent implements PromiseLike<void> {
 		return this;
 
 		function isPlainObject(obj: unknown): obj is Record<string, any> {
-			if (!get.is.object(obj)) {
+			if (obj === null || typeof obj !== "object") {
 				return false;
 			}
 			// 沙盒 iframe 有独立的 Object.prototype，不能直接与当前窗口的原型比较。
