@@ -45,8 +45,8 @@ const skills = {
 							},
 							cards,
 							bool,
-							source2,
-							player2,
+							source2: trigger.source,
+							player2: trigger.player,
 						})
 						.forResult()
 				: { control: "选项一" };

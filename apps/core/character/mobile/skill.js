@@ -103,7 +103,10 @@ const skills = {
 				filterTarget(card, player, target) {
 					if (player == target) return false;
 					const targets = get.event().mbjiaozhao_use ?? [];
-					return !targets.includes(target);
+					if (targets.includes(target)) return false;
+					const storage = player.storage.mbjiaozhao_use;
+					if (!storage?.length) return false;
+					return lib.filter.filterTarget(storage[1], player, target);
 				},
 				async precontent(event, trigger, player) {
 					player.removeSkill("mbjiaozhao_use");
