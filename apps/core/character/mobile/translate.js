@@ -16,7 +16,7 @@ const translates = {
 	mbyousijing: "幽思境",
 	mbyousijing_info: "每回合结束时，你获得本回合不因使用而进入弃牌堆的普通锦囊牌，若其中有梅花牌，你再随机获得一张锦囊牌。",
 	mbshuli: "黍离",
-	mbshuli_info: `出牌阶段限一次，你可弃置一张牌并选择一项：1.获得两张花色相同的牌；2.获得一张花色相同的${get.poptip("mbchouli")}`,
+	mbshuli_info: `出牌阶段限一次，你可弃置一张牌并选择一项：1.获得两张花色相同的牌；2.获得一张花色相同的${get.poptip("mbchouli")}。`,
 	mbchouli: "愁醴",
 	mbchouli_tag: "invisible",
 	mbchouli_info: "此牌不计入手牌上限且使用效果与【酒】相同。此牌从手牌使用时，回到手牌，且无法被使用直到你使用一张与之花色相同的锦囊牌。",
