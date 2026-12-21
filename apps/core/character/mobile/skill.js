@@ -72,12 +72,16 @@ const skills = {
 				},
 				filter(event, player) {
 					const storage = player.storage.mbjiaozhao_use;
-					return storage?.length && player.getCards("h").includes(storage[0]) && event.filterCard(get.autoViewAs({ name: storage[1].name, nature: storage[1].nature, cards: [storage[0]] }, [storage[0]]), player, event);
+					return storage?.length && player.getCards("h").includes(storage[0]) && event.filterCard(get.autoViewAs({ name: storage[1].name, nature: storage[1].nature, storage: { mbjiaozhao_use: true }, cards: [storage[0]] }, [storage[0]]), player, event);
 				},
 				viewAs(cards, player) {
 					const storage = player.storage.mbjiaozhao_use;
-					if (cards.length && storage.length) {
-						return { name: storage[1].name, nature: storage[1].nature };
+					if (cards.length && storage?.length) {
+						return {
+							name: storage[1].name, 
+							nature: storage[1].nature,
+							storage: { mbjiaozhao_use: true },
+						};
 					}
 					return null;
 				},
@@ -100,16 +104,19 @@ const skills = {
 						event.set("mbjiaozhao_use", targets);
 					}
 				},
-				filterTarget(card, player, target) {
-					if (player == target) return false;
-					const targets = get.event().mbjiaozhao_use ?? [];
-					if (targets.includes(target)) return false;
-					const storage = player.storage.mbjiaozhao_use;
-					if (!storage?.length) return false;
-					return lib.filter.filterTarget(storage[1], player, target);
-				},
 				async precontent(event, trigger, player) {
 					player.removeSkill("mbjiaozhao_use");
+				},
+				mod: {
+					playerEnabled(card, player, target) {
+						if (!card.storage?.mbjiaozhao_use) return;
+						if (player == target) return false;
+						const event = get.event();
+						const targets = get.event().mbjiaozhao_use;
+						if (targets.includes(target)) {
+							return false;
+						}
+					},
 				},
 				ai: {
 					order: 5,
