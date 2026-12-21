@@ -1,6 +1,14 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	yj_madai: "☆马岱",
+	yj_madai_prefix: "☆",
+	yinfeng: "隐锋",
+	yinfeng_info: "锁定技，你造成或受到伤害时，选择一项：1.伤害来源与受伤角色本回合不能回复体力；2.受伤角色获得此伤害牌，并于伤害结算后减1点体力上限。",
+	longxiao: "陇骁",
+	longxiao_info: "锁定技，一名角色的体力上限变化时，你摸一张牌；你对已损失体力值小于你的角色使用牌无次数限制。",
+	juechou: "决仇",
+	juechou_info: "限定技，出牌阶段，你可令距离1以内的所有角色各将体力上限调整至与其体力值相同。",
 	yudu: "于毒",
 	jianlei: "坚垒",
 	jianlei_info: "你可将装备区内的黑色/红色牌当【杀】/【闪】使用或打出，你的装备栏每有一种花色，你的攻击范围+1，若包含四种花色，其他角色与你计算距离+1。",

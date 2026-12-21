@@ -1,4 +1,10 @@
 const characters = {
+	yj_madai: {
+		sex: "male",
+		group: "qun",
+		hp: 4,
+		skills: ["yinfeng", "longxiao", "juechou"],
+	},
 	yudu: {
 		sex: "male",
 		group: "qun",
