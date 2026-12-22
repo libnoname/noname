@@ -680,6 +680,7 @@ gameStart
 
 - `lib.config.mode === "connect"` 会设置 `_status.connectMode`
 - 模式 start 中可能调用 `game.waitForPlayer`
+- 联机等待时，`player.setConnectLoading(true)` 将座位内容设为半透明并显示「加载中…」，保留座位点击操作。`player.setConnectLoading(false)` 或 `player.uninitOL()` 会清除提示并恢复样式。
 - `randomMapOL()` 负责客户端座位映射
 - 玩家选择事件可能通过 `event.send()` 发给客户端
 - `_status.connectMode` 下部分错误处理、触发、同步逻辑不同

@@ -679,8 +679,29 @@ table {
 .player.linked:not(.treasure).playerfocus {
 	transform: scale(1.1) rotate(-90deg);
 }
-.player.connect > div:not(.avatar):not(.name):not(.nameol):not(.hp):not(.room):not(.gaming):not(.identity) {
+.player.connect > div:not(.avatar):not(.name):not(.nameol):not(.hp):not(.room):not(.gaming):not(.identity):not(.connect_loading_text) {
 	display: none !important;
+}
+.player.connect.connect_loading > :not(.connect_loading_text) {
+	opacity: 0.4;
+}
+.player.connect > .connect_loading_text {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 5;
+	font-family: "xinwei";
+	font-size: 20px;
+	white-space: nowrap;
+	color: white;
+	text-shadow:
+		0 0 2px black,
+		0 0 4px black;
+	pointer-events: none;
+}
+.player.connect:not(.connect_loading) > .connect_loading_text {
+	display: none;
 }
 .player.connect > .gaming {
 	left: 16px;

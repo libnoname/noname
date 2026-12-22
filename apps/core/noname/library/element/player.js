@@ -3831,7 +3831,22 @@ export class Player extends HTMLDivElement {
 			this.sex = lib.character[character][0];
 		}
 	}
+	/**
+	 * 设置联机等待座位的加载提示。
+	 * @param {boolean} loading 客机是否仍在加载
+	 * @returns {void}
+	 */
+	setConnectLoading(loading) {
+		this.classList.toggle("connect_loading", loading);
+		if (loading) {
+			this.node.connectLoading ??= ui.create.div(".connect_loading_text", this, "加载中…");
+		} else if (this.node.connectLoading) {
+			this.node.connectLoading.remove();
+			delete this.node.connectLoading;
+		}
+	}
 	uninitOL() {
+		this.setConnectLoading(false);
 		this.node.avatar.hide();
 		this.node.name.innerHTML = "";
 		this.node.identity.firstChild.innerHTML = "";
