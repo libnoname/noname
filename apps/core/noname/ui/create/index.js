@@ -106,17 +106,13 @@ export class Create {
 			})();
 		const toast = document.createElement("div");
 		toast.innerHTML = message;
-		const toShow = () => {
+		ui.toastStyle ??= lib.init.promises.css(lib.assetURL + "layout/default/toast.css");
+		ui.toastStyle.then(() => {
 			toast.classList.add("toast");
 			toastContainer.appendChild(toast);
 			ui.toastQueue.push(toast);
 			ui.create.showNextToast();
-		};
-		if (!ui.toastStyle) {
-			ui.toastStyle = lib.init.promises.css(lib.assetURL + "layout/default/toast.css").then(() => toShow());
-		} else {
-			toShow();
-		}
+		});
 		return toast;
 	}
 	showNextToast() {
@@ -3463,7 +3459,13 @@ export class Create {
 			}
 			if (game.online) {
 				if (game.onlinezhu) {
+					if (game.connectPlayers.some(player => player.classList.contains("connect_loading"))) {
+						ui.create.toast("有玩家尚未完全进入房间");
+						return;
+					}
 					game.send("startGame");
+					// 服务端可能因新客机刚占座而拒绝开局，等收到 gameStart 再清理控件。
+					return;
 				} else {
 					game.saveConfig("tmp_owner_roomId");
 					game.saveConfig("tmp_user_roomId");
@@ -3479,6 +3481,10 @@ export class Create {
 				}
 				if (num >= lib.configOL.number - 1) {
 					alert("至少要有两名玩家才能开始游戏！");
+					return;
+				}
+				if (game.hasLoadingPlayer()) {
+					ui.create.toast("有玩家尚未完全进入房间");
 					return;
 				}
 				game.resume();

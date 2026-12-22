@@ -12075,7 +12075,7 @@ export class Library {
 			 * @this {import("./element/client.js").Client}
 			 */
 			startGame() {
-				if (this.id == game.onlinezhu) {
+				if (this.id == game.onlinezhu && _status.waitingForPlayer && !game.hasLoadingPlayer()) {
 					game.resume();
 				}
 			},
