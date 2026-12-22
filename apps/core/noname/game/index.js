@@ -1952,10 +1952,30 @@ export class Game {
 			game.phaseNumber
 		);
 	}
+	/**
+	 * @param {Player} player 联机等待座位
+	 * @returns {boolean} 占座客机是否尚未完成初始化
+	 */
+	static #isConnectLoading(player) {
+		if (!player.playerid || player.playerid === "1") {
+			return false;
+		}
+		// 换座时扩展可能只迁移玩家 ID，未同步迁移连接。
+		const client = player.ws?.id === player.playerid ? player.ws : lib.node.clients.find(client => client.id === player.playerid);
+		return Boolean(client && !client.inited);
+	}
+	/**
+	 * @returns {boolean} 主机等待房间内是否有尚未完成初始化的占座客机
+	 */
+	hasLoadingPlayer() {
+		return game.connectPlayers.some(Game.#isConnectLoading);
+	}
 	updateWaiting() {
 		const map = [];
 		for (let i = 0; i < game.connectPlayers.length; i++) {
 			const player = game.connectPlayers[i];
+			const loading = Game.#isConnectLoading(player);
+			player.setConnectLoading(loading);
 			if (player.playerid) {
 				if (!game.onlinezhu) {
 					game.onlinezhu = player.playerid;
@@ -1963,9 +1983,9 @@ export class Game {
 					_status.onlinenickname = player.nickname;
 					_status.onlineavatar = player.avatar;
 				}
-				map[i] = [player.nickname, player.avatar, player.playerid];
-				if (player.playerid == game.onlinezhu) {
-					map[i].push("zhu");
+				map[i] = [player.nickname, player.avatar, player.playerid, player.playerid == game.onlinezhu ? "zhu" : null];
+				if (loading) {
+					map[i].push("loading");
 				}
 			} else if (player.classList.contains("unselectable2")) {
 				map[i] = "disabled";
