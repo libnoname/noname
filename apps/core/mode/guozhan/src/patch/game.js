@@ -1,49 +1,49 @@
 import { lib, game, Game, ui, get, ai, _status } from "noname";
 import { showYexingsContent, chooseCharacterContent, chooseCharacterOLContent } from "./content.js";
 
-/** 仅为国战创建录像处理表，不修改通用处理表。 */
-export function createGuozhanVideoContent(base) {
-	return {
-		...base,
-		init(players) {
-			base.init.call(this, players);
-			for (const [index, player] of game.players.entries()) {
-				const seat = /^unknown(\d+)$/.exec(players[index].name);
-				player.seatNum = players[index].seatNum ?? (seat ? Number(seat[1]) + 1 : 0);
-			}
-		},
-		swapSeat(content) {
-			const player1 = game.playerMap[content[0]];
-			const player2 = game.playerMap[content[1]];
-			if (player1 && player2) {
-				[player1.seatNum, player2.seatNum] = [player2.seatNum, player1.seatNum];
-			}
-			return base.swapSeat.call(this, content);
-		},
-		reinit3(source, content) {
-			if (source && content && !content.avatar2) {
-				source.name1 = content.to;
-			}
-			return base.reinit3.call(source, source, content);
-		},
-	};
-}
+export class GameGuozhan extends Game {
+	/** 仅为国战创建录像处理表，不修改通用处理表。 */
+	static createGuozhanVideoContent(base) {
+		return {
+			...base,
+			init(players) {
+				base.init.call(this, players);
+				for (const [index, player] of game.players.entries()) {
+					const seat = /^unknown(\d+)$/.exec(players[index].name);
+					player.seatNum = players[index].seatNum ?? (seat ? Number(seat[1]) + 1 : 0);
+				}
+			},
+			swapSeat(content) {
+				const player1 = game.playerMap[content[0]];
+				const player2 = game.playerMap[content[1]];
+				if (player1 && player2) {
+					[player1.seatNum, player2.seatNum] = [player2.seatNum, player1.seatNum];
+				}
+				return base.swapSeat.call(this, content);
+			},
+			reinit3(source, content) {
+				if (source && content && !content.avatar2) {
+					source.name1 = content.to;
+				}
+				return base.reinit3.call(source, source, content);
+			},
+		};
+	}
 
-const withoutGouniResultEffect = callback => {
-	const old = _status.gz_gouni_checkingResult;
-	_status.gz_gouni_checkingResult = true;
-	try {
-		return callback();
-	} finally {
-		if (old) {
-			_status.gz_gouni_checkingResult = old;
-		} else {
-			delete _status.gz_gouni_checkingResult;
+	static #withoutGouniResultEffect(callback) {
+		const old = _status.gz_gouni_checkingResult;
+		_status.gz_gouni_checkingResult = true;
+		try {
+			return callback();
+		} finally {
+			if (old) {
+				_status.gz_gouni_checkingResult = old;
+			} else {
+				delete _status.gz_gouni_checkingResult;
+			}
 		}
 	}
-};
 
-export class GameGuozhan extends Game {
 	swapSeat(player1, player2, prompt, behind, noanimate) {
 		super.swapSeat(player1, player2, prompt, behind, noanimate);
 		for (const player of [player1, player2]) {
@@ -390,7 +390,7 @@ export class GameGuozhan extends Game {
 	 * > ?
 	 */
 	tryResult() {
-		return withoutGouniResultEffect(() => {
+		return GameGuozhan.#withoutGouniResultEffect(() => {
 		var map = {},
 			sides = [],
 			pmap = _status.connectMode ? lib.playerOL : game.playerMap,
@@ -454,7 +454,7 @@ export class GameGuozhan extends Game {
 						}
 					}
 				}
-				broadcastAll(function (id) {
+				game.broadcastAll(function (id) {
 					// @ts-expect-error 祖宗之法就是这么写的
 					game.winner_id = id;
 				}, sides[0]);
@@ -478,7 +478,7 @@ export class GameGuozhan extends Game {
 						return;
 					}
 				}
-				broadcastAll(function (id) {
+				game.broadcastAll(function (id) {
 					// @ts-expect-error 祖宗之法就是这么写的
 					game.winner_id = id;
 				}, sides[0]);
@@ -493,7 +493,7 @@ export class GameGuozhan extends Game {
 	 * 检查游戏结果
 	 */
 	checkResult() {
-		return withoutGouniResultEffect(() => {
+		return GameGuozhan.#withoutGouniResultEffect(() => {
 		// @ts-expect-error 祖宗之法就是这么写的
 		_status.overing = true;
 		// @ts-expect-error 祖宗之法就是这么写的
@@ -515,7 +515,7 @@ export class GameGuozhan extends Game {
 	 * @returns {boolean}
 	 */
 	checkOnlineResult(player) {
-		return withoutGouniResultEffect(() => {
+		return GameGuozhan.#withoutGouniResultEffect(() => {
 		// @ts-expect-error 祖宗之法就是这么写的
 		var winner = lib.playerOL[game.winner_id];
 		return winner && winner.isFriendOf(game.me);
@@ -647,32 +647,4 @@ export class GameGuozhan extends Game {
 		// @ts-expect-error 祖宗之法就是这么写的
 		return super.addVideo(type, player, content);
 	}
-}
-
-/**
- * `Game#broadcast`的类型兼容版本
- *
- * 未来或许会移动到别的地方，但目前先直接放国战里
- *
- * @template {(...args: any[]) => unknown} T
- * @param {T} func
- * @param {Parameters<T>} args
- */
-export function broadcast(func, ...args) {
-	// @ts-expect-error 类型就是这么写的
-	return game.broadcast(func, ...args);
-}
-
-/**
- * `Game#broadcastAll`的类型兼容版本
- *
- * 未来或许会移动到别的地方，但目前先直接放国战里
- *
- * @template {(...args: any[]) => unknown} T
- * @param {T} func
- * @param {Parameters<T>} args
- */
-export function broadcastAll(func, ...args) {
-	// @ts-expect-error 类型就是这么写的
-	return game.broadcastAll(func, ...args);
 }

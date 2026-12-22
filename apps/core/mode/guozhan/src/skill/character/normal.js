@@ -1,6 +1,5 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 import { PlayerGuozhan } from "../../patch/player.js";
-import { broadcastAll } from "../../patch/game.js";
 
 export default {
 	// gz_caocao
@@ -293,7 +292,7 @@ export default {
 			const givenMap = new Map();
 
 			if (_status.connectMode) {
-				broadcastAll(() => {
+				game.broadcastAll(() => {
 					Reflect.set(_status, "noclearcountdown", true);
 				});
 			}
@@ -356,7 +355,7 @@ export default {
 			}
 
 			if (_status.connectMode) {
-				broadcastAll(() => {
+				game.broadcastAll(() => {
 					Reflect.deleteProperty(_status, "noclearcountdown");
 					game.stopCountChoose();
 				});
@@ -4285,14 +4284,14 @@ export default {
 			let skills;
 			if (result.control == "主将") {
 				trigger.source.showCharacter(0);
-				broadcastAll(player => {
+				game.broadcastAll(player => {
 					player.node.avatar.classList.add("disabled");
 				}, trigger.source);
 				skills = lib.character[trigger.source.name][3];
 				game.log(trigger.source, "失去了主将技能");
 			} else {
 				trigger.source.showCharacter(1);
-				broadcastAll(player => {
+				game.broadcastAll(player => {
 					player.node.avatar2.classList.add("disabled");
 				}, trigger.source);
 				skills = lib.character[trigger.source.name2][3];

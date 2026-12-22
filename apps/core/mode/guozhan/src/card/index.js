@@ -1,8 +1,5 @@
 import { lib, get, game, ui, _status } from "noname";
 
-const jiubianQizhenNames = ["zhanshejian", "yangsuiqiang", "huohuanyi", "baiqilin", "tianlu", "yingwubei", "dunjiatianshu", "jiuzhouding"];
-const isJiubianQizhen = card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen");
-
 export default {
 	junling1: {
 		type: "junling",
@@ -178,7 +175,7 @@ export default {
 		},
 		async content(event, trigger, player) {
 			const target = event.target;
-			const cards = Array.from(ui.discardPile.childNodes).filter(card => isJiubianQizhen(card));
+			const cards = Array.from(ui.discardPile.childNodes).filter(card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen"));
 			if (cards.length) {
 				const result = await player
 					.chooseButton({ createDialog: ["选择弃牌堆中的一张奇珍牌", cards], forced: true })
@@ -213,7 +210,7 @@ export default {
 		filterTarget: true,
 		async content(event, trigger, player) {
 			const target = event.target;
-			const cards = Array.from(ui.discardPile.childNodes).filter(card => isJiubianQizhen(card));
+			const cards = Array.from(ui.discardPile.childNodes).filter(card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen"));
 			if (!cards.length) {
 				await target.draw();
 				return;
@@ -493,7 +490,7 @@ export default {
 		type: "equip",
 		subtype: "equip5",
 		async onEquip(event, trigger, player) {
-			if (_status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => isJiubianQizhen(card)) >= 4) {
+			if (_status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) >= 4) {
 				game.broadcastAll(id => {
 					game.winner_id = id;
 				}, player.playerid);
@@ -513,7 +510,7 @@ export default {
 		forced: true,
 		trigger: { player: "equipAfter" },
 		filter(event, player) {
-			return _status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => isJiubianQizhen(card)) >= 4;
+			return _status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) >= 4;
 		},
 		async content(event, trigger, player) {
 			game.broadcastAll(id => {

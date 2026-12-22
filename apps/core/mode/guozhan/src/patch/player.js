@@ -1,14 +1,16 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
-const guozhanZhenfaEnabled = () => game.players.length >= (_status.mode == "jiubian" ? 3 : 4);
-const hasGouniRelation = (player, target) => {
-	if (_status.gz_gouni_checkingResult || !player || !target || player == target) {
-		return false;
-	}
-	return player.getStorage("gz_gouni_effect").includes(target) || target.getStorage("gz_gouni_effect").includes(player);
-};
-
 export class PlayerGuozhan extends lib.element.Player {
+	static #guozhanZhenfaEnabled() {
+		return game.players.length >= (_status.mode == "jiubian" ? 3 : 4);
+	}
+
+	static #hasGouniRelation(player, target) {
+		if (_status.gz_gouni_checkingResult || !player || !target || player == target) {
+			return false;
+		}
+		return player.getStorage("gz_gouni_effect").includes(target) || target.getStorage("gz_gouni_effect").includes(player);
+	}
 	getName(forDialog = false) {
 		const seat = this.getSeatNum();
 		const slots = [this.name1, this.name2].map((name, index) => {
@@ -165,7 +167,7 @@ export class PlayerGuozhan extends lib.element.Player {
 	}
 
 	isFriendOf(player) {
-		if (hasGouniRelation(this, player)) return false;
+		if (PlayerGuozhan.#hasGouniRelation(this, player)) return false;
 		return this.isVictoryFriendOf(player);
 	}
 
@@ -205,7 +207,7 @@ export class PlayerGuozhan extends lib.element.Player {
 		if (this == target) {
 			return false;
 		}
-		if (hasGouniRelation(this, target)) {
+		if (PlayerGuozhan.#hasGouniRelation(this, target)) {
 			return true;
 		}
 		//野心家建国情况
@@ -248,7 +250,7 @@ export class PlayerGuozhan extends lib.element.Player {
 	 * @returns { boolean }
 	 */
 	sameIdentityAs(target, shown) {
-		if (hasGouniRelation(this, target)) {
+		if (PlayerGuozhan.#hasGouniRelation(this, target)) {
 			return false;
 		}
 		if (this.getStorage("yexinjia_friend").includes(target)) {
@@ -925,7 +927,7 @@ export class PlayerGuozhan extends lib.element.Player {
 	 * @returns { boolean }
 	 */
 	siege(player) {
-		if (!guozhanZhenfaEnabled()) {
+		if (!PlayerGuozhan.#guozhanZhenfaEnabled()) {
 			return false;
 		}
 		if (this.identity == "unknown" || this.hasSkill("undist")) {
@@ -954,7 +956,7 @@ export class PlayerGuozhan extends lib.element.Player {
 	 * @returns { boolean }
 	 */
 	sieged(player) {
-		if (!guozhanZhenfaEnabled()) {
+		if (!PlayerGuozhan.#guozhanZhenfaEnabled()) {
 			return false;
 		}
 		if (this.identity == "unknown") {
@@ -981,7 +983,7 @@ export class PlayerGuozhan extends lib.element.Player {
 	 * @returns { boolean }
 	 */
 	inline() {
-		if (!guozhanZhenfaEnabled()) {
+		if (!PlayerGuozhan.#guozhanZhenfaEnabled()) {
 			return false;
 		}
 		if (this.identity == "unknown" || this.identity == "ye" || this.hasSkill("undist")) {
