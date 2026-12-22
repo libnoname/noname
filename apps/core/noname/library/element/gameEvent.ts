@@ -48,23 +48,45 @@ export class GameEvent implements PromiseLike<void> {
 	// #region 事件传参与content
 	_args: any[] = [];
 	_set: [string, any][] = [];
-	set(key: string, value: any) {
+	set(key: string, value: any): this;
+	set(entries: readonly (readonly [string, any])[]): this;
+	/**
+	 * 批量设置事件属性，逐项记录键值对以便联机重放。
+	 *
+	 * @param map - 普通对象，仅使用自身可枚举的字符串键。
+	 */
+	set<T extends Record<string, any>>(map: T extends readonly unknown[] ? never : T): this;
+	set(key: string | readonly (readonly [string, any])[] | Record<string, any>, ...args: [any?]): this {
 		if (Array.isArray(key)) {
 			for (let i = 0; i < key.length; i++) {
 				if (Array.isArray(key[i])) {
 					this.set(key[i][0], key[i][1]);
 				}
 			}
+		} else if (args.length === 0 && isPlainObject(key)) {
+			for (const [name, value] of Object.entries(key)) {
+				this.set(name, value);
+			}
 		} else {
+			const [value] = args;
 			if (typeof key != "string") {
 				console.log("warning: using non-string object as event key");
 				console.log(key, value);
 				console.log(_status.event);
 			}
-			this[key] = value;
-			this._set.push([key, value]);
+			this[key as string] = value;
+			this._set.push([key as string, value]);
 		}
 		return this;
+
+		function isPlainObject(obj: unknown): obj is Record<string, any> {
+			if (obj === null || typeof obj !== "object") {
+				return false;
+			}
+			// 沙盒 iframe 有独立的 Object.prototype，不能直接与当前窗口的原型比较。
+			const proto = Object.getPrototypeOf(obj);
+			return proto === null || Object.getPrototypeOf(proto) === null;
+		}
 	}
 	content: EventCompiledContent;
 	setContent(content: EventCompileable) {

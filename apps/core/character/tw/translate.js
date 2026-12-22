@@ -1047,7 +1047,7 @@ const translates = {
 	tw_sxrm_huatuo: "TW疑华佗",
 	tw_sxrm_huatuo_prefix: "TW|疑",
 	twmiehai: "灭害",
-	twmiehai_info: "每回合限三次，你可以将两张牌当作无距离次数限制的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌的角色各回复1点体力，你可以令其中任意名角色摸两张牌。",
+	twmiehai_info: "每回合限三次，你可以将两张牌当作无距离次数限制且不计入次数的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌的角色各回复1点体力，你可以令其中任意名角色摸两张牌。",
 	tw_sxrm_liubei: "TW疑刘备",
 	tw_sxrm_liubei_prefix: "TW|疑",
 	twchengbian: "乘变",

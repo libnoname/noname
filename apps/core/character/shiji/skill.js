@@ -3063,18 +3063,12 @@ const skills = {
 						(() => {
 							if (player.hasAllHistory("useSkill", evt => evt.skill === "mbhuitian")) {
 								return true;
+							} else if (player.hp > 0 && player.hp < 3 && player.countCards("hes") < 3) {
+								return true;
+							} else if (trigger.player.getHistory().isRound) {
+								return true;
 							}
-							let targets = game.filterPlayer(current => current !== player, undefined, true);
-							if (!targets.length) {
-								return false;
-							}
-							if (!trigger.player.getHistory().isRound) {
-								return false;
-							}
-							return targets.every(current => {
-								let att = get.attitude(player, current);
-								return att < -1 || att > 1;
-							});
+							return false;
 						})()
 					)
 					.forResult();

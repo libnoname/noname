@@ -3045,7 +3045,8 @@ const skills = {
 						return 0;
 					}
 					if (get.number(hs[0]) > get.number(ts[0]) || get.number(hs[0]) - ts.length >= 9 + Math.min(2, player.hp / 2)) {
-						return get.sgnAttitude(player, target);
+						const att = get.sgnAttitude(player, target);
+						return att > 0 ? 0.85 : att;
 					}
 					return 0;
 				},

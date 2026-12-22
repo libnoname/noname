@@ -9,7 +9,8 @@
 ```
 // 传参
 set(key: string, value: any): this
-set(entries: [string, any][]): this
+set(entries: readonly (readonly [string, any])[]): this
+set<T extends Record<string, any>>(map: T extends readonly unknown[] ? never : T): this
 _args: any[]                   // 构造参数缓存（联机同步用）
 _set: [string, any][]          // set 调用记录（联机同步用）
 
@@ -58,12 +59,21 @@ GameEvent 声明 `[key: string]: any`，允许动态挂载任意属性。以下�
 | `forceDie` | `boolean` | 强制死亡（即使已死亡也继续） |
 | `includeOut` | `boolean` | 包含已离开角色 |
 
-### set(key, value)
+### set()
 
-为事件设置属性，同时记录到 `_set` 数组以支持联机同步。支持批量设置。返回 `this` 以链式调用。
+为事件设置属性，并按设置顺序将每个键值对追加到 `_set`，供联机时重放。三种重载均返回当前事件 `this`，支持链式调用。
+
+设置单个属性时，传入字符串键与对应的值：
 
 ```js
 event.set("player", somePlayer);
+```
+
+批量设置时，可传入普通对象或键值对数组：
+
+```js
+event.set({ targets: [p1, p2], num: 3 });
+
 event.set([
   ["targets", [p1, p2]],
   ["num", 3],

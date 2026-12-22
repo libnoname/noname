@@ -2049,7 +2049,7 @@ const skills = {
 			if (!player.storage.bolan) {
 				lib.skill.bolan.initList(player);
 			}
-			const list = player.storage.bolan.randomGets(3);
+			const list = player.storage.bolan.filter(skill => !player.hasSkill(skill, null, false, false)).randomGets(3);
 			if (!list.length) {
 				return;
 			}
@@ -2107,7 +2107,7 @@ const skills = {
 					if (!target.storage.bolan) {
 						lib.skill.bolan.initList(target);
 					}
-					const list = target.storage.bolan.randomGets(3);
+					const list = target.storage.bolan.filter(skill => !player.hasSkill(skill, null, false, false)).randomGets(3);
 					if (!list.length) {
 						return;
 					}
