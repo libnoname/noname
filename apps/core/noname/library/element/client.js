@@ -84,6 +84,7 @@ export class Client {
 				if (game.connectPlayers[i].playerid == this.id) {
 					game.connectPlayers[i].uninitOL();
 					delete game.connectPlayers[i].playerid;
+					delete game.connectPlayers[i].ws;
 				}
 			}
 			if (game.onlinezhu == this.id) {

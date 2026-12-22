@@ -12029,6 +12029,7 @@ export class Library {
 						}
 					}
 					this.send("init", this.id, lib.configOL, game.ip, false, game.roomId);
+					game.updateWaiting();
 				}
 			},
 			/**
@@ -12074,7 +12075,7 @@ export class Library {
 			 * @this {import("./element/client.js").Client}
 			 */
 			startGame() {
-				if (this.id == game.onlinezhu) {
+				if (this.id == game.onlinezhu && _status.waitingForPlayer && !game.hasLoadingPlayer()) {
 					game.resume();
 				}
 			},
@@ -13343,12 +13344,14 @@ export class Library {
 				_status.waitingForPlayer = true;
 				for (var i = 0; i < map.length; i++) {
 					if (map[i] == "disabled") {
+						game.connectPlayers[i].setConnectLoading(false);
 						game.connectPlayers[i].classList.add("unselectable2");
 					} else {
 						game.connectPlayers[i].classList.remove("unselectable2");
 						if (map[i]) {
 							game.connectPlayers[i].initOL(map[i][0], map[i][1]);
 							game.connectPlayers[i].playerid = map[i][2];
+							game.connectPlayers[i].setConnectLoading(map[i][4] === "loading");
 							if (map[i][3] == "zhu") {
 								game.connectPlayers[i].setIdentity("zhu");
 								if (map[i][2] == game.onlineID) {
