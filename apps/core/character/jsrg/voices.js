@@ -1,4 +1,9 @@
 export default {
+	"#jsrgbaohe1": "俺老张等你多时了！",
+	"#jsrgbaohe2": "胆敢向前，就一个也别想走！",
+	"#jsrgxushi1": "扬起尘土，以做疑兵。",
+	"#jsrgxushi2": "子龙速行，追兵我自挡之。",
+	"#jsrg_zhangfei:die": "大哥，二哥，俺先去了……",
 	"#jsrgqiongtu1": "箭倒辕门，徒无用也，今大势去矣。",
 	"#jsrgqiongtu2": "前狼后虎，凶蛇两端，不知何处能归？",
 	"#jsrgxianzhu1": "敌荡荡无虑，旌旗不整，乃率一而可击十。",
