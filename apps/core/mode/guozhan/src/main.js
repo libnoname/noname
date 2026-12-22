@@ -1,5 +1,4 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import { broadcastAll } from "./patch/game.js";
 
 const qunlangRevisions = {
 	gz_caocao: "gz_jiubian_caocao",
@@ -120,7 +119,7 @@ export const start = async (event, trigger, player) => {
 		game.fixedPile = true;
 
 		// 向其他玩家广播当前模式
-		broadcastAll(
+		game.broadcastAll(
 			(mode, separatism) => {
 				_status.mode = mode;
 				if (separatism) {
@@ -309,7 +308,7 @@ export const start = async (event, trigger, player) => {
 		playerFirst = game.players[Math.floor(Math.random() * game.players.length)];
 	}
 
-	broadcastAll(player => {
+	game.broadcastAll(player => {
 		_status.seatNumSettled = true;
 		for (let seat = 1; seat <= game.players.length; seat++) {
 			player.seatNum = seat;
@@ -320,7 +319,7 @@ export const start = async (event, trigger, player) => {
 	await event.trigger("gameStart");
 
 	await game.gameDraw(playerFirst);
-	broadcastAll(() => {
+	game.broadcastAll(() => {
 		for (let i = 0; i < game.players.length; ++i) {
 			var seatNum = game.players[i].getSeatNum() - 1;
 			game.players[i].name = `unknown${seatNum}`;

@@ -1,5 +1,4 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import { broadcast, broadcastAll } from "./game.js";
 
 import { PlayerGuozhan as Player } from "./player.js";
 
@@ -581,7 +580,7 @@ export const chooseCharacterContent = async (event, _trigger, _player) => {
  * @param {Player} _player
  */
 export const chooseCharacterOLContent = async (event, _trigger, _player) => {
-	broadcastAll(() => {
+	game.broadcastAll(() => {
 		ui.arena.classList.add("choose-character");
 		for (const player of game.players) {
 			player.classList.add("unseen");
@@ -735,7 +734,7 @@ export const chooseCharacterOLContent = async (event, _trigger, _player) => {
 			.forResult();
 	}
 
-	broadcastAll(
+	game.broadcastAll(
 		(result, result2, delay) => {
 			for (const current of game.players) {
 				const id = current.playerid;
@@ -952,7 +951,7 @@ export const showYexingsContent = async (event, _trigger, player) => {
 			await target.showCharacter(0);
 			await game.delay(2);
 
-			broadcastAll(
+			game.broadcastAll(
 				/**
 				 * @param {Player} player
 				 */
@@ -981,7 +980,7 @@ export const showYexingsContent = async (event, _trigger, player) => {
 		const winner = game.findPlayer(current => lib.character[current.name1][1] != "ye");
 
 		if (winner) {
-			broadcastAll(id => {
+			game.broadcastAll(id => {
 				// @ts-expect-error 祖宗之法就是这么写的
 				game.winner_id = id;
 			}, winner.playerid);
@@ -1020,7 +1019,7 @@ export const showYexingsContent = async (event, _trigger, player) => {
 		lib.translate[`${text}2`] = text;
 		lib.groupnature[text] = "kami";
 
-		broadcastAll(
+		game.broadcastAll(
 			/**
 			 * @param {Player} player
 			 * @param {string} text
@@ -1056,7 +1055,7 @@ export const showYexingsContent = async (event, _trigger, player) => {
 			if ((await next.forResult()).bool) {
 				other.chat("加入");
 				//event.targets4.push(target);
-				broadcastAll(
+				game.broadcastAll(
 					/**
 					 * @param {Player} player
 					 * @param {string} text
@@ -1115,7 +1114,7 @@ export const showYexingsContent = async (event, _trigger, player) => {
 			continue;
 		}
 
-		broadcastAll(id => {
+		game.broadcastAll(id => {
 			// @ts-expect-error 祖宗之法就是这么写的
 			game.winner_id = id;
 		}, target.playerid);
@@ -1165,7 +1164,7 @@ export const hideCharacter = async (event, _trigger, player) => {
 			break;
 	}
 
-	broadcast(
+	game.broadcast(
 		(player, name, sex, num, skills) => {
 			player.name = name;
 			player.sex = sex;
