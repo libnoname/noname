@@ -891,9 +891,7 @@ const skills = {
 	dcsbjianwei: {
 		audio: 2,
 		forced: true,
-		trigger: {
-			global: "gameDrawBegin",
-		},
+		trigger: { global: "gameDrawBegin" },
 		async content(event, trigger, player) {
 			const me = player;
 			const numx = trigger.num;
@@ -907,9 +905,7 @@ const skills = {
 		subSkill: {
 			draw: {
 				forced: true,
-				trigger: {
-					player: "phaseDrawBegin2",
-				},
+				trigger: { player: "phaseDrawBegin2" },
 				filter(event, player) {
 					return player.countCards("h") < 2;
 				},
@@ -921,29 +917,27 @@ const skills = {
 	},
 	dcsbjuzhan: {
 		audio: 2,
-		usable: 1,
 		trigger: {
 			player: "useCardToPlayered",
 			global: "useCardAfter",
 		},
+		usable: 1,
 		filter(event, player, name) {
 			const card = event.card;
 			if (get.name(card) !== "sha" && get.type(card) !== "trick") {
 				return false;
 			}
 			if (name === "useCardToPlayered") {
-				return event.isFirstTarget && player.countCards("h") >= player.hp && player.countDiscardableCards(player, "h");
+				return event.isFirstTarget && player.countCards("h") >= player.getHp() && player.hasDiscardableCards(player, "h");
 			} else {
 				if (!event.targets?.includes(player) || event.player === player) {
 					return false;
 				}
-				return (
-					player.countCards("h") <= player.hp &&
-					player.countCards("h", card0 => {
-						return player.canUse(get.autoViewAs({ name: card.name, nature: card.nature }, [card0]), event.player, false, false);
-					})
-				);
+				return player.countCards("h") <= player.getHp() && player.hasCards("h");
 			}
+		},
+		logTarget(event, player, name) {
+			return name == "useCardAfter" ? event.player : player;
 		},
 		async cost(event, trigger, player) {
 			if (event.triggername === "useCardToPlayered") {
@@ -978,7 +972,8 @@ const skills = {
 						position: "h",
 						filterCard(card, player) {
 							const trigger = get.event().triggerx;
-							return player.canUse(get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]), trigger.player, false, false);
+							const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]);
+							return lib.filter.filterTarget2(cardx, player, trigger.player);
 						},
 						ai: card => {
 							const player = get.player();
@@ -992,17 +987,18 @@ const skills = {
 			}
 		},
 		async content(event, trigger, player) {
-			const { cards } = event;
+			const {
+				cards,
+				targets: [target],
+			} = event;
 			if (event.triggername === "useCardToPlayered") {
 				await player.discard(cards);
 				trigger.getParent().effectCount++;
 				game.log(`${get.translation(player)}令${get.translation(trigger.card)}额外结算一次`);
 			} else {
-				const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards }, cards);
-				if (!player.canUse(cardx, trigger.player, false, false)) {
-					return;
-				}
-				await player.useCard(cardx, cards, trigger.player, false);
+				const card = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards }, cards);
+				if (!lib.filter.filterTarget2(card, player, target)) return;
+				await player.useCard({ card, cards, targets: [target], addCount: false });
 			}
 		},
 	},
