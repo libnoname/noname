@@ -518,7 +518,7 @@ export class GameGuozhan extends Game {
 		return GameGuozhan.#withoutGouniResultEffect(() => {
 		// @ts-expect-error 祖宗之法就是这么写的
 		var winner = lib.playerOL[game.winner_id];
-		return winner && winner.isFriendOf(game.me);
+		return winner && winner.isFriendOf(player);
 		});
 	}
 
