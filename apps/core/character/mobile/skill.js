@@ -33320,7 +33320,7 @@ const skills = {
 			}
 			return Math.min(...expansions.map(card => get.number(card)));
 		},
-		effect(player, target) {
+		effect(target) {
 			target.removeAdditionalSkill("zhudian");
 			if (target.countExpansions("zhudian") >= 1) {
 				if (!target.hasSkill("luocai")) {
@@ -33329,9 +33329,21 @@ const skills = {
 			} else if (target.hasSkill("luocai")) {
 				target.removeSkills("luocai");
 			}
-			if (target.countExpansions("zhudian") >= 13) {
-				const winners = player.getFriends();
-				game.over(player == game.me || winners.includes(game.me));
+			if (!game.online && target.countExpansions("zhudian") >= 13) {
+				const winners = target.getFriends(true, true);
+				const won = winners.includes(game.me._trueMe || game.me);
+				if (!_status.connectMode) {
+					game.over(won);
+					return;
+				}
+				// game.over 会逐个判定客机胜负，本次结算按集齐“筑殿”牌的角色所在阵营判定。
+				const checkOnlineResult = game.checkOnlineResult;
+				try {
+					game.checkOnlineResult = current => winners.includes(current);
+					game.over(won);
+				} finally {
+					game.checkOnlineResult = checkOnlineResult;
+				}
 			}
 		},
 		mod: {
@@ -33440,7 +33452,7 @@ const skills = {
 			},
 		},
 		init(player, skill) {
-			game.filterPlayer().forEach(current => lib.skill[skill].effect(player, current));
+			game.filterPlayer().forEach(current => lib.skill[skill].effect(current));
 		},
 		onremove(player, skill) {
 			const cards = player.getExpansions(skill);
@@ -33504,7 +33516,7 @@ const skills = {
 				locked: false,
 				async content(event, trigger, player) {
 					const target = event.indexedData;
-					lib.skill.zhudian.effect(player, target);
+					lib.skill.zhudian.effect(target);
 				},
 			},
 			backup: {},
