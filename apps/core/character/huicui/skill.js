@@ -302,9 +302,11 @@ const skills = {
 						ai1(button) {
 							const link = button.link;
 							const { player, lasts } = get.event();
-							let max, best;
+							let max = -Infinity,
+								best;
 							for (const [item, index] of lasts) {
-								const num = Math.max(...game.filterPlayer().map(last => lib.skill.dcbeizhu.choices[item].ai_effect(target, player, index)));
+								const targets = game.filterPlayer(target => item !== "discard" || target.hasCards("he"));
+								const num = Math.max(...targets.map(target => lib.skill.dcbeizhu.choices[item].ai_effect(target, player, index)));
 								if (num > max) {
 									max = num;
 									best = item;
@@ -313,9 +315,9 @@ const skills = {
 							return link == best ? 2 : 1;
 						},
 						ai2(target) {
-							const player = get.player();
-							const item = ui.selected.buttons[0].link;
-							return lib.skill.dcbeizhu.choices[item].ai_effect(target, player, 1);
+							const { player, lasts } = get.event();
+							const [item, index] = lasts.find(([item]) => item === ui.selected.buttons[0].link);
+							return lib.skill.dcbeizhu.choices[item].ai_effect(target, player, index);
 						},
 					})
 					.forResult();
@@ -370,7 +372,7 @@ const skills = {
 		choices: {
 			damage: {
 				intro: "受伤",
-				ai_effect(player, target, num) {
+				ai_effect(target, player, num) {
 					return get.damageEffect(target, player, player) * num;
 				},
 				async content(player, num = 1) {
