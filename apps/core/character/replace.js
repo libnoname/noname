@@ -306,7 +306,7 @@ window.noname_character_replace = {
 	xuzhu: ["xuzhu", "re_xuzhu"],
 	yangbiao: ["dc_yangbiao", "yangbiao", "jsrg_yangbiao", "clan_yangbiao", "std_yangbiao"],
 	yangfeng: ["ol_yangfeng", "yangfeng", "dc_sb_yangfeng"],
-	yanghuiyu: ["jin_yanghuiyu", "yanghuiyu"],
+	yanghuiyu: ["jin_yanghuiyu", "yanghuiyu", "dc_yanghuiyu"],
 	yangwan: ["yangwan", "sp_yangwan", "jd_sp_yangwan"],
 	yangyan: ["yangyan", "old_yangyan"],
 	yangyi: ["ol_yangyi", "yangyi", "tw_yangyi", "ns_yangyi"],
