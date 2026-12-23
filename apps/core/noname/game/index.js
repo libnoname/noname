@@ -7773,11 +7773,15 @@ ${e instanceof Error ? e.stack : String(e)}`);
 			window.game = game;
 			let exports;
 			let isESM = true;
+			// 正式构建统一输出单文件，覆盖升级时旧版目录入口可能仍然存在。
+			const file = `../../mode/${name}.js`;
+			const directory = `../../mode/${name}/index.js`;
+			const [entry, fallback] = import.meta.env.DEV && lib.config.moderned_modes?.includes(name) ? [directory, file] : [file, directory];
 			try {
-				exports = await import(/* @vite-ignore */ `../../mode/${name}/index.js`);
+				exports = await import(/* @vite-ignore */ entry);
 			} catch (e1) {
 				try {
-					exports = await import(/* @vite-ignore */ `../../mode/${name}.js`);
+					exports = await import(/* @vite-ignore */ fallback);
 				} catch (e2) {
 					isESM = false;
 					await lib.init.promises.js(`${lib.assetURL}mode`, name);
