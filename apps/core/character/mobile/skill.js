@@ -33445,7 +33445,7 @@ const skills = {
 		onremove(player, skill) {
 			const cards = player.getExpansions(skill);
 			if (cards.length) {
-				player.loseToDiscardpile(cards2);
+				player.loseToDiscardpile({ cards });
 			}
 		},
 		intro: {
