@@ -1,3 +1,4 @@
+import { lib } from "noname";
 import cards from "../mode/guozhan/src/card/index.js";
 import guozhanSkills from "../mode/guozhan/src/skill/character/rest.js";
 import translate from "../mode/guozhan/src/translate/card/index.js";
@@ -22,7 +23,6 @@ export default (() => {
 
 	return {
 		name: "jiubian",
-		connect: true,
 		card: pick(cards, cardNames),
 		skill: {
 			...pick(cards, skillNames),
@@ -40,7 +40,10 @@ export default (() => {
 			),
 			jiubian_cardsInfo: "<li>此包为国战九变篇补充牌，共52张，须与国战标准版牌堆（108张）混合使用。<br><li>不能与势备篇牌堆同时使用。<br><li>此包中的8张装备牌均带有“奇珍”规则。<br><li>武将皮肤感谢B站UP主星河依旧长明0929提供。",
 		},
-		list: jiubianExtra,
+		// 导入卡包时可能尚未选定模式，组牌时再判断。联机国战由模式直接提供固定牌堆。
+		get list() {
+			return lib.config.mode === "guozhan" ? jiubianExtra : [];
+		},
 		help: {
 			九变篇: '<div style="margin:10px">奇珍</div><ul style="margin-top:0"><li>此扩展包中的8张装备牌均有奇珍标记。<br><li>装备区里拥有奇珍牌的角色受到【杀】造成的伤害后，伤害来源可以获得其装备区内的一张奇珍牌。<br><li>奇珍牌进入弃牌堆时仍属于弃牌堆，洗牌时正常洗入新牌堆。</ul>',
 		},
