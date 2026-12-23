@@ -28159,10 +28159,10 @@ const skills = {
 				event.videoId,
 				event.time
 			);
-			const result = event.result || event._result || {};
+			const links = (event.result || event._result)?.links ?? [];
 			for (var i = 0; i < cards.length; i++) {
 				//if(cards.length==1) break;
-				if (!result.links.includes(cards[i].name)) {
+				if (!links.includes(cards[i].name)) {
 					cards.splice(i--, 1);
 				}
 			}
