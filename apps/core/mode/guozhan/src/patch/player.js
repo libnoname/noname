@@ -291,6 +291,7 @@ export class PlayerGuozhan extends lib.element.Player {
 		return {
 			unseen: this.isUnseen(0),
 			unseen2: this.isUnseen(1),
+			hiddenSkills: this.hiddenSkills,
 		};
 	}
 
@@ -316,6 +317,7 @@ export class PlayerGuozhan extends lib.element.Player {
 		// 	}
 		// }
 		this.init(info.name1, info.name2, false);
+		this.hiddenSkills = info.mode.hiddenSkills;
 		this.name1 = info.name1;
 		this.name = info.name;
 		const seat = this.getSeatNum();
