@@ -61,7 +61,19 @@ export class Client {
 			args[i] = get.stringifiedResult(args[i]);
 		}
 		try {
-			this.ws.send(JSON.stringify(args));
+			const wire = JSON.stringify(args);
+			if (args[0] === "reinit") {
+				this.inited = false;
+				this.pendingUpdates = [];
+				clearTimeout(this.reinitTimeout);
+				this.reinitTimeout = setTimeout(() => this.ws.close(), 10000);
+			} else if (this.pendingUpdates && args[0] !== "selfclose") {
+				// 记录发送时的牌和座位，重放时对象可能已被下一步操作修改。
+				if (this.pendingUpdates.length < 256) this.pendingUpdates.push(wire);
+				else this.ws.close();
+				return this;
+			}
+			this.ws.send(wire);
 		} catch (e) {
 			this.ws.close();
 		}
@@ -71,7 +83,23 @@ export class Client {
 	 * @type {boolean | undefined}
 	 */
 	inited;
+	/** @type {string[] | undefined} */
+	pendingUpdates;
+	finishReinit() {
+		clearTimeout(this.reinitTimeout);
+		const updates = this.pendingUpdates;
+		delete this.pendingUpdates;
+		if (this.closed) return;
+		try {
+			for (const wire of updates || []) this.ws.send(wire);
+			this.inited = true;
+		} catch {
+			this.ws.close();
+		}
+	}
 	close() {
+		clearTimeout(this.reinitTimeout);
+		delete this.pendingUpdates;
 		lib.node.clients.remove(this);
 		lib.node.observing.remove(this);
 		if (ui.removeObserve && !lib.node.observing.length) {
