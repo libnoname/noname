@@ -167,6 +167,11 @@ const skills = {
 					filterCard(card, player) {
 						const trigger = get.event().triggerx;
 						const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]);
+						const info = get.info(cardx);
+						if (info.multicheck && !info.multicheck(cardx, player)) return false;
+						if (!lib.filter.cardEnabled(cardx, player)) return false;
+						const mod2 = game.checkMod(card, player, "unchanged", "cardEnabled2", player);
+						if (mod2 !== "unchanged" && !mod2) return false;
 						return lib.filter.targetEnabled2(cardx, player, trigger.player);
 					},
 					ai: card => {
