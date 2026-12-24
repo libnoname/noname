@@ -1,4 +1,5 @@
 export default {
+	dc_jiangwan: "社稷之器",
 	dc_feiyi: "宽济尽忠",
 	yue_caozhi: "漱律缀章",
 	dc_muludawang: "八纳洞主",

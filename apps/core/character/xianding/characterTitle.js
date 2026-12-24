@@ -1,4 +1,5 @@
 export default {
+	dc_yanghuiyu: "俪皇协运",
 	sunhe: "位废南鲁",
 	dc_wangyuanji: "素业谦冲",
 	cuizhi: "烈烛烬明",

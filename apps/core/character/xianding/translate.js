@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	dc_yanghuiyu: "新杀羊徽瑜",
+	dc_yanghuiyu_prefix: "新杀",
+	dcguqing: "固请",
+	dcguqing_info: "出牌阶段限一次，你可令一名其他角色选择是否交给你选择的另一名角色至多两张手牌，其每少交出一张牌，其失去1点体力，你回复1点体力。若该角色未交出牌，该角色当前所有手牌视为【无懈可击】直到其回合结束。",
+	dczunhou: "尊后",
+	dczunhou_info: "锁定技，你成为牌的目标时，若你武将牌上没有此点数的“尊”牌，你从牌堆将一张此点数的牌置于你的武将牌上称为“尊”。你的回合结束或受到伤害时，你将武将牌上的所有“尊”交给一名角色。",
 	dc_wangyuanji: "新杀王元姬",
 	dc_wangyuanji_prefix: "新杀",
 	dcshiyu: "识预",

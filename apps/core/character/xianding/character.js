@@ -1,4 +1,11 @@
 const characters = {
+	dc_yanghuiyu: {
+		sex: "female",
+		group: "wei",
+		hp: 3,
+		skills: ["dcguqing", "dczunhou"],
+		groupBorder: "jin",
+	},
 	v_caozhang: {
 		sex: "male",
 		group: "wei",
