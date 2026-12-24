@@ -62,18 +62,16 @@ const skills = {
 				charlotte: true,
 				init(player, skill) {
 					if (player.isPhaseUsing() && player.countCards("h") % 2 == 0 && !player.getStorage(skill).includes(player.countCards("h"))) {
-						player.setStorage("dcfangzheng_draw", true);
 						player.addTip(skill, "方整 可摸牌");
 					}
 				},
 				onremove(player, skill) {
-					player.removeStorage("dcfangzheng_draw");
 					player.removeStorage(skill, true);
 					player.removeTip(skill);
 				},
 				intro: { content: "本阶段已触发数字：$" },
 				trigger: {
-					player: ["phaseUseBefore", "phaseUseAfter", "loseAfter", "useCard"],
+					player: ["phaseUseBefore", "phaseUseAfter", "loseAfter", "useCardBefore"],
 					global: ["loseAsyncAfter", "addJudgeAfter", "equipAfter", "gainAfter", "addToExpansionAfter"],
 				},
 				silent: true,
@@ -82,34 +80,22 @@ const skills = {
 					if (name == "phaseUseAfter") return true;
 					else if (name == "phaseUseBefore") return player.countCards("h") % 2 == 0;
 					else if (!player.isPhaseUsing()) return false;
-					else if (event.name == "lose" && event.getParent()?.name == "useCard") return false;
-					else if (event.name == "useCard") return true;
+					else if (event.name == "useCard") return !player.getStorage("dcfangzheng_mark").includes(player.countCards("h"));
 					return event.getl?.(player)?.cards2?.length || event.getg?.(player)?.length;
 				},
 				async content(event, trigger, player) {
-					const bool1 = !player.getStorage(event.name).includes(player.countCards("h") + 1),
-						bool2 = player.countCards("h") % 2 == 1,
-						bool3 = !player.getStorage(event.name).includes(player.countCards("h"));
+					const bool1 = player.countCards("h") % 2 == 0,
+						bool2 = !player.getStorage(event.name).includes(player.countCards("h"));
 					if (event.triggername == "phaseUseAfter") {
 						get.info(event.name).onremove(player, event.name);
 					} else if (event.triggername == "phaseUseBefore") {
-						player.setStorage("dcfangzheng_draw", true);
 						player.addTip(event.name, "方整 可摸牌");
 					} else if (trigger.name == "useCard") {
-						if (!bool2 && bool3) {
-							player.addTip(event.name, "方整 可摸牌");
-						} else if (bool1 && bool2) {
-							player.setStorage("dcfangzheng_draw", true);
-							player.removeTip(event.name);
-						} else {
-							player.removeTip(event.name);
-						}
+						trigger.set("dcfangzheng", player.countCards("h"));
 					} else {
-						if (!bool2 && bool3) {
+						if (bool1 && bool2) {
 							player.addTip(event.name, "方整 可摸牌");
-							player.setStorage("dcfangzheng_draw", true);
 						} else {
-							player.removeStorage("dcfangzheng_draw");
 							player.removeTip(event.name);
 						}
 					}
@@ -119,10 +105,11 @@ const skills = {
 				audio: "dcfangzheng",
 				trigger: { player: "useCard" },
 				filter(event, player) {
-					return player.storage.dcfangzheng_draw;
+					if (!player.isPhaseUsing()) return false;
+					const num = event.dcfangzheng;
+					return typeof num == "number" && num % 2 == 0;
 				},
 				async cost(event, trigger, player) {
-					player.removeStorage("dcfangzheng_draw");
 					event.result = await player
 						.chooseTarget({
 							prompt: get.prompt(event.skill),
@@ -133,7 +120,8 @@ const skills = {
 						.forResult();
 				},
 				async content(event, trigger, player) {
-					player.markAuto("dcfangzheng_mark", [player.countCards("h") + 1]);
+					const num = trigger.dcfangzheng;
+					player.markAuto("dcfangzheng_mark", [num]);
 					const { targets } = event;
 					await game.doAsyncInOrder(targets.sortBySeat(), async target => {
 						target.addTempSkill("dcfangzheng_tag");
