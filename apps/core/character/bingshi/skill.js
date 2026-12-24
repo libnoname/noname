@@ -382,44 +382,34 @@ const skills = {
 		audio: 2,
 		enable: "phaseUse",
 		usable: 2,
-		filter(event, player) {
-			const skills = player.getSkills(null, false, false).filter(skill => {
+		// 只选择有独立技能说明的实际技能，避免把同名结算/标记子技能当作武将技能。
+		getEligibleSkills(player) {
+			return player.getSkills(null, false, false).filter(skill => {
 				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
+				const name = lib.translate[skill];
+				if (!info || typeof name !== "string" || name === "invisible" || !get.plainText(name).trim()) {
+					return false;
+				}
+				if (["飞扬", "跋扈", "恃强", "殷富"].includes(name)) {
 					return true;
 				}
-				return info && !info.charlotte;
+				return !info.charlotte && !!get.skillInfoTranslation(skill, player).trim();
 			});
+		},
+		filter(event, player) {
+			const skills = get.info("potheyun").getEligibleSkills(player);
 			return skills.length && game.hasPlayer(current => get.info("potheyun").filterTarget(null, player, current));
 		},
 		filterTarget(card, player, target) {
-			const skills = player.getSkills(null, false, false).filter(skill => {
-				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
-					return true;
-				}
-				return info && !info.charlotte;
-			});
-			return target.getSkills(null, false, false).containsSome(...skills);
+			const skills = get.info("potheyun").getEligibleSkills(player);
+			return get.info("potheyun").getEligibleSkills(target).containsSome(...skills);
 		},
 		async content(event, trigger, player) {
 			const target = event.target;
-			const skills = player.getSkills(null, false, false).filter(skill => {
-				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
-					return true;
-				}
-				return info && !info.charlotte;
-			});
+			const skills = get.info("potheyun").getEligibleSkills(player);
 			const list = [];
 			for (const skill of skills) {
-				list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + lib.translate[skill + "_info"] + "</div></div>"]);
+				list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + get.skillInfoTranslation(skill, player, false) + "</div></div>"]);
 			}
 			const result =
 				skills.length > 1
@@ -446,13 +436,7 @@ const skills = {
 			order: 1,
 			result: {
 				player(player, target) {
-					const skills = player.getSkills(null, false, false).filter(skill => {
-						const info = get.info(skill);
-						const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-						const t = lib.translate[skill];
-						if (dizhuSkill.includes(t)) return true;
-						return info && !info.charlotte;
-					});
+					const skills = get.info("potheyun").getEligibleSkills(player);
 					return skills.some(skill => {
 						if (player.additionalSkills?.potyinhui?.includes(skill)) return true;
 						return get.info(skill).ai?.neg;
@@ -473,16 +457,7 @@ const skills = {
 			return game.hasPlayer(target => {
 				if (target === player) return false;
 				return (
-					target.getSkills(null, false, false).filter(skill => {
-						if (player.hasSkill(skill)) return false;
-						const info = get.info(skill);
-						const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-						const t = lib.translate[skill];
-						if (dizhuSkill.includes(t)) {
-							return true;
-						}
-						return info && !info.charlotte;
-					}).length > 0
+					get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill)).length > 0
 				);
 			});
 		},
@@ -526,16 +501,7 @@ const skills = {
 					filterTarget(card, player, target) {
 						if (target === player) return false;
 						return (
-							target.getSkills(null, false, false).filter(skill => {
-								if (player.hasSkill(skill)) return false;
-								const info = get.info(skill);
-								const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-								const t = lib.translate[skill];
-								if (dizhuSkill.includes(t)) {
-									return true;
-								}
-								return info && !info.charlotte;
-							}).length > 0
+							get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill)).length > 0
 						);
 					},
 					ai(target) {
@@ -543,16 +509,7 @@ const skills = {
 						const targets = game.filterPlayer(target => filterTarget(null, player, target));
 						return Math.max(
 							...targets.map(target => {
-								const skills = target.getSkills(null, false, false).filter(skill => {
-									if (player.hasSkill(skill)) return false;
-									const info = get.info(skill);
-									const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-									const t = lib.translate[skill];
-									if (dizhuSkill.includes(t)) {
-										return true;
-									}
-									return info && !info.charlotte;
-								});
+								const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill));
 								return Math.max(...skills.map(skill => get.skillRank(skill)));
 							})
 						);
@@ -566,24 +523,13 @@ const skills = {
 				get.info("potyinhui").refreshSkill(player, player.additionalSkills[event.name]);
 				await player.removeAdditionalSkills(event.name);
 			}
-			const skills = target
-				.getSkills(null, false, false)
-				.removeArray(player.getSkills(null, false, false))
-				.filter(skill => {
-					const info = get.info(skill);
-					const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-					const t = lib.translate[skill];
-					if (dizhuSkill.includes(t)) {
-						return true;
-					}
-					return info && !info.charlotte;
-				});
+			const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill));
 			if (skills.length) {
 				const list = [];
 				for (let skill of skills) {
 					if (skill == "bahu") skill = "jsrgbahu";
 					if (skill == "feiyang") skill = "jsrgfeiyang";
-					list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + lib.translate[skill + "_info"] + "</div></div>"]);
+					list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + get.skillInfoTranslation(skill, target, false) + "</div></div>"]);
 				}
 				const result =
 					skills.length > 1
