@@ -2462,14 +2462,20 @@ const skills = {
 		},
 	},
 	pszhaoluan: {
-		group: ["pszhaoluan_die", "pszhaoluan_show", "pszhaoluan_check", "pszhaoluan_clear"],
-		settleDead(target) {
+		group: ["pszhaoluan_die", "pszhaoluan_show", "pszhaoluan_clear"],
+		showIdentity(target) {
 			const source = target.storage.pszhaoluan_pending;
 			delete target.storage.pszhaoluan_pending;
-			if (target.dieAfter) {
-				target.dieAfter();
-			}
-			if (target.dieAfter2) {
+			game.addVideo("showIdentity", target, target.identity);
+			game.broadcastAll(current => {
+				current.showIdentity();
+				if (current.isDead()) {
+					current.$dieAfter();
+				}
+			}, target);
+			const shownName = get.translation(target.special_identity || `${target.identity}2`);
+			game.log(target, "展示了", `#g${shownName}`, "的身份牌");
+			if (source) {
 				target.dieAfter2(get.itemtype(source) == "player" ? source : undefined);
 			}
 		},
@@ -2479,29 +2485,23 @@ const skills = {
 			}
 			for (const current of game.dead.slice()) {
 				if (current.storage.pszhaoluan_pending) {
-					lib.skill.pszhaoluan.settleDead(current);
+					lib.skill.pszhaoluan.showIdentity(current);
 				}
 			}
 		},
 		subSkill: {
 			die: {
 				mode: ["identity"],
-				trigger: { global: "dieBefore" },
+				trigger: { global: "dieBegin" },
 				forced: true,
-				forceDie: true,
-				priority: Infinity,
-				filter(event) {
-					return (
-						get.mode() === "identity" &&
-						!event.reserveOut &&
-						game.hasPlayer(current => {
-							return current !== event.player && current.isIn() && current.hasSkill("pszhaoluan");
-						})
-					);
+				lastDo: true,
+				filter(event, player) {
+					return get.mode() === "identity" && player !== event.player && player.isIn() && !event.reserveOut && !event.noDieAfter && !event.noDieAfter2;
 				},
-				async content(event, trigger) {
-					game.addVideo("diex", trigger.player);
-					trigger.reserveOut = true;
+				async content(event, trigger, player) {
+					// 死亡动画会直接显示身份，保留正常死亡流程的录像和即时判胜。
+					trigger.animate = false;
+					trigger.noDieAfter2 = true;
 					trigger.player.storage.pszhaoluan_pending = trigger.source || true;
 				},
 			},
@@ -2534,22 +2534,7 @@ const skills = {
 					}
 					const target = targetResult.targets[0];
 					const identity = identityPlayer.identity;
-					game.addVideo("showIdentity", identityPlayer, identityPlayer.identity);
-					if (identityPlayer.storage.pszhaoluan_pending) {
-						lib.skill.pszhaoluan.settleDead(identityPlayer);
-						game.broadcastAll(target2 => {
-							if (target2.$dieAfter) {
-								target2.$dieAfter();
-							}
-						}, identityPlayer);
-					} else {
-						game.broadcastAll(target2 => {
-							target2.showIdentity();
-						}, identityPlayer);
-						const shownIdentity = identityPlayer.special_identity || identity;
-						const shownName = identityPlayer.special_identity ? get.translation(shownIdentity) : get.translation(`${shownIdentity}2`);
-						game.log(identityPlayer, "展示了", `#g${shownName}`, "的身份牌");
-					}
+					lib.skill.pszhaoluan.showIdentity(identityPlayer);
 					if (identity === "zhong") {
 						const cards = target.getCards("hej");
 						if (cards.length) {
@@ -2557,27 +2542,6 @@ const skills = {
 						}
 					} else if (identity === "fan") {
 						await target.draw(3);
-					}
-				},
-			},
-			check: {
-				mode: ["identity"],
-				trigger: { global: "phaseAfter" },
-				forced: true,
-				forceDie: true,
-				priority: -1,
-				popup: false,
-				filter(event, player) {
-					return (
-						get.mode() === "identity" &&
-						!_status.over &&
-						player.hasSkill("pszhaoluan") &&
-						game.dead.some(current => current.storage.pszhaoluan_pending)
-					);
-				},
-				async content(event, trigger, player) {
-					if (!_status.over) {
-						game.checkResult();
 					}
 				},
 			},
@@ -2596,12 +2560,8 @@ const skills = {
 						!game.hasPlayer(current => current !== player && current.isIn() && current.hasSkill("pszhaoluan"))
 					);
 				},
-				async content() {
-					for (const current of game.dead.slice()) {
-						if (current.storage.pszhaoluan_pending) {
-							lib.skill.pszhaoluan.settleDead(current);
-						}
-					}
+				async content(event, trigger, player) {
+					lib.skill.pszhaoluan.onremove(player);
 				},
 			},
 		},

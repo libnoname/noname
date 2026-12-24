@@ -3155,7 +3155,7 @@ export default {
 			 * @returns { void }
 			 */
 			dieAfter(source) {
-				if (!this.identityShown) {
+				if (!this.identityShown && !this.storage.pszhaoluan_pending) {
 					game.broadcastAll(
 						(player, identity, identity2) => {
 							player.setIdentity(player.identity);
