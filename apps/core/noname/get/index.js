@@ -6417,7 +6417,13 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 	}
 	selectGroup(name, type) {
 		if (get.itemtype(name) == "player") {
-			name = name.name || name.name1;
+			name = [name.name || name.name1, name.name2];
+		}
+		if (Array.isArray(name)) {
+			const [main, vice] = name;
+			// 主将已有选势力规则时优先沿用；否则显式双势力副将也可选择。
+			const selected = vice && get.selectGroup(main, true) === "default" && get.selectGroup(vice, true) === "double" ? vice : main;
+			return get.selectGroup(selected, type);
 		}
 		const info = get.character(name);
 		if (info.skills?.length) {

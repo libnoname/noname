@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs";
+const source = fs.readFileSync("apps/core/noname/get/index.js", "utf8");
+const identity = fs.readFileSync("apps/core/mode/identity.js", "utf8");
+const shiji = fs.readFileSync("apps/core/character/shiji/character.js", "utf8");
+const wenyang = new Function("return ({" + shiji.match(/\tdb_wenyang: \{[\s\S]+?\n\t},/)[0] + "}).db_wenyang")();
+const lib={selectGroup:["shen"],group:["wei","shu","wu","qun","jin"]};
+const data={caocao:{group:"wei",skills:[]},liubei:{group:"shu",skills:[]},db_wenyang:wenyang,shen:{group:"shen",skills:[]},otherDouble:{group:"qun",skills:[],doubleGroup:["qun","jin"]},fixed:{group:"wei",skills:["fixedSkill"]}};
+const get={character:name=>data[name]??{isNull:true},info:x=>x==="fixedSkill"?{initGroup:"wei"}:{},itemtype:x=>x&&typeof x==="object"&&!Array.isArray(x)?"player":undefined,config:()=>true,sourceCharacter:x=>x};
+const method=source.match(/\n\tselectGroup\([^\n]+\) \{[\s\S]*?\n\t\}/)[0];
+get.selectGroup=new Function("get","lib","return ({"+method+"}).selectGroup")(get,lib);
+Object.defineProperty(Array.prototype,"add",{configurable:true,value:function(x){if(!this.includes(x))this.push(x)}});
+Object.defineProperty(Array.prototype,"remove",{configurable:true,value:function(x){const i=this.indexOf(x);if(i>=0)this.splice(i,1)}});
+test("真实移动版文鸯担任副将仍提供魏吴，不受主将普通势力限制",()=>{
+ assert.deepEqual(get.selectGroup("db_wenyang"),["wei","wu"]);
+ assert.deepEqual(get.selectGroup(["liubei","db_wenyang"]),["wei","wu"]);
+ assert.equal(get.selectGroup(["liubei","db_wenyang"],true),"double");
+ assert.deepEqual(get.selectGroup({name:"liubei",name2:"db_wenyang"}),["wei","wu"]);
+ assert.deepEqual(get.selectGroup(["db_wenyang","liubei"]),["wei","wu"]);
+});
+test("普通双将、神副将、主将已有选择和固定势力维持原语义",()=>{
+ assert.deepEqual(get.selectGroup(["liubei","caocao"]),["shu"]);
+ assert.equal(get.selectGroup(["liubei","caocao"],true),"default");
+ assert.deepEqual(get.selectGroup(["liubei","shen"]),["shu"]);
+ assert.deepEqual(get.selectGroup(["otherDouble","db_wenyang"]),["qun","jin"]);
+ assert.deepEqual(get.selectGroup(["fixed","db_wenyang"]),["wei"]);
+ assert.deepEqual(get.selectGroup(["shen","db_wenyang"]),["wei","shu","wu","qun","jin"]);
+});
+test("身份局真实本地选将步骤弹出魏吴选项并记录玩家选择",async()=>{
+ const anchor=identity.indexOf("const name = event.choosed[0];");
+ const alt=identity.indexOf("const groups = get.selectGroup(event.choosed);");
+ const i=anchor>=0?anchor:alt; assert.ok(i>=0);
+ const start=identity.lastIndexOf("async (event, trigger, player, result) => {",i);
+ const end=identity.indexOf("\n\t\t\t\t},",i);
+ let dialog;const me={chooseButton(d){dialog=d;return {set(){return this},forResult:async()=>({links:[["","","group_wu"]]})}},init(a,b){this.name1=a;this.name2=b}};
+ const game={me,zhu:{},players:[me],addRecentCharacter(){}};
+ const step=new Function("lib","game","ui","get","return "+identity.slice(start,end+6))(lib,game,{},get);
+ const event={chosen:["liubei","db_wenyang"],list:[],stratagemMode:false};
+ await step(event,null,me,{});
+ assert.deepEqual(dialog[1][0].map(x=>x[2]),["group_wei","group_wu"]);
+ assert.equal(event.group,"wu");
+ assert.equal(me._groupChosen,"double");
+});

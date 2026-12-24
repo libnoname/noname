@@ -1570,7 +1570,7 @@ export default {
 						} else {
 							result[id] = result[id].links;
 						}
-						if (get.selectGroup(result[id][0]).length > 1) {
+						if (get.selectGroup(result[id]).length > 1) {
 							shen.push(lib.playerOL[id]);
 						}
 					}
@@ -1578,7 +1578,7 @@ export default {
 
 					if (shen.length) {
 						for (let i = 0; i < shen.length; i++) {
-							const name = result[shen[i].playerid][0];
+							const name = result[shen[i].playerid];
 							const groups = get.selectGroup(name).map(group => ["", "", `group_${group}`]);
 							const type = get.selectGroup(name, true);
 							shen[i]._groupChosen = type;
@@ -1612,7 +1612,7 @@ export default {
 						if (result[id] && result[id].links) {
 							result[id] = result[id].links[0][2].slice(6);
 						} else if (result[id] === "ai") {
-							result[id] = ["wei", "shu", "wu", "qun", "jin", "key"].randomGet();
+							result[id] = get.selectGroup(event.result2[id]).randomGet();
 						}
 					}
 					const result2 = event.result2;
@@ -1782,9 +1782,9 @@ export default {
 				if (typeof lib.config.test_game === "string" && player === game.me.next && lib.config.test_game !== "_") {
 					player.init(lib.config.test_game);
 				}
-				if (get.is.double(player.name1)) {
+				if (get.selectGroup([player.name1, player.name2], true) === "double") {
 					player._groupChosen = "double";
-					player.group = get.is.double(player.name1, true).randomGet();
+					player.group = get.selectGroup([player.name1, player.name2]).randomGet();
 					player.node.name.dataset.nature = get.groupnature(player.group);
 				} else if (get.config("choose_group") && lib.selectGroup.includes(player.group) && !player.isUnseen(0)) {
 					player._groupChosen = "kami";
@@ -2440,9 +2440,8 @@ export default {
 						event.choosed = [result.buttons[0].link];
 						game.addRecentCharacter(result.buttons[0].link);
 					}
-					const name = event.choosed[0];
-					const groups = get.selectGroup(name);
-					const type = get.selectGroup(name, true);
+					const groups = get.selectGroup(event.choosed);
+					const type = get.selectGroup(event.choosed, true);
 					if (type !== "default") {
 						game.me._groupChosen = type;
 					}
@@ -2756,8 +2755,8 @@ export default {
 						result.links[1],
 						game.players.length > 4
 					);
-					const groups = get.selectGroup(game.zhu.name1);
-					const type = get.selectGroup(game.zhu.name1, true);
+					const groups = get.selectGroup([game.zhu.name1, game.zhu.name2]);
+					const type = get.selectGroup([game.zhu.name1, game.zhu.name2], true);
 					if (type !== "default") {
 						game.zhu._groupChosen = type;
 					}
@@ -2827,14 +2826,14 @@ export default {
 						} else {
 							result[id] = result[id].links;
 						}
-						if (get.selectGroup(result[id][0]).length > 0) {
+						if (get.selectGroup(result[id]).length > 0) {
 							shen.push(lib.playerOL[id]);
 						}
 					}
 					event.result2 = result;
 					if (shen.length) {
 						shen = shen.map(currentPlayer => {
-							const name = result[currentPlayer.playerid][0];
+							const name = result[currentPlayer.playerid];
 							const groups = get.selectGroup(name).map(group => ["", "", `group_${group}`]);
 							const type = get.selectGroup(name, true);
 							if (type !== "default") {
@@ -2868,6 +2867,11 @@ export default {
 						if (result[id] && result[id].links) {
 							result[id] = result[id].links[0][2].slice(6);
 						} else if (result[id] === "ai") {
+							const selected = event.result2[id];
+							if (get.selectGroup(selected, true) !== "kami") {
+								result[id] = get.selectGroup(selected).randomGet();
+								continue;
+							}
 							result[id] = (() => {
 								const currentPlayer = lib.playerOL[id];
 								const groups = ["wei", "shu", "wu", "qun", "jin", "key"].filter(group => lib.group.includes(group));
