@@ -1095,6 +1095,16 @@ const skills = {
 											continue;
 										}
 										node.querySelectorAll(":scope > .oljuhun-label").forEach(label => label.remove());
+										// 手牌复制到桌面时，临时牌名也会被复制；仅移除拘魂自己的临时牌名。
+										for (const label of node.querySelectorAll(":scope > .tempname, :scope > .temp-name")) {
+											const name = label.tempname ?? label.textContent.trim();
+											if (name === "oljuhun_poker" || name === get.translation("oljuhun_poker")) {
+												label.remove();
+												if (node._tempName === label) {
+													delete node._tempName;
+												}
+											}
+										}
 										node.classList.remove("oljuhun");
 										delete node.dataset.pokerSuit;
 										delete node.dataset.pokerSource;
