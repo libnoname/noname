@@ -107,7 +107,7 @@ const skills = {
 				filter(event, player) {
 					if (!player.isPhaseUsing()) return false;
 					const num = event.dcfangzheng;
-					return typeof num == "number" && num % 2 == 0;
+					return typeof num == "number" && num % 2 == 0 && !player.getStorage("dcfangzheng_mark").includes(num);
 				},
 				async cost(event, trigger, player) {
 					event.result = await player
