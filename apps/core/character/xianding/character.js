@@ -295,6 +295,7 @@ const characters = {
 		group: "qun",
 		hp: 5,
 		skills: ["dcsblingshu", "dcsbwankang"],
+		names: "淳于|琼",
 	},
 	dc_sb_pangtong: {
 		sex: "male",
