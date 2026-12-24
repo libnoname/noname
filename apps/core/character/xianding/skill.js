@@ -176,7 +176,12 @@ const skills = {
 			markcount: "expansion",
 			content: "expansion",
 		},
-		onremove: true,
+		onremove(player, skill) {
+			const cards = player.getExpansions(skill);
+			if (cards.length) {
+				player.loseToDiscardpile(cards);
+			}
+		},
 	},
 	//威曹彰
 	dckuipan: {
