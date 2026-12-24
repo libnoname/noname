@@ -35240,7 +35240,6 @@ const skills = {
 				filter(event, player) {
 					return event.card && event.card.storage && event.card.storage.dcctjiuxian && event.player.isIn() && event.getParent(2).targets.includes(event.player) && game.hasPlayer(current => current !== player && event.player.inRange(current) && current.isDamaged());
 				},
-				forced: true,
 				charlotte: true,
 				async cost(event, trigger, player) {
 					event.result = await player
