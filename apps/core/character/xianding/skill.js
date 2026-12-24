@@ -142,7 +142,7 @@ const skills = {
 		filter(event, player) {
 			if (["phase", "damage"].includes(event.name)) return player.hasExpansions("dczunhou");
 			const num = get.number(event.card);
-			return typeof num == "number" && num > 0 && !player.getExpansions("dczunhou").includes(card => get.number(card) == num);
+			return typeof num == "number" && num > 0 && !player.getExpansions("dczunhou").some(card => get.number(card) == num);
 		},
 		async content(event, trigger, player) {
 			if (["phase", "damage"].includes(trigger.name)) {
