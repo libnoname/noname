@@ -30205,12 +30205,12 @@ const skills = {
 				[link] = result.links;
 				if (link === 0) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项一");
-					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, target, player)));
+					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, player, target)));
 				} else if (link === 1 && result?.targets?.length) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, player, target));
 				}
 			} else if (game.hasPlayer(target => target !== player)) {
 				const targets2 = game.filterPlayer(target => target !== player);
@@ -30228,13 +30228,13 @@ const skills = {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => lib.filter.canBeGained(card, player, target));
 				}
 			}
 			if (gains.length) {
 				if (link == 0) {
-					for (const [target, cards] of list) {
-						const cardsx = cards.filter(card => lib.filter.canBeGained(card, target, player));
+					for (const [cards, target] of list) {
+						const cardsx = cards.filter(card => lib.filter.canBeGained(card, player, target));
 						if (cardsx.length) {
 							target.$give(cardsx, player);
 						}

@@ -510,12 +510,19 @@ const skills = {
 			player: "useCard",
 			global: "phaseEnd",
 		},
+		getSuits() {
+			return game
+				.getGlobalHistory("useCard")
+				.map(evt => get.suit(evt.card, evt.player))
+				.filter(suit => lib.suit.includes(suit));
+		},
 		filter(event, player) {
-			const suits = game.getGlobalHistory("useCard").reduce((list, evt) => {
-				list.push(get.suit(evt.card, evt.player));
-				return list;
-			}, []);
-			return (event.name == "useCard" && suits.filter(suit => get.suit(event.card, player) == suit).length == 1) || (event.name == "phase" && suits.unique().length >= 4);
+			const suits = lib.skill.conghui.getSuits();
+			if (event.name == "useCard") {
+				const suit = get.suit(event.card, player);
+				return suits.filter(value => value === suit).length === 1;
+			}
+			return event.name == "phase" && suits.unique().length >= 4;
 		},
 		frequent: true,
 		async cost(event, trigger, player) {
@@ -549,10 +556,7 @@ const skills = {
 				firstDo: true,
 				trigger: { global: "useCard" },
 				init(player, skill) {
-					const suits = game
-						.getGlobalHistory("useCard")
-						.reduce((list, evt) => list.add(get.suit(evt.card, evt.player)), [])
-						.unique();
+					const suits = lib.skill.conghui.getSuits().unique();
 					if (suits.length) {
 						suits.sort((a, b) => lib.suit.indexOf(b) - lib.suit.indexOf(a));
 						player.addTip(skill, `${get.translation(skill)}${suits.map(suit => get.translation(suit)).join("")}`, "phaseAfter");

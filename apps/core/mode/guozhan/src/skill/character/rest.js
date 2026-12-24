@@ -16183,7 +16183,21 @@ export default {
 			player.$fullscreenpop("鏖战模式", color);
 			const config = _status.connectMode ? lib.configOL.aozhan : get.config("aozhan");
 			const mode = config === true ? "normal" : config === false || config == "off" || config == "disabled" ? "off" : config || "off";
-			game.broadcastAll(function (mode) {
+			game.broadcastAll(initAozhan, mode);
+			if (_status.connectMode) {
+				_status.postReconnect.gzAozhan = [initAozhan, mode];
+			}
+			if (mode == "jiubian") {
+				lib.skill._aozhan_event_round.initEvents();
+			}
+
+			function initAozhan(mode) {
+				_status._aozhan = true;
+				_status._aozhanMode = mode;
+				game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
+				if (ui.aozhanInfo) {
+					return;
+				}
 				const getAozhanBox = () => {
 					if (!ui.aozhan) ui.aozhan = ui.create.div("", ui.window);
 					ui.aozhan.classList.remove("touchinfo", "left");
@@ -16280,8 +16294,6 @@ export default {
 						"</div>" +
 						(info ? '<div style="position:static;margin-top:5px;font-size:13px;line-height:1.45;white-space:normal;">' + info + "</div>" : "");
 				};
-				_status._aozhan = true;
-				_status._aozhanMode = mode;
 				getAozhanBox().innerHTML = '<div style="position:static;margin:0;font-weight:bold;color:#ffe0a0;text-align:center;line-height:1.35;">' + (mode == "jiubian" ? "九变鏖战" : "鏖战模式") + "</div>";
 				if (mode == "jiubian" || _status.gzAozhanCurrentEvent) {
 					setInfo(_status.gzAozhanCurrentEvent);
@@ -16326,10 +16338,6 @@ export default {
 						}
 					`);
 				}
-			}, mode);
-			game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
-			if (mode == "jiubian") {
-				lib.skill._aozhan_event_round.initEvents();
 			}
 		},
 	},
@@ -16385,7 +16393,21 @@ export default {
 				return;
 			}
 			game.log("鏖战事件", "#y" + get.translation(name));
-			game.broadcastAll(name => {
+			game.broadcastAll(syncAozhanEvent, name);
+			if (_status.connectMode) {
+				// 重连只恢复已翻开的场景，不重新抽牌或执行场景效果。
+				_status.postReconnect.gzAozhanEvent = [syncAozhanEvent, name];
+			}
+			await game.delayx();
+			if (name == "_aozhan_event_luoshi") {
+				const targets = game.filterPlayer(current => current.isAlive() && !current.isUnseen());
+				for (const target of targets) {
+					await target.changeVice().set("repeat", true);
+				}
+			}
+
+			function syncAozhanEvent(name) {
+				_status.gzAozhanCurrentEvent = name;
 				const eventInfo = lib.translate[name + "_info"] || "";
 				const getAozhanBox = () => {
 					if (!ui.aozhan) ui.aozhan = ui.create.div("", ui.window);
@@ -16480,19 +16502,12 @@ export default {
 					ui.aozhan.style.display = "";
 				}
 				setInfo(name);
-			}, name);
-			await game.delayx();
-			if (name == "_aozhan_event_luoshi") {
-				const targets = game.filterPlayer(current => current.isAlive() && !current.isUnseen());
-				for (const target of targets) {
-					await target.changeVice().set("repeat", true);
-				}
 			}
 		},
 	},
 	_aozhan_event_bujinzetui_effect: {
 		ruleSkill: true,
-		trigger: { global: "phaseJieshuBegin" },
+		trigger: { global: "phaseEnd" },
 		forced: true,
 		filter(event, player) {
 			return lib.skill._aozhan_event_round.isEvent("_aozhan_event_bujinzetui") && event.player.isAlive() && !event.player.hasHistory("sourceDamage") && !event._aozhan_event_bujinzetui_effected;
@@ -20356,8 +20371,10 @@ export default {
 		async content(event, trigger, player) {
 			const result = await player
 				.chooseToDiscard({ position: "h", prompt: `是否弃置一张手牌，对${get.translation(trigger.player)}造成1点火焰伤害？` })
+				.set("target", trigger.player)
 				.set("ai", card => {
-					if (get.damageEffect(trigger.player, player, player, "fire") <= 0) {
+					const { target, player } = get.event();
+					if (get.damageEffect(target, player, player, "fire") <= 0) {
 						return 0;
 					}
 					return 6 - get.value(card);
@@ -20380,7 +20397,7 @@ export default {
 				await player.recover();
 			}
 			if (trigger.player?.isIn() && (get.is.jun(trigger.player.name1) || trigger.player.identity == "ye")) {
-				await trigger.player.die(player);
+				await trigger.player.die(trigger);
 			}
 		},
 	},

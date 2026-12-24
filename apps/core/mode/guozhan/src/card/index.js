@@ -179,7 +179,8 @@ export default {
 			if (cards.length) {
 				const result = await player
 					.chooseButton({ createDialog: ["选择弃牌堆中的一张奇珍牌", cards], forced: true })
-					.set("ai", button => get.value(button.link, target))
+					.set("target", target)
+					.set("ai", button => get.value(button.link, get.event().target))
 					.forResult();
 				if (result.links?.length) {
 					await target.chooseUseTarget({ card: result.links[0], forced: true, nopopup: true });
@@ -217,7 +218,7 @@ export default {
 			}
 			const result = await target
 				.chooseButton({ createDialog: ["选择并使用弃牌堆中的一张奇珍牌", cards], forced: true })
-				.set("ai", button => get.value(button.link, target))
+				.set("ai", button => get.value(button.link, get.event().player))
 				.forResult();
 			if (result.links?.length) {
 				await target.chooseUseTarget({ card: result.links[0], forced: true, nopopup: true });
@@ -362,8 +363,10 @@ export default {
 		async content(event, trigger, player) {
 			const result = await player
 				.chooseToDiscard({ position: "h", prompt: `是否弃置一张手牌，对${get.translation(trigger.player)}造成1点火焰伤害？` })
+				.set("target", trigger.player)
 				.set("ai", card => {
-					if (get.damageEffect(trigger.player, player, player, "fire") <= 0) {
+					const { target, player } = get.event();
+					if (get.damageEffect(target, player, player, "fire") <= 0) {
 						return 0;
 					}
 					return 6 - get.value(card);
@@ -399,7 +402,7 @@ export default {
 				await player.recover();
 			}
 			if (trigger.player?.isIn() && (get.is.jun(trigger.player.name1) || trigger.player.identity == "ye")) {
-				await trigger.player.die(player);
+				await trigger.player.die(trigger);
 			}
 		},
 	},

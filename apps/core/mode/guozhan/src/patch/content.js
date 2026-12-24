@@ -1490,11 +1490,9 @@ export const changeViceOnline = async (event, _trigger, player) => {
 export const changeVice = [
 	async (event, _trigger, player) => {
 		player.showCharacter(2);
-		// 九变固定一名候选；其他国战模式保留上游的候选数配置。
-		if (_status.mode == "jiubian") {
-			event.num = 1;
-		} else if (!event.num) {
-			event.num = 3;
+		// 九变默认随机一名，保留〖荐才〗等技能在 changeViceBegin 增加的候选数。
+		if (!event.num) {
+			event.num = _status.mode == "jiubian" ? 1 : 3;
 		}
 		var group = player.identity;
 		if (!lib.group.includes(group)) {

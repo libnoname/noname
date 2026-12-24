@@ -563,6 +563,7 @@ const skills = {
 					const result = await player
 						.chooseButtonTarget({
 							createDialog: ["婉嫕：令一名角色获得一张“嫕”", cards],
+							forced: true,
 							ai1: button => get.buttonValue(button),
 							ai2: target => get.attitude(get.player(), target),
 						})

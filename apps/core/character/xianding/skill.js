@@ -146,7 +146,7 @@ const skills = {
 			const { cards, targets } = event;
 			await game.asyncDraw(targets.sortBySeat(), cards.length);
 			player.addTempSkill(event.name + "_effect", { player: "phaseBegin" });
-			player.setStorage(event.name + "_effect", targets, true);
+			player.markAuto(event.name + "_effect", targets);
 		},
 		ai: {
 			order: 13,
@@ -202,7 +202,7 @@ const skills = {
 						await player.discard({ cards: result.cards });
 						player.logSkill(event.name, targets);
 						await game.asyncDraw(targets, result.cards.length);
-						player.setStorage(event.name, targets, true);
+						player.markAuto(event.name, targets);
 					}
 				},
 			},
@@ -934,7 +934,7 @@ const skills = {
 		trigger: { player: "damageEnd" },
 		prompt2: "摸三张牌并弃置其中的【杀】",
 		async content(event, trigger, player) {
-			const { cards } = await player.draw(3).forResult();
+			const { cards = [] } = await player.draw(3).forResult();
 			const sha = cards.filter(card => get.name(card, player) === "sha");
 			if (sha.length) {
 				player.discard(sha);
