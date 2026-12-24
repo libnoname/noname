@@ -973,7 +973,7 @@ const skills = {
 						filterCard(card, player) {
 							const trigger = get.event().triggerx;
 							const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]);
-							return lib.filter.filterTarget2(cardx, player, trigger.player);
+							return lib.filter.targetEnabled2(cardx, player, trigger.player);
 						},
 						ai: card => {
 							const player = get.player();
@@ -997,7 +997,7 @@ const skills = {
 				game.log(`${get.translation(player)}令${get.translation(trigger.card)}额外结算一次`);
 			} else {
 				const card = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards }, cards);
-				if (!lib.filter.filterTarget2(card, player, target)) return;
+				if (!lib.filter.targetEnabled2(card, player, target)) return;
 				await player.useCard({ card, cards, targets: [target], addCount: false });
 			}
 		},
