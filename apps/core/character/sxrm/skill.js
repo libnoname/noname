@@ -830,6 +830,7 @@ const skills = {
 		},
 		ai: {
 			order: 9,
+			combo: "baonu",
 			result: {
 				target(player, target) {
 					const shinie = player.hasSkill("sxrmshinie_enable") && !player.getStat("triggerSkill")["sxrmshinie"];
@@ -919,6 +920,7 @@ const skills = {
 		},
 		ai: {
 			order: 10,
+			combo: "baonu",
 			result: {
 				player(player) {
 					const shinie = player.hasSkill("sxrmshinie_enable") && !player.getStat("triggerSkill")["sxrmshinie"];
@@ -1032,16 +1034,12 @@ const skills = {
 		init() {
 			game.broadcastAll(function () {
 				for (let key in lib.skill.sxrmwuqian) {
-					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmwuqian[key], ["skill", "olwuqian"]);
+					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmwuqian[key], ["skill", "ol_wuqian"]);
 				}
 				for (let key in lib.skill.sxrmshenfen) {
 					lib.skill.sxrmwuyan.skillChange(key, lib.skill.sxrmshenfen[key], ["skill", "ol_shenfen"]);
 				}
 			});
-		},
-		onremove() {
-			lib.skill.sxrmwuyan.skillChange("combo", "baomu", ["skill", "ol_shenfen", "ai"]);
-			lib.skill.sxrmwuyan.skillChange("combo", "baomu", ["skill", "ol_wuqian", "ai"]);
 		},
 		async cost(event, trigger, player) {
 			const controls = [];
