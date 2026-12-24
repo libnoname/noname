@@ -16024,7 +16024,7 @@ const skills = {
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseTarget(get.prompt2(event.skill), (card, player, target) => {
-					return target.countDiscardableCards(player, "he");
+					return target.hasCards("he");
 				})
 				.set("ai", target => {
 					const trigger = get.event().getTrigger();
@@ -16045,7 +16045,7 @@ const skills = {
 				} else if (["basic", "trick"].includes(get.type(trigger.card))) {
 					const resultx = await player
 						.chooseBool({
-							prompt: `是否令你下次〖酖毒〗使用牌可以视为使用${get.translation(trigger.card)}`,
+							prompt: `清冷：是否令你下次〖酖毒〗使用牌可以视为使用${get.translation(trigger.card)}`,
 							choice: player.hasValueTarget(trigger.card, false, false),
 						})
 						.forResult();
@@ -16060,13 +16060,14 @@ const skills = {
 		audio: 2,
 		trigger: { player: "phaseUseEnd" },
 		filter(event, player) {
-			return player.countCards("he", card => ["basic", "trick"].includes(get.type(card, player)));
+			return player.hasCards("he", card => ["basic", "trick"].includes(get.type(card, player)));
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseCard(get.prompt2(event.skill), [1, 5], (card, player) => {
 					return ["basic", "trick"].includes(get.type(card, player));
 				})
+				.set("allowChooseAll", true)
 				.set("ai", card => {
 					return get.player().hasValueTarget(card, false, false);
 				})
