@@ -490,7 +490,7 @@ export default {
 		type: "equip",
 		subtype: "equip5",
 		async onEquip(event, trigger, player) {
-			if (_status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) >= 4) {
+			if (lib.skill.jiuzhouding_skill.filter(event, player)) {
 				game.broadcastAll(id => {
 					game.winner_id = id;
 				}, player.playerid);
@@ -510,7 +510,7 @@ export default {
 		forced: true,
 		trigger: { player: "equipAfter" },
 		filter(event, player) {
-			return _status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) >= 4;
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", lib.skill._gz_jiubian_qizhen_rule.isQizhen) >= 4;
 		},
 		async content(event, trigger, player) {
 			game.broadcastAll(id => {
@@ -557,7 +557,7 @@ export default {
 			gz_jiaping: "bahuangsishiling",
 		},
 		getLordSkill(player) {
-			if (_status.mode != "jiubian" || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
+			if (!lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
 				return null;
 			}
 			const group = player.identity;
@@ -594,7 +594,7 @@ export default {
 			lib.skill.tianlu_skill.clear(player);
 		},
 		filter(event, player) {
-			return _status.mode == "jiubian";
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive();
 		},
 		async content(event, trigger, player) {
 			const skill = lib.skill.tianlu_skill.getLordSkill(player);

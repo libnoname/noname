@@ -20441,7 +20441,7 @@ export default {
 		forced: true,
 		trigger: { player: "equipAfter" },
 		filter(event, player) {
-			return _status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) >= 4;
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", lib.skill._gz_jiubian_qizhen_rule.isQizhen) >= 4;
 		},
 		async content(event, trigger, player) {
 			game.broadcastAll(id => {
@@ -20475,7 +20475,7 @@ export default {
 			gz_jiaping: "bahuangsishiling",
 		},
 		getLordSkill(player) {
-			if (_status.mode != "jiubian" || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
+			if (!lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
 				return null;
 			}
 			const group = player.identity;
@@ -20512,7 +20512,7 @@ export default {
 			lib.skill.tianlu_skill.clear(player);
 		},
 		filter(event, player) {
-			return _status.mode == "jiubian";
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive();
 		},
 		async content(event, trigger, player) {
 			const skill = lib.skill.tianlu_skill.getLordSkill(player);
@@ -20539,14 +20539,14 @@ export default {
 		forced: true,
 		silent: true,
 		filter(event, player) {
-			return _status.mode == "jiubian" && player.storage.tianlu_skill && !player.hasCard(card => card.name == "tianlu", "e");
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && player.storage.tianlu_skill && !player.hasCard(card => card.name == "tianlu", "e");
 		},
 		async content(event, trigger, player) {
 			lib.skill.tianlu_skill.clear(player);
 		},
 	},
 	_jiuzhouding_place: {
-		trigger: { global: ["gameStart", "washCard"] },
+		trigger: { global: "gameStart" },
 		forced: true,
 		silent: true,
 		filter(event, player) {
@@ -20761,7 +20761,16 @@ export default {
 				await player.gain({ cards: [currentCards[0]], source: source, animate: "giveAuto" });
 				return;
 			}
-			await player.gainPlayerCard({ target: source, position: "e", forced: true }).set("filterButton", button => currentCards.includes(button.link) || isQizhen(button.link));
+			await player
+				.gainPlayerCard({
+					target: source,
+					position: "e",
+					forced: true,
+					filterButton(button) {
+						return get.event().qizhenCards.includes(button.link);
+					},
+				})
+				.set("qizhenCards", currentCards);
 		},
 	},
 	_gz_jiubian_qizhen_rule: {
@@ -20817,7 +20826,16 @@ export default {
 			if (!currentCards.length) {
 				return;
 			}
-			await source.gainPlayerCard({ target: player, position: "e", forced: true }).set("filterButton", button => isQizhen(button.link));
+			await source
+				.gainPlayerCard({
+					target: player,
+					position: "e",
+					forced: true,
+					filterButton(button) {
+						return get.event().qizhenCards.includes(button.link);
+					},
+				})
+				.set("qizhenCards", currentCards);
 		},
 	},
 };

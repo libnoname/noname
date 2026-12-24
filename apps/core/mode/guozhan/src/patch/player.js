@@ -376,7 +376,7 @@ export class PlayerGuozhan extends lib.element.Player {
 							})
 					);
 				}
-			} else if (that.identity != source.identity) {
+			} else if (that.isEnemyOf(source)) {
 				source.draw(get.population(that.identity) + 1);
 			} else {
 				source.discard(source.getCards("he"));

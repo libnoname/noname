@@ -4694,25 +4694,39 @@ const skills = {
 			},
 			wansha: {
 				charlotte: true,
+				onChooseToUse(event) {
+					// 客机收到的父事件不包含完整的出牌阶段链，由主机确定本次选择的限制范围。
+					if (game.online) return;
+					const target = event.getParent("phaseUse", true)?.player;
+					if (!target || target === event.player || !target.hasSkill("hefeichonglei")) return;
+					const all = target.hasSkill("hefeiheyuzhangliao") && get.info("friendgongli").isFriendOf(target, "hefei_yuejin");
+					event.set("hefeichonglei", all ? "all" : "nonbasic");
+				},
+				onChooseToRespond(event) {
+					lib.skill.hefeichonglei_wansha.onChooseToUse(event);
+				},
+				isRestricted(card, player) {
+					const event = get.event();
+					if (!event?.hefeichonglei || event.player !== player || get.position(card) !== "h" || get.owner(card) !== player) return false;
+					// 按实体材料的牌类判断，避免把冲垒改名后的【闪】再当成基本牌。
+					return event.hefeichonglei === "all" || get.type(card, null, false) !== "basic";
+				},
 				mod: {
 					cardname(card, player, name) {
-						if (name === "shan" || get.position(card) !== "h" || player.storage.hefeichonglei_wansha_check) {
-							return;
-						}
-						const event = get.event();
-						if (!["chooseToUse", "chooseToRespond"].includes(event?.name)) {
-							return;
-						}
-						const target = event.getParent("phaseUse", true, true)?.player;
-						if (!target || !target.hasSkill("hefeichonglei") || target === player) {
-							return;
-						}
-						player.storage.hefeichonglei_wansha_check = true;
-						if ((target.hasSkill("hefeiheyuzhangliao") && get.info("friendgongli").isFriendOf(target, "hefei_yuejin")) || get.type(card) != "basic") {
-							delete player.storage.hefeichonglei_wansha_check;
+						if (name !== "shan" && get.itemtype(card) === "card" && lib.skill.hefeichonglei_wansha.isRestricted(card, player)) {
 							return "shan";
 						}
-						delete player.storage.hefeichonglei_wansha_check;
+					},
+					cardEnabled(card, player) {
+						if (card.name !== "shan" && card.cards?.some(material => lib.skill.hefeichonglei_wansha.isRestricted(material, player))) {
+							return false;
+						}
+					},
+					cardRespondable(card, player) {
+						return lib.skill.hefeichonglei_wansha.mod.cardEnabled(card, player);
+					},
+					cardSavable(card, player) {
+						return lib.skill.hefeichonglei_wansha.mod.cardEnabled(card, player);
 					},
 				},
 			},

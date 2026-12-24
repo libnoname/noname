@@ -183,10 +183,11 @@ const skills = {
 								game.log(trigger.card, "的目标被改为", targets);
 							}
 							break;
-						case 4:
+						case 4: {
 							const card = player.getCards("h", card => player.canRecast(card)).randomGet();
-							if (card.length) await player.recast(card);
+							if (card) await player.recast(card);
 							break;
+						}
 						case 5:
 							let skills = lib.skill[event.name].skillList.filter(skill => !player.hasSkill(skill, null, false, false));
 							if (skills.length) await player.addTempSkills(skills.randomGet());
@@ -340,10 +341,10 @@ const skills = {
 				}
 			}
 			if (card) {
-				let hs = [card, ...player.getCards("h", cardx => cardx !== card)].reverse();
-				player.sortHandcardOL(hs, true);
+				player.sortHandcardOL([card, ...player.getCards("h", cardx => cardx !== card)], true);
 			}
 		},
+		ai: { noSortCard: true },
 		mod: {
 			cardEnabled2(card, player) {
 				if (get.itemtype(card) == "card" && card === player.getCards("h", card => card.name === "chitu")[0]) return false;
@@ -373,17 +374,16 @@ const skills = {
 		},
 		forced: true,
 		async content(event, trigger, player) {
-			let card = player.getCards("h", card => card.name === "chitu")[0];
 			if (trigger.name === "useCard") {
-				let cards = player.getCards("h").slice();
-				let index = cards.indexOf(card) + 1;
-				if (cards[index]) {
-					let hs = cards.slice();
-					hs[index] = card;
-					hs[index - 1] = cards[index];
-					player.sortHandcardOL(hs.reverse(), true);
+				const cards = player.getCards("h");
+				const index = cards.findIndex(card => card.name === "chitu");
+				const overtaken = cards[index + 1];
+				if (index >= 0 && overtaken) {
+					cards[index + 1] = cards[index];
+					cards[index] = overtaken;
+					player.sortHandcardOL(cards, true);
 					player.addSkill(`${event.name}_sha`);
-					player.addGaintag([cards[index]], `${event.name}_sha`);
+					player.addGaintag([overtaken], `${event.name}_sha`);
 				}
 			} else player.insertPhase();
 		},

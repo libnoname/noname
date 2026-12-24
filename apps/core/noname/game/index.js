@@ -10523,11 +10523,13 @@ ${e instanceof Error ? e.stack : String(e)}`);
 	syncHandcard(player, id_list) {
 		game.broadcastAll(
 			(player, id_list) => {
-				const sortFunc = (a, b) => id_list.indexOf(a.cardid) - id_list.indexOf(b.cardid);
-				player.sortHandcard(sortFunc);
+				const hand = player.getCards("h");
+				const cards = id_list.map(id => hand.find(card => card.cardid === id));
+				// 主机已经确认的牌序也包括技能强制整理的结果。
+				player.sortHandcard(cards, true);
 			},
 			player,
-			id_list.slice().reverse()
+			id_list
 		);
 	}
 	/**

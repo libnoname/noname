@@ -956,7 +956,7 @@ const skills = {
 							selectCard: 1,
 							logSkill: "dcsbzaoji",
 							target: trigger.player,
-							filterCard(card) {
+							filterCard(card, player) {
 								return get.name(card, player) === "sha";
 							},
 							ai(card) {
@@ -44916,9 +44916,12 @@ const skills = {
 						return;
 					}
 					player.popup("杯具");
+					const choose = event.getParent();
 					delete event.result;
-					if (!event.getParent().lvli_damage) {
-						event.getParent().goto(0);
+					if (choose.lvli_damage) {
+						choose.result = { bool: false };
+					} else {
+						choose.result.cancel = true;
 					}
 					game.broadcastAll(
 						str => {

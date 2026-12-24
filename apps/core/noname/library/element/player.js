@@ -471,8 +471,8 @@ export class Player extends HTMLDivElement {
 
 	/**
 	 * 整理手牌，要联机的不要单独用，主机不会同步状态的
-	 * @param {(a: Card, b: Card) => number|Card[]} [sort] 排序方法，如果传的牌数组，就按数组顺序排
-	 * @param {boolean} forced 是否无视noSortCard标签强制整理手牌
+	 * @param {import("./Player/type.d").HandcardSort} [sort] 排序方法，如果传的牌数组，就按数组顺序排
+	 * @param {boolean} [forced] 是否无视noSortCard标签强制整理手牌
 	 * @returns {boolean|undefined}
 	 */
 	sortHandcard(sort, forced) {
@@ -480,16 +480,19 @@ export class Player extends HTMLDivElement {
 			return false;
 		}
 
-		const hs = this.getCards("h").slice();
-		if (!hs.length) {
+		const hand = this.getCards("h");
+		if (!hand.length) {
 			return false;
 		}
+		const hs = hand.slice();
+		const byCards = Array.isArray(sort);
+		const single = get.is.singleHandcard();
 		const cards1 = [];
-		const cards2 = !get.is.singleHandcard() ? [] : null;
+		const cards2 = [];
 
 		if (typeof sort == "function") {
 			hs.sort(sort);
-		} else if (get.itemtype(sort) == "cards") {
+		} else if (byCards) {
 			hs.sort((a, b) => sort.indexOf(a) - sort.indexOf(b));
 		} else if (this.hasSkillTag("sortCardByNum")) {
 			const getn = function (card) {
@@ -511,23 +514,29 @@ export class Player extends HTMLDivElement {
 				}
 			});
 		}
-		if (this.getCards("h").every((card, index) => hs[index] == card)) {
+		if (byCards) {
+			// 指定的牌序跨越两行手牌，按原行数分配，避免按牌类重新分组。
+			const split = single ? hand.length : hand.filter(card => card.parentNode === this.node.handcards1).length;
+			cards1.push(...hs.slice(0, split));
+			cards2.push(...hs.slice(split));
+		} else {
+			for (const card of hs) {
+				if (!single && lib.config.sort_card(card) < 0) {
+					cards2.unshift(card);
+				} else {
+					cards1.unshift(card);
+				}
+			}
+		}
+		const ordered = cards1.concat(cards2);
+		if (hand.every((card, index) => ordered[index] === card)) {
 			return false;
 		}
 
 		this.node.handcards1.style.visibility = "hidden";
 		this.node.handcards2.style.visibility = "hidden";
-		hs.forEach(card => {
-			const sort = lib.config.sort_card(card);
-			if (sort < 0 && cards2) {
-				cards2.unshift(card);
-			} else {
-				cards1.unshift(card);
-			}
-		});
-
 		this.node.handcards1.prepend(...cards1);
-		if (cards2) {
+		if (cards2.length) {
 			this.node.handcards2.prepend(...cards2);
 		}
 		this.node.handcards1.style.visibility = "visible";
@@ -538,13 +547,13 @@ export class Player extends HTMLDivElement {
 	}
 	/**
 	 * 整理手牌然后如果是联机模式顺便同步
-	 * @param {(a: Card, b: Card) => number|Card[]} [sort] 排序方法，如果传的牌数组，就按数组顺序排
-	 * @param {boolean} forced 是否无视noSortCard标签强制整理手牌
+	 * @param {import("./Player/type.d").HandcardSort} [sort] 排序方法，如果传的牌数组，就按数组顺序排
+	 * @param {boolean} [forced] 是否无视noSortCard标签强制整理手牌
 	 */
 	sortHandcardOL(sort, forced) {
 		const bool = this.sortHandcard(sort, forced);
 		//联机要同步手牌状态
-		if (_status.connectMode && bool !== false) {
+		if (_status.connectMode && (bool !== false || forced)) {
 			if (game.online) {
 				game.send(
 					"syncHandcard",

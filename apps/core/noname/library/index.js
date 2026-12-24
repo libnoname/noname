@@ -12352,7 +12352,7 @@ export class Library {
 				}
 
 				const player = lib.playerOL[this.id];
-				if (!player) {
+				if (!player || player.hasSkillTag("noSortCard")) {
 					return;
 				}
 				game.syncHandcard(player, cardid_list);
@@ -12979,6 +12979,9 @@ export class Library {
 							player.$handleEquipChange();
 						}
 						player.directgain(info.handcards);
+						if (player.hasSkillTag("noSortCard")) {
+							player.sortHandcard(info.handcards, true);
+						}
 						lib.playerOL[i] = player;
 						/*if (info.vcardsMap) {
 							for (var i = 0; i < info.vcardsMap.equips.length; i++) {

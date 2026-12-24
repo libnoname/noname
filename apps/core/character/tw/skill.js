@@ -9154,37 +9154,28 @@ const skills = {
 					return event.card.storage?.twhantian;
 				},
 				async content(event, trigger, player) {
-					trigger.set("chooseToShow", async (event2, player2, target2) => {
-						const showPosition2 = event2.showPosition === void 0 ? "h" : event2.showPosition;
-						const filterShow = card => {
-							const cardFilter = function (card3, player3) {
-								return (
-									player3.getHistory("gain", evt => {
-										return evt.cards.includes(card3);
-									}).length > 0
-								);
-							};
-							if (target2.countCards("h", card2 => cardFilter(card2, target2))) {
-								return cardFilter(card, target2);
-							} else {
-								return true;
-							}
-						};
-						let result3;
-						if (target2.countCards(showPosition2) === 1) {
-							result3 = { bool: true, cards: target2.getCards(showPosition2) };
-						} else {
-							result3 = await target2
-								.chooseCard(true, showPosition2, "请选择【火攻】要展示的牌", filterShow)
-								.set("ai", card => {
-									if (_status.event.getRand() < 0.5) {
-										return Math.random();
-									}
-									return get.value(card);
-								})
-								.forResult();
+					trigger.set("chooseToShow", async (event, player, target) => {
+						const position = event.showPosition ?? "h";
+						const cards = target.getCards(position);
+						if (cards.length === 1) {
+							return { bool: true, cards };
 						}
-						return result3;
+						const gained = cards.filter(card => target.hasHistory("gain", evt => evt.cards.includes(card)));
+						return target
+							.chooseCard({
+								forced: true,
+								position,
+								prompt: "请选择【火攻】要展示的牌",
+								filterCard(card) {
+									const { gained } = get.event();
+									return !gained.length || gained.includes(card);
+								},
+								ai(card) {
+									return get.event().getRand() < 0.5 ? Math.random() : get.value(card);
+								},
+							})
+							.set("gained", gained)
+							.forResult();
 					});
 				},
 			},
