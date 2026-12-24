@@ -35235,26 +35235,24 @@ const skills = {
 		},
 		subSkill: {
 			help: {
+				audio: "dcctjiuxian",
 				trigger: { global: "damageSource" },
 				filter(event, player) {
 					return event.card && event.card.storage && event.card.storage.dcctjiuxian && event.player.isIn() && event.getParent(2).targets.includes(event.player) && game.hasPlayer(current => current !== player && event.player.inRange(current) && current.isDamaged());
 				},
-				direct: true,
 				forced: true,
 				charlotte: true,
-				async content(event, trigger, player) {
-					const result = await player
+				async cost(event, trigger, player) {
+					event.result = await player
 						.chooseTarget({
 							prompt: "救陷：是否令其攻击范围内的一名其他角色回复1点体力？",
 							filterTarget: (card, player, target) => player !== target && target.isDamaged() && trigger.player.inRange(target),
-							ai: target => get.recoverEffect(target, player, player),
+							ai: target => get.recoverEffect(target, get.player(), get.player()),
 						})
 						.forResult();
-					if (!result.bool) {
-						return;
-					}
-					const target = result.targets[0];
-					player.logSkill("dcctjiuxian_help", target);
+				},
+				async content(event, trigger, player) {
+					const target = event.targets[0];
 					await target.recover({ source: player });
 				},
 			},
