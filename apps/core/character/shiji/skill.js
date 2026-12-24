@@ -6455,7 +6455,7 @@ const skills = {
 						choiceList.push("移去1个“备”，从牌堆中获得一张同名牌");
 					}
 					if (bool1 && bool2) {
-						controls.push("背水");
+						controls.push("背水！");
 						choiceList.push("背水！依次执行上述两项，然后令你于此阶段使用【杀】的次数上限+1");
 					}
 					controls.push("cancel2");
@@ -6464,7 +6464,7 @@ const skills = {
 							controls,
 							choiceList,
 							prompt: "星启：你可以选择一项",
-							ai: () => (controls.includes("背水") ? "背水" : "选项一"),
+							ai: () => (get.event().controls.includes("背水！") ? "背水！" : "选项一"),
 						})
 						.forResult();
 					event.result = {
@@ -6522,7 +6522,10 @@ const skills = {
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
 			game.log(player, "成功完成使命");
-			const types = player.getStorage("xingqi");
+			const types = lib.inpile
+				.addArray(player.getStorage("xingqi"))
+				.map(name => get.type2(name))
+				.toUniqued();
 			const cards = [];
 			for (const type of types) {
 				const card = get.cardPile2(card => get.type2(card) === type);
@@ -7858,7 +7861,7 @@ const skills = {
 						return moved[1].filter(card => get.owner(card)).length <= get.event().num;
 					})
 					.set("processAI", list => {
-						const num = Math.min(list[0][1].length, list[1][1].length);
+						const num = get.event().num;
 						const player = get.event().player,
 							target = get.event().getParent().targets[0];
 						const sgn = get.sgn(get.sgn(get.attitude(player, target)) - 0.5);
