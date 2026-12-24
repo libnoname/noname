@@ -34927,20 +34927,24 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			trigger.targets.addArray(event.targets);
+			trigger.card.storage ??= {};
+			trigger.card.storage.ol_shichou = true;
 		},
+		subfrequent: ["draw"],
 		group: "ol_shichou_draw",
 		subSkill: {
 			draw: {
 				audio: "ol_shichou",
 				trigger: { player: "useCardAfter" },
 				filter(event, player) {
-					if (event.card.name !== "sha") {
+					if (event.card.name !== "sha" || !event.card.storage?.ol_shichou) {
 						return false;
 					}
 					const damage = player.getHistory("sourceDamage", evt => evt.card === event.card && evt.getParent("useCard") === event);
 					return damage.reduce((num, evt) => num + evt.num, 0) >= player.getDamagedHp();
 				},
-				prompt: "是否发动〖誓仇〗摸一张牌？",
+				prompt2: "你可以摸一张牌",
+				frequent: true,
 				async content(event, trigger, player) {
 					await player.draw();
 				},
