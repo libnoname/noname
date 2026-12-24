@@ -44,14 +44,15 @@ const skills = {
 					.set("names", names)
 					.set("target", target)
 					.forResult();
-				if (result?.cards?.length && player.countCards("h") != result.cards.length) {
-					const num = result.cards.length;
+				if (!result?.cards?.length) return;
+				const num = new Set(result.cards.map(card => get.name(card, player))).size;
+				if (player.countCards("h") !== num) {
 					result = await player
 						.chooseBool({
 							prompt: `裨阙：是否将手牌数调整至${num}张`,
 							ai: () => get.event().goon,
 						})
-						.set("goon", player.countCards("h") < result.cards.length)
+						.set("goon", player.countCards("h") < num)
 						.forResult();
 					if (result?.bool) {
 						if (player.countCards("h") < num) await player.drawTo(num);

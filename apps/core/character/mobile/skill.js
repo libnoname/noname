@@ -4694,25 +4694,39 @@ const skills = {
 			},
 			wansha: {
 				charlotte: true,
+				onChooseToUse(event) {
+					// 客机收到的父事件不包含完整的出牌阶段链，由主机确定本次选择的限制范围。
+					if (game.online) return;
+					const target = event.getParent("phaseUse", true)?.player;
+					if (!target || target === event.player || !target.hasSkill("hefeichonglei")) return;
+					const all = target.hasSkill("hefeiheyuzhangliao") && get.info("friendgongli").isFriendOf(target, "hefei_yuejin");
+					event.set("hefeichonglei", all ? "all" : "nonbasic");
+				},
+				onChooseToRespond(event) {
+					lib.skill.hefeichonglei_wansha.onChooseToUse(event);
+				},
+				isRestricted(card, player) {
+					const event = get.event();
+					if (!event?.hefeichonglei || event.player !== player || get.position(card) !== "h" || get.owner(card) !== player) return false;
+					// 按实体材料的牌类判断，避免把冲垒改名后的【闪】再当成基本牌。
+					return event.hefeichonglei === "all" || get.type(card, null, false) !== "basic";
+				},
 				mod: {
 					cardname(card, player, name) {
-						if (name === "shan" || get.position(card) !== "h" || player.storage.hefeichonglei_wansha_check) {
-							return;
-						}
-						const event = get.event();
-						if (!["chooseToUse", "chooseToRespond"].includes(event?.name)) {
-							return;
-						}
-						const target = event.getParent("phaseUse", true, true)?.player;
-						if (!target || !target.hasSkill("hefeichonglei") || target === player) {
-							return;
-						}
-						player.storage.hefeichonglei_wansha_check = true;
-						if ((target.hasSkill("hefeiheyuzhangliao") && get.info("friendgongli").isFriendOf(target, "hefei_yuejin")) || get.type(card) != "basic") {
-							delete player.storage.hefeichonglei_wansha_check;
+						if (name !== "shan" && get.itemtype(card) === "card" && lib.skill.hefeichonglei_wansha.isRestricted(card, player)) {
 							return "shan";
 						}
-						delete player.storage.hefeichonglei_wansha_check;
+					},
+					cardEnabled(card, player) {
+						if (card.name !== "shan" && card.cards?.some(material => lib.skill.hefeichonglei_wansha.isRestricted(material, player))) {
+							return false;
+						}
+					},
+					cardRespondable(card, player) {
+						return lib.skill.hefeichonglei_wansha.mod.cardEnabled(card, player);
+					},
+					cardSavable(card, player) {
+						return lib.skill.hefeichonglei_wansha.mod.cardEnabled(card, player);
 					},
 				},
 			},
@@ -28159,10 +28173,10 @@ const skills = {
 				event.videoId,
 				event.time
 			);
-			const result = event.result || event._result || {};
+			const links = (event.result || event._result)?.links ?? [];
 			for (var i = 0; i < cards.length; i++) {
 				//if(cards.length==1) break;
-				if (!result.links.includes(cards[i].name)) {
+				if (!links.includes(cards[i].name)) {
 					cards.splice(i--, 1);
 				}
 			}
@@ -33320,7 +33334,7 @@ const skills = {
 			}
 			return Math.min(...expansions.map(card => get.number(card)));
 		},
-		effect(player, target) {
+		effect(target) {
 			target.removeAdditionalSkill("zhudian");
 			if (target.countExpansions("zhudian") >= 1) {
 				if (!target.hasSkill("luocai")) {
@@ -33329,9 +33343,21 @@ const skills = {
 			} else if (target.hasSkill("luocai")) {
 				target.removeSkills("luocai");
 			}
-			if (target.countExpansions("zhudian") >= 13) {
-				const winners = player.getFriends();
-				game.over(player == game.me || winners.includes(game.me));
+			if (!game.online && target.countExpansions("zhudian") >= 13) {
+				const winners = target.getFriends(true, true);
+				const won = winners.includes(game.me._trueMe || game.me);
+				if (!_status.connectMode) {
+					game.over(won);
+					return;
+				}
+				// game.over 会逐个判定客机胜负，本次结算按集齐“筑殿”牌的角色所在阵营判定。
+				const checkOnlineResult = game.checkOnlineResult;
+				try {
+					game.checkOnlineResult = current => winners.includes(current);
+					game.over(won);
+				} finally {
+					game.checkOnlineResult = checkOnlineResult;
+				}
 			}
 		},
 		mod: {
@@ -33440,12 +33466,12 @@ const skills = {
 			},
 		},
 		init(player, skill) {
-			game.filterPlayer().forEach(current => lib.skill[skill].effect(player, current));
+			game.filterPlayer().forEach(current => lib.skill[skill].effect(current));
 		},
 		onremove(player, skill) {
 			const cards = player.getExpansions(skill);
 			if (cards.length) {
-				player.loseToDiscardpile(cards2);
+				player.loseToDiscardpile({ cards });
 			}
 		},
 		intro: {
@@ -33504,7 +33530,7 @@ const skills = {
 				locked: false,
 				async content(event, trigger, player) {
 					const target = event.indexedData;
-					lib.skill.zhudian.effect(player, target);
+					lib.skill.zhudian.effect(target);
 				},
 			},
 			backup: {},

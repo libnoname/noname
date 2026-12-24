@@ -389,19 +389,18 @@ const skills = {
 					player.removeSkill(event.name);
 					const card = get.autoViewAs({ name: "sha", isCard: true }, "unsure");
 					await game.doAsyncInOrder(targets, async target => {
-						if (target?.isIn() && target.hasDiscardableCards(target, "he") && target.inRange(player)) {
+						if (target?.isIn() && target.hasDiscardableCards(target, "he") && target.inRange(player) && target.canUse(card, player, false, false)) {
 							const result = await target
 								.chooseToDiscard({
 									position: "he",
 									prompt: `弃置一张牌视为对${get.translation(player)}视为一张【杀】`,
 									ai(card) {
-										const { player, target, cardx } = get.event();
-										if (get.attitude(player, target) > 0 || !player.canUse(cardx, target, false)) return 0;
+										const { player, target } = get.event();
+										if (get.attitude(player, target) > 0) return 0;
 										return 7 - get.value(card);
 									},
 								})
 								.set("target", player)
-								.set("cardx", card)
 								.forResult();
 							if (result?.cards?.length) {
 								await target.useCard({ card, targets: [player] });

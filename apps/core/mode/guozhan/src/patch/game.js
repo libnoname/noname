@@ -44,6 +44,21 @@ export class GameGuozhan extends Game {
 		}
 	}
 
+	/**
+	 * 摸牌会在洗牌返回后立即取牌，须在 washCard 事件触发前将九州鼎留在弃牌堆。
+	 * @param {GameEvent} event 放回牌堆的事件
+	 */
+	$cardsGotoPile(event) {
+		if (event.washCard) {
+			const ding = event.cards.filter(card => card.name === "jiuzhouding");
+			event.cards.removeArray(ding);
+			for (const card of ding) {
+				card.discard();
+			}
+		}
+		super.$cardsGotoPile(event);
+	}
+
 	swapSeat(player1, player2, prompt, behind, noanimate) {
 		super.swapSeat(player1, player2, prompt, behind, noanimate);
 		for (const player of [player1, player2]) {
@@ -518,7 +533,7 @@ export class GameGuozhan extends Game {
 		return GameGuozhan.#withoutGouniResultEffect(() => {
 		// @ts-expect-error 祖宗之法就是这么写的
 		var winner = lib.playerOL[game.winner_id];
-		return winner && winner.isFriendOf(game.me);
+		return winner && winner.isFriendOf(player);
 		});
 	}
 

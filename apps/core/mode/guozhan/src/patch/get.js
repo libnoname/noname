@@ -8,6 +8,20 @@ export class GetGuozhan extends Get {
 	static #baseTranslation = Get.prototype.translation;
 	static #baseNodeIntro = Get.prototype.nodeintro;
 	static #baseCardsetion = Get.prototype.cardsetion;
+	static #baseZhu = Get.prototype.zhu;
+
+	/** 天禄只提供指定的君主技，不改变君主身份及胜负判定。 */
+	zhu(player, skill, group) {
+		const zhu = GetGuozhan.#baseZhu.call(this, player, skill, group);
+		if (typeof player === "string") {
+			skill = player;
+			player = null;
+		}
+		if (zhu || !skill) {
+			return zhu;
+		}
+		return game.findPlayer(current => current.hasSkill(skill) && lib.skill.tianlu_skill.isTianluZhu(current, skill, group || player?.identity));
+	}
 
 	cardsetion(player, sourceEvent) {
 		const result = GetGuozhan.#baseCardsetion.call(this, player, sourceEvent);

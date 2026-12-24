@@ -6747,7 +6747,7 @@ export class Library {
 				},
 				changeViceType: {
 					name: "副将变更方式",
-					intro: "发现式：从候选武将中选择副将。随机式：随机变更为一名副将。九变模式固定使用随机式，不受此设置影响。",
+					intro: "发现式：从候选武将中选择副将。随机式：随机变更为一名副将。九变模式不受此设置影响，默认随机变更为一名副将，技能增加候选后可从中选择。",
 					init: "default",
 					item: {
 						default: "发现式",
@@ -10355,6 +10355,11 @@ export class Library {
 				if (this._nocallback) {
 					return;
 				}
+				if (this._loadingMode) {
+					// 未完成入房就断线，避免重载后自动进入同一故障房间。
+					game.saveConfig("tmp_user_roomId");
+					game.saveConfig("reconnect_info");
+				}
 				if (_status.connectCallback) {
 					_status.connectCallback(false);
 					delete _status.connectCallback;
@@ -12025,6 +12030,11 @@ export class Library {
 							game.connectPlayers[i].playerid = this.id;
 							game.connectPlayers[i].initOL(this.nickname, this.avatar);
 							game.connectPlayers[i].ws = this;
+							// 心跳正常也可能一直未加载模式，按最长载入时间的上限等待。
+							this.initTimeout = window.setTimeout(() => {
+								this.close();
+								this.ws.close();
+							}, 60000);
 							break;
 						}
 					}
@@ -12036,6 +12046,7 @@ export class Library {
 			 * @this {import("./element/client.js").Client}
 			 */
 			inited() {
+				clearTimeout(this.initTimeout);
 				this.inited = true;
 				if (_status.waitingForPlayer) {
 					game.updateWaiting();
@@ -12352,7 +12363,7 @@ export class Library {
 				}
 
 				const player = lib.playerOL[this.id];
-				if (!player) {
+				if (!player || player.hasSkillTag("noSortCard")) {
 					return;
 				}
 				game.syncHandcard(player, cardid_list);
@@ -12668,6 +12679,8 @@ export class Library {
 				alert(str);
 			},
 			init: function (id, config, ip, servermode, roomId) {
+				const { ws } = /** @type {typeof game & { ws: WebSocket & { _loadingMode: boolean } }} */ (game);
+				ws._loadingMode = true;
 				game.online = true;
 				game.onlineID = id;
 				game.ip = ip;
@@ -12703,8 +12716,12 @@ export class Library {
 				game.clearConnect();
 				clearTimeout(_status.createNodeTimeout);
 
-				var proceed = function () {
-					game.loadModeAsync(config.mode, function (mode) {
+				const proceed = async () => {
+					try {
+						const mode = await game.loadModeAsync(config.mode);
+						if (ws.readyState !== WebSocket.OPEN) {
+							return;
+						}
 						for (var i in mode.ai) {
 							if (typeof mode.ai[i] == "object") {
 								if (ai[i] == undefined) {
@@ -12761,8 +12778,16 @@ export class Library {
 						game.createEvent("game", false).setContent(lib.init.startOnline);
 						game.loop();
 						game.send("inited");
-						ui.create.connecting(true);
-					});
+					} catch (error) {
+						console.error(error);
+						if (ws.readyState === WebSocket.OPEN) {
+							ws.close();
+							alert("加入失败：游戏模式加载失败，请检查游戏资源后重新加入");
+						}
+						return;
+					}
+					ws._loadingMode = false;
+					ui.create.connecting(true);
 				};
 				if (_status.event.parent) {
 					game.forceOver("noover", proceed);
@@ -12979,6 +13004,9 @@ export class Library {
 							player.$handleEquipChange();
 						}
 						player.directgain(info.handcards);
+						if (player.hasSkillTag("noSortCard")) {
+							player.sortHandcard(info.handcards, true);
+						}
 						lib.playerOL[i] = player;
 						/*if (info.vcardsMap) {
 							for (var i = 0; i < info.vcardsMap.equips.length; i++) {
