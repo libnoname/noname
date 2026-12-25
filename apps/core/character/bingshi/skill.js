@@ -456,7 +456,7 @@ const skills = {
 			return game.hasPlayer(target => {
 				if (target === player) return false;
 				return (
-					get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill)).length > 0
+					get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill, null, false, false)).length > 0
 				);
 			});
 		},
@@ -500,7 +500,7 @@ const skills = {
 					filterTarget(card, player, target) {
 						if (target === player) return false;
 						return (
-							get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill)).length > 0
+							get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill, null, false, false)).length > 0
 						);
 					},
 					ai(target) {
@@ -508,7 +508,7 @@ const skills = {
 						const targets = game.filterPlayer(target => filterTarget(null, player, target));
 						return Math.max(
 							...targets.map(target => {
-								const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill));
+								const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill, null, false, false));
 								return Math.max(...skills.map(skill => get.skillRank(skill)));
 							})
 						);
@@ -522,7 +522,7 @@ const skills = {
 				get.info("potyinhui").refreshSkill(player, player.additionalSkills[event.name]);
 				await player.removeAdditionalSkills(event.name);
 			}
-			const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill));
+			const skills = get.info("potheyun").getEligibleSkills(target).filter(skill => !player.hasSkill(skill, null, false, false));
 			if (skills.length) {
 				const list = [];
 				for (let skill of skills) {
