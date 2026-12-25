@@ -11904,6 +11904,7 @@ const skills = {
 		group: ["dcsbyinmou_change"],
 		subSkill: {
 			effect: {
+				charlotte: true,
 				trigger: {
 					player: "loseAfter",
 					global: ["gainAfter", "loseAsyncAfter", "addJudgeAfter", "equipAfter", "addToExpansionAfter"],
