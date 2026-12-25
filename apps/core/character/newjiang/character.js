@@ -84,7 +84,7 @@ const characters = {
 	yj_sb_guojia: {
 		sex: "male",
 		group: "wei",
-		hp: 4,
+		hp: 3,
 		skills: ["xianmou", "lunshi"],
 	},
 	xunyuxunyou: {
