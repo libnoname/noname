@@ -382,7 +382,6 @@ const skills = {
 		audio: 2,
 		enable: "phaseUse",
 		usable: 2,
-		// 只选择有独立技能说明的实际技能，避免把同名结算/标记子技能当作武将技能。
 		getEligibleSkills(player) {
 			return player.getSkills(null, false, false).filter(skill => {
 				const info = get.info(skill);
