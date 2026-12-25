@@ -6421,12 +6421,17 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 		}
 		if (Array.isArray(name)) {
 			const [main, vice] = name;
-			// 主将已有选势力规则时优先沿用；否则保留主将原势力，并合并副将的可选势力。
-			if (vice && get.selectGroup(main, true) === "default" && get.selectGroup(vice, true) === "double") {
-				if (type === true) {
-					return "double";
+			// 主副将均可选势力时合并候选项；主将固定登场势力及神势力规则暂沿用原逻辑。
+			if (vice && get.selectGroup(vice, true) === "double") {
+				const mainType = get.selectGroup(main, true),
+					mainGroups = get.selectGroup(main),
+					viceGroups = get.selectGroup(vice);
+				if (mainType === "default" || (mainType === "double" && mainGroups.length > 1 && viceGroups.length > 1)) {
+					if (type === true) {
+						return "double";
+					}
+					return [...new Set([...mainGroups, ...viceGroups].filter(Boolean))];
 				}
-				return [...new Set([...get.selectGroup(main), ...get.selectGroup(vice)].filter(Boolean))];
 			}
 			return get.selectGroup(main, type);
 		}
