@@ -689,8 +689,8 @@ const skills = {
 					if ((!get.tag(card, "damage") && card.name !== "damage") || player.hasSkillTag("jueqing", false, target) || get.attitude(target, player) > 0) {
 						return;
 					}
-					const usedCards = card.cards ?? [card];
-					const handCount = player.getCards("h").filter(current => !usedCards.includes(current)).length;
+					const usedCards = get.autoViewAs(card).cards;
+					const handCount = player.countCards("h", current => !usedCards.includes(current));
 					const hp = player.getHp();
 					if (handCount === hp || hp <= 0) {
 						return;
