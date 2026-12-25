@@ -3,7 +3,7 @@ const characters = {
 		sex: "male",
 		group: "qun",
 		hp: 4,
-		skills: ["yinfeng", "longxiao", "juechou"],
+		skills: ["yinfeng", "longxiao", "juechou", "mashu"],
 	},
 	yudu: {
 		sex: "male",
