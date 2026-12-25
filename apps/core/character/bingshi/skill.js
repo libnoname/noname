@@ -228,7 +228,7 @@ const skills = {
 				logAudio: () => ["potcuifeng3.mp3", "potcuifeng4.mp3"],
 				trigger: { global: "damageBegin1" },
 				filter(event, player) {
-					return event.card?.storage?.potcuifeng && game.hasPlayer(current => current.hasHistory("respond", evt => evt.card.name == "sha"));
+					return event.card?.storage?.potcuifeng && game.hasPlayer2(current => current.hasHistory("respond", evt => evt.card.name == "sha"));
 				},
 				forced: true,
 				async content(event, trigger, player) {

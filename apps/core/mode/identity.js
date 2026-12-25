@@ -3060,7 +3060,8 @@ export default {
 			 * @returns { void }
 			 */
 			$dieAfter() {
-				if (_status.video) {
+				// 死亡动画和断线重连都会走到这里，未公开的身份不能显示在阵亡标记上。
+				if (_status.video || !this.identityShown) {
 					return;
 				}
 				if (!this.node.dieidentity) {
@@ -3155,11 +3156,12 @@ export default {
 			 * @returns { void }
 			 */
 			dieAfter(source) {
-				if (!this.identityShown) {
+				if (!this.identityShown && !this.storage.pszhaoluan_pending) {
 					game.broadcastAll(
 						(player, identity, identity2) => {
 							player.setIdentity(player.identity);
 							player.identityShown = true;
+							player.$dieAfter();
 							player.node.identity.classList.remove("guessing");
 							if (identity) {
 								player.node.identity.firstChild.innerHTML = get.translation(`${identity}_bg`);

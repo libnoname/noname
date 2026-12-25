@@ -15260,7 +15260,7 @@ const skills = {
 			const card = cards[0];
 			const target = targets[0];
 
-			switch (type) {
+			switch (get.type(card)) {
 				case "basic":
 				case "trick":
 					await player.give(card, target, "give");

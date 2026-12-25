@@ -9154,37 +9154,28 @@ const skills = {
 					return event.card.storage?.twhantian;
 				},
 				async content(event, trigger, player) {
-					trigger.set("chooseToShow", async (event2, player2, target2) => {
-						const showPosition2 = event2.showPosition === void 0 ? "h" : event2.showPosition;
-						const filterShow = card => {
-							const cardFilter = function (card3, player3) {
-								return (
-									player3.getHistory("gain", evt => {
-										return evt.cards.includes(card3);
-									}).length > 0
-								);
-							};
-							if (target2.countCards("h", card2 => cardFilter(card2, target2))) {
-								return cardFilter(card, target2);
-							} else {
-								return true;
-							}
-						};
-						let result3;
-						if (target2.countCards(showPosition2) === 1) {
-							result3 = { bool: true, cards: target2.getCards(showPosition2) };
-						} else {
-							result3 = await target2
-								.chooseCard(true, showPosition2, "请选择【火攻】要展示的牌", filterShow)
-								.set("ai", card => {
-									if (_status.event.getRand() < 0.5) {
-										return Math.random();
-									}
-									return get.value(card);
-								})
-								.forResult();
+					trigger.set("chooseToShow", async (event, player, target) => {
+						const position = event.showPosition ?? "h";
+						const cards = target.getCards(position);
+						if (cards.length === 1) {
+							return { bool: true, cards };
 						}
-						return result3;
+						const gained = cards.filter(card => target.hasHistory("gain", evt => evt.cards.includes(card)));
+						return target
+							.chooseCard({
+								forced: true,
+								position,
+								prompt: "请选择【火攻】要展示的牌",
+								filterCard(card) {
+									const { gained } = get.event();
+									return !gained.length || gained.includes(card);
+								},
+								ai(card) {
+									return get.event().getRand() < 0.5 ? Math.random() : get.value(card);
+								},
+							})
+							.set("gained", gained)
+							.forResult();
 					});
 				},
 			},
@@ -30214,12 +30205,12 @@ const skills = {
 				[link] = result.links;
 				if (link === 0) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项一");
-					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, target, player)));
+					gains = list.flatMap(([cards2, target]) => cards2.filter(card => lib.filter.canBeGained(card, player, target)));
 				} else if (link === 1 && result?.targets?.length) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, player, target));
 				}
 			} else if (game.hasPlayer(target => target !== player)) {
 				const targets2 = game.filterPlayer(target => target !== player);
@@ -30237,13 +30228,13 @@ const skills = {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => lib.filter.canBeGained(card, player, target));
 				}
 			}
 			if (gains.length) {
 				if (link == 0) {
-					for (const [target, cards] of list) {
-						const cardsx = cards.filter(card => lib.filter.canBeGained(card, target, player));
+					for (const [cards, target] of list) {
+						const cardsx = cards.filter(card => lib.filter.canBeGained(card, player, target));
 						if (cardsx.length) {
 							target.$give(cardsx, player);
 						}

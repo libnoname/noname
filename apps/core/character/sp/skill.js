@@ -1305,7 +1305,14 @@ const skills = {
 				play(player, gid, data, board, false);
 			} else if (event.isOnline()) {
 				event.player.send(play, event.player, gid, data, board, false);
-				event.player.wait();
+				// wait 同步设定超时并预留回传时间，仅为本次评鉴延长等待。
+				const timeout = lib.configOL.choose_timeout;
+				try {
+					lib.configOL.choose_timeout = String(Math.max(Number(timeout), data.timeLimit));
+					event.player.wait();
+				} finally {
+					lib.configOL.choose_timeout = timeout;
+				}
 				game.pause();
 			} else {
 				play(player, gid, data, board, true);
@@ -14229,8 +14236,7 @@ const skills = {
 					if (!result || !result.bool) {
 						return;
 					}
-					let hs = result.moved[0].reverse();
-					player.sortHandcardOL(hs);
+					player.sortHandcardOL(result.moved[0]);
 				},
 				ai: {
 					order: 10,

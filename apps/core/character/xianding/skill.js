@@ -324,7 +324,7 @@ const skills = {
 			const { cards, targets } = event;
 			await game.asyncDraw(targets.sortBySeat(), cards.length);
 			player.addTempSkill(event.name + "_effect", { player: "phaseBegin" });
-			player.setStorage(event.name + "_effect", targets, true);
+			player.markAuto(event.name + "_effect", targets);
 		},
 		ai: {
 			order: 13,
@@ -380,7 +380,7 @@ const skills = {
 						await player.discard({ cards: result.cards });
 						player.logSkill(event.name, targets);
 						await game.asyncDraw(targets, result.cards.length);
-						player.setStorage(event.name, targets, true);
+						player.markAuto(event.name, targets);
 					}
 				},
 			},
@@ -1113,7 +1113,7 @@ const skills = {
 		trigger: { player: "damageEnd" },
 		prompt2: "摸三张牌并弃置其中的【杀】",
 		async content(event, trigger, player) {
-			const { cards } = await player.draw(3).forResult();
+			const { cards = [] } = await player.draw(3).forResult();
 			const sha = cards.filter(card => get.name(card, player) === "sha");
 			if (sha.length) {
 				player.discard(sha);
@@ -1135,7 +1135,7 @@ const skills = {
 							selectCard: 1,
 							logSkill: "dcsbzaoji",
 							target: trigger.player,
-							filterCard(card) {
+							filterCard(card, player) {
 								return get.name(card, player) === "sha";
 							},
 							ai(card) {
@@ -6415,6 +6415,7 @@ const skills = {
 			}
 			await player.recoverTo(1);
 			player.addTempSkill([`${event.name}_effect`, `${event.name}_clear1`], { player: "dieAfter" });
+			player.setStorage(`${event.name}_clear1`, trigger.getParent("phase", true));
 			player.removeSkill(`${event.name}_clear2`);
 			const toAdd = [];
 			game.checkAllGlobalHistory("everything", evt => {
@@ -6472,14 +6473,17 @@ const skills = {
 			},
 			clear1: {
 				charlotte: true,
+				onremove: true,
 				trigger: {
 					player: "phaseBegin",
 				},
 				silent: true,
+				filter(event, player) {
+					return event !== player.storage.dcmingding_clear1;
+				},
 				async content(event, trigger, player) {
 					player.removeSkill(event.name);
-					player.addTempSkill("dcmingding_die", { player: "dieAfter" });
-					player.addSkill("dcmingding_clear2");
+					player.addTempSkill(["dcmingding_die", "dcmingding_clear2"], { player: "dieAfter" });
 				},
 			},
 			clear2: {
@@ -45089,9 +45093,12 @@ const skills = {
 						return;
 					}
 					player.popup("杯具");
+					const choose = event.getParent();
 					delete event.result;
-					if (!event.getParent().lvli_damage) {
-						event.getParent().goto(0);
+					if (choose.lvli_damage) {
+						choose.result = { bool: false };
+					} else {
+						choose.result.cancel = true;
 					}
 					game.broadcastAll(
 						str => {

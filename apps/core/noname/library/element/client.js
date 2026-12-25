@@ -71,7 +71,13 @@ export class Client {
 	 * @type {boolean | undefined}
 	 */
 	inited;
+	/** @type {number | undefined} */
+	initTimeout;
 	close() {
+		if (this.closed) {
+			return this;
+		}
+		clearTimeout(this.initTimeout);
 		lib.node.clients.remove(this);
 		lib.node.observing.remove(this);
 		if (ui.removeObserve && !lib.node.observing.length) {
