@@ -6417,7 +6417,7 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 	}
 	selectGroup(name, type) {
 		if (get.itemtype(name) == "player") {
-			name = [name.name || name.name1, name.name2];
+			name = [name.name1 || name.name, name.name2];
 		}
 		if (Array.isArray(name)) {
 			const [main, vice] = name;
