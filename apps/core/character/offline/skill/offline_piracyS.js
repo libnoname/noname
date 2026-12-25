@@ -2462,47 +2462,51 @@ const skills = {
 		},
 	},
 	pszhaoluan: {
-		group: ["pszhaoluan_die", "pszhaoluan_show", "pszhaoluan_check", "pszhaoluan_clear"],
-		settleDead(target) {
-			const source = target.storage.pszhaoluan_pending;
+		group: ["pszhaoluan_die", "pszhaoluan_show", "pszhaoluan_clear"],
+		canShowDead(target) {
+			return !target.identityShown && !!target.storage.pszhaoluan_pending;
+		},
+		showIdentity(target) {
+			const pending = target.storage.pszhaoluan_pending;
 			delete target.storage.pszhaoluan_pending;
-			if (target.dieAfter) {
-				target.dieAfter();
+			if (!target.identityShown) {
+				game.addVideo("showIdentity", target, target.identity);
+				game.broadcastAll(current => {
+					current.showIdentity();
+					if (current.isDead()) {
+						current.$dieAfter();
+					}
+				}, target);
+				const shownName = get.translation(target.special_identity || `${target.identity}2`);
+				game.log(target, "展示了", `#g${shownName}`, "的身份牌");
 			}
-			if (target.dieAfter2) {
-				target.dieAfter2(get.itemtype(source) == "player" ? source : undefined);
+			if (pending && !pending.noDieAfter2) {
+				target.dieAfter2(pending.source);
 			}
 		},
 		onremove(player) {
-			if (get.mode() !== "identity" || _status.over) {
+			if (get.mode() !== "identity" || _status.over || game.hasPlayer(current => current !== player && current.isIn() && current.hasSkill("pszhaoluan"))) {
 				return;
 			}
 			for (const current of game.dead.slice()) {
 				if (current.storage.pszhaoluan_pending) {
-					lib.skill.pszhaoluan.settleDead(current);
+					lib.skill.pszhaoluan.showIdentity(current);
 				}
 			}
 		},
 		subSkill: {
 			die: {
 				mode: ["identity"],
-				trigger: { global: "dieBefore" },
+				trigger: { global: "dieBegin" },
 				forced: true,
-				forceDie: true,
-				priority: Infinity,
-				filter(event) {
-					return (
-						get.mode() === "identity" &&
-						!event.reserveOut &&
-						game.hasPlayer(current => {
-							return current !== event.player && current.isIn() && current.hasSkill("pszhaoluan");
-						})
-					);
+				lastDo: true,
+				filter(event, player) {
+					return get.mode() === "identity" && player !== event.player && player.isIn() && !event.reserveOut && !event.noDieAfter && !event.player.storage.pszhaoluan_pending;
 				},
-				async content(event, trigger) {
-					game.addVideo("diex", trigger.player);
-					trigger.reserveOut = true;
-					trigger.player.storage.pszhaoluan_pending = trigger.source || true;
+				async content(event, trigger, player) {
+					// 〖无节〗只免除击杀奖惩，仍须延迟亮身份。
+					trigger.player.storage.pszhaoluan_pending = { source: trigger.source, noDieAfter2: trigger.noDieAfter2 };
+					trigger.noDieAfter2 = true;
 				},
 			},
 			show: {
@@ -2513,10 +2517,10 @@ const skills = {
 					if (get.mode() !== "identity" || !player.isIn() || !player.hasSkill("pszhaoluan")) {
 						return false;
 					}
-					return !_status.over && (!player.identityShown || game.dead.some(current => current.storage.pszhaoluan_pending));
+					return !_status.over && (!player.identityShown || game.dead.some(lib.skill.pszhaoluan.canShowDead));
 				},
 				async content(event, trigger, player) {
-					const list = game.dead.filter(current => current.storage.pszhaoluan_pending);
+					const list = game.dead.filter(lib.skill.pszhaoluan.canShowDead);
 					if (!player.identityShown) {
 						list.unshift(player);
 					}
@@ -2534,22 +2538,7 @@ const skills = {
 					}
 					const target = targetResult.targets[0];
 					const identity = identityPlayer.identity;
-					game.addVideo("showIdentity", identityPlayer, identityPlayer.identity);
-					if (identityPlayer.storage.pszhaoluan_pending) {
-						lib.skill.pszhaoluan.settleDead(identityPlayer);
-						game.broadcastAll(target2 => {
-							if (target2.$dieAfter) {
-								target2.$dieAfter();
-							}
-						}, identityPlayer);
-					} else {
-						game.broadcastAll(target2 => {
-							target2.showIdentity();
-						}, identityPlayer);
-						const shownIdentity = identityPlayer.special_identity || identity;
-						const shownName = identityPlayer.special_identity ? get.translation(shownIdentity) : get.translation(`${shownIdentity}2`);
-						game.log(identityPlayer, "展示了", `#g${shownName}`, "的身份牌");
-					}
+					lib.skill.pszhaoluan.showIdentity(identityPlayer);
 					if (identity === "zhong") {
 						const cards = target.getCards("hej");
 						if (cards.length) {
@@ -2560,48 +2549,17 @@ const skills = {
 					}
 				},
 			},
-			check: {
-				mode: ["identity"],
-				trigger: { global: "phaseAfter" },
-				forced: true,
-				forceDie: true,
-				priority: -1,
-				popup: false,
-				filter(event, player) {
-					return (
-						get.mode() === "identity" &&
-						!_status.over &&
-						player.hasSkill("pszhaoluan") &&
-						game.dead.some(current => current.storage.pszhaoluan_pending)
-					);
-				},
-				async content(event, trigger, player) {
-					if (!_status.over) {
-						game.checkResult();
-					}
-				},
-			},
 			clear: {
 				mode: ["identity"],
 				trigger: { player: "dieAfter" },
 				forced: true,
 				forceDie: true,
 				popup: false,
-				filter(event, player) {
-					return (
-						get.mode() === "identity" &&
-						!_status.over &&
-						event.player === player &&
-						game.dead.some(current => current.storage.pszhaoluan_pending) &&
-						!game.hasPlayer(current => current !== player && current.isIn() && current.hasSkill("pszhaoluan"))
-					);
+				filter() {
+					return get.mode() === "identity" && !_status.over && game.dead.some(current => current.storage.pszhaoluan_pending);
 				},
-				async content() {
-					for (const current of game.dead.slice()) {
-						if (current.storage.pszhaoluan_pending) {
-							lib.skill.pszhaoluan.settleDead(current);
-						}
-					}
+				async content(event, trigger, player) {
+					lib.skill.pszhaoluan.onremove(player);
 				},
 			},
 		},

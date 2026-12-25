@@ -33,10 +33,10 @@ export default async function preload({ lib, game }) {
 	};
 
 	game.exit = function () {
-		// iOS 不允许程序内退出应用，Capacitor 的 iOS 实现会以 "not implemented" 拒绝；
-		// 这里清掉模式信息后重载回主菜单，否则 reload 会自动进入当前模式。
+		// iOS 的 Capacitor 不支持退出，重载时直接显示模式选择界面。
 		if (platform === "ios") {
-			game.promises.saveConfig("mode").then(() => game.reload());
+			sessionStorage.setItem("noname_return_to_mode_select", "true");
+			game.reload();
 			return;
 		}
 		App.exitApp().catch(error => {

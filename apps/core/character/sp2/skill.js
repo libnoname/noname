@@ -143,10 +143,10 @@ const skills = {
 						let shouldBeChosen = 0;
 						for (const suit of hs.map(card => get.suit(card)).unique()) {
 							const cards = hs.filter(card => get.suit(card) === suit);
-							if (cards.length > 1 && cards.some(card => lib.filter.cardDiscardable(card, player, "starzhengting"))) {
+							if (cards.length > 1 && cards.some(card => lib.filter.cardDiscardable(card, current, "starzhengting"))) {
 								choose = true;
 							}
-							const stuck = cards.filter(card => !lib.filter.cardDiscardable(card, player, "starzhengting")).length;
+							const stuck = cards.filter(card => !lib.filter.cardDiscardable(card, current, "starzhengting")).length;
 							if (stuck) {
 								shouldBeChosen += cards.length - stuck;
 							} else {

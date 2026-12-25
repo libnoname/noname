@@ -43,39 +43,75 @@ const skills = {
 				player.line(targets);
 				const link = result.links[0];
 				for (const target of targets) {
-					target.addSkill(event.name + "_buff");
-					if (!target.storage.mbdingyi_buff) {
-						target.storage.mbdingyi_buff = [0, 0, 0, 0];
-					}
-					const storage = target.storage.mbdingyi_buff;
-					switch (link) {
-						case "draw":
-							storage[0]++;
-							break;
-						case "maxhand":
-							storage[1] += 2;
-							break;
-						case "attack":
-							storage[2]++;
-							break;
-						case "dying":
-							storage[3]++;
-							break;
-						default:
-							break;
-					}
-					target.setStorage(event.name + "_buff", storage, true);
+					lib.skill.mbdingyi.addEffect(player, target, link);
 				}
+			}
+		},
+		addEffect(source, target, effect) {
+			const effects = target.getStorage("_mbdingyi_effects");
+			effects.push({ source, effect });
+			lib.skill.mbdingyi.setEffects(target, effects);
+		},
+		/**
+		 * 撤销指定角色授予的效果，保留其他来源。
+		 * @param {Player} source 授予者
+		 * @param {boolean} [onlyDouble] 出牌阶段开始时仅撤销翻倍
+		 * @returns {void}
+		 */
+		clearEffects(source, onlyDouble = false) {
+			for (const target of game.players.concat(game.dead)) {
+				const effects = target.getStorage("_mbdingyi_effects");
+				const remaining = effects.filter(info => info.source !== source || (onlyDouble && info.effect !== "double"));
+				if (remaining.length !== effects.length) {
+					lib.skill.mbdingyi.setEffects(target, remaining);
+				}
+			}
+			if (source.hasSkill("mbfubi_clear")) {
+				source.removeSkill("mbfubi_clear");
+			}
+		},
+		/**
+		 * 按授予顺序重算标记，翻倍只作用于当时已有且仍然有效的加成。
+		 * @param {Player} target 受益者
+		 * @param {{ source: Player, effect: string }[]} effects 仍然有效的授予记录
+		 * @returns {void}
+		 */
+		setEffects(target, effects) {
+			const storage = [0, 0, 0, 0];
+			for (const { effect } of effects) {
+				if (effect === "double") {
+					for (let i = 0; i < storage.length; ++i) {
+						storage[i] *= 2;
+					}
+				} else {
+					const index = ["draw", "maxhand", "attack", "dying"].indexOf(effect);
+					storage[index] += effect === "maxhand" ? 2 : 1;
+				}
+			}
+			if (!storage.some(Boolean)) {
+				target.removeSkill("mbdingyi_buff");
+				return;
+			}
+			target.addSkill("mbdingyi_buff");
+			target.storage._mbdingyi_effects = effects;
+			target.setStorage("mbdingyi_buff", storage, true);
+		},
+		restoreEffects(player) {
+			// 〖音洄〗学会或失去〖定仪〗时会清空同名前缀的存储，受益记录须独立保留。
+			if (player.storage._mbdingyi_effects && !player.storage.mbdingyi_buff) {
+				lib.skill.mbdingyi.setEffects(player, player.storage._mbdingyi_effects);
 			}
 		},
 		init(player) {
 			player.addSkill("mbdingyi_die");
+			lib.skill.mbdingyi.restoreEffects(player);
 		},
 		onremove(player) {
 			if (!player.hasSkill("mbdingyi", null, false, false) && !player.hasSkill("mbfubi", null, false, false)) {
 				player.removeSkill("mbdingyi_die");
-				game.countPlayer(current => current.removeSkill("mbdingyi_buff"));
+				lib.skill.mbdingyi.clearEffects(player);
 			}
+			lib.skill.mbdingyi.restoreEffects(player);
 		},
 		subSkill: {
 			die: {
@@ -84,7 +120,7 @@ const skills = {
 				trigger: { player: "die" },
 				forceDie: true,
 				async content(event, trigger, player) {
-					game.countPlayer(current => current.removeSkill("mbdingyi_buff"));
+					lib.skill.mbdingyi.clearEffects(player);
 				},
 			},
 			buff: {
@@ -95,7 +131,7 @@ const skills = {
 						player.storage[skill] = [0, 0, 0, 0];
 					}
 				},
-				onremove: true,
+				onremove: ["mbdingyi_buff", "_mbdingyi_effects"],
 				intro: {
 					markcount: () => 0,
 					content(storage, player) {
@@ -190,8 +226,6 @@ const skills = {
 				await target.gain({ cards: [card], animate: "gain2" });
 			}
 			target.removeSkill("mbdingyi_buff");
-			//删标记也要顺便删三技能的记录
-			player.unmarkAuto(event.name + "_clear", [target]);
 		},
 		ai: { combo: ["mbdingyi", "mbfubi"] },
 	},
@@ -204,10 +238,7 @@ const skills = {
 			player.addSkill("mbdingyi_die");
 		},
 		onremove(player) {
-			if (!player.hasSkill("mbdingyi", null, false, false) && !player.hasSkill("mbfubi", null, false, false)) {
-				player.removeSkill("mbdingyi_die");
-				game.countPlayer(current => current.removeSkill("mbdingyi_buff"));
-			}
+			lib.skill.mbdingyi.onremove(player);
 		},
 		async content(event, trigger, player) {
 			const { target } = event;
@@ -264,31 +295,10 @@ const skills = {
 				.forResult();
 			if (result?.bool && result.links?.length) {
 				const link = result.links[0];
-				target.addSkill("mbdingyi_buff");
-				switch (link) {
-					case "draw":
-						storage[0]++;
-						break;
-					case "maxhand":
-						storage[1] += 2;
-						break;
-					case "attack":
-						storage[2]++;
-						break;
-					case "dying":
-						storage[3]++;
-						break;
-					default:
-						storage[0] *= 2;
-						storage[1] *= 2;
-						storage[2] *= 2;
-						storage[3] *= 2;
-				}
-				target.setStorage("mbdingyi_buff", storage, true);
+				lib.skill.mbdingyi.addEffect(player, target, link);
 				if (link == "double") {
 					game.log(player, "令", target, "的“定仪”效果翻倍");
 					player.addSkill(event.name + "_clear");
-					player.markAuto(event.name + "_clear", [target]);
 				}
 			}
 		},
@@ -305,22 +315,8 @@ const skills = {
 				silent: true,
 				popup: false,
 				trigger: { player: "phaseUseBegin" },
-				onremove: true,
 				async content(event, trigger, player) {
-					const targets = player.getStorage(event.name);
-					for (const target of targets) {
-						const storage = target.storage.mbdingyi_buff ?? [0, 0, 0, 0];
-						if (storage.some(i => i > 1)) {
-							for (let i = 0; i < 4; i++) {
-								if (storage[i] > 1) {
-									const num = Math.ceil(storage[i] / 2);
-									storage[i] -= num;
-								}
-							}
-							target.setStorage("mbdingyi_buff", storage, true);
-						}
-					}
-					player.removeSkill(event.name);
+					lib.skill.mbdingyi.clearEffects(player, true);
 				},
 			},
 		},
