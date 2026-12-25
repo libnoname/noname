@@ -1066,7 +1066,6 @@ const skills = {
 				alllist.removeArray([current.name, current.name1, current.name2]);
 			});
 			const characters = alllist.filter(name => get.characterSurname(name).some(j => j[0] == "曹") && get.character(name, 1) == "wei").randomGets(num);
-			// 原生 skill 按钮支持 [技能, 武将]，保留技能 ID 作为 link，并显示对应武将立绘。
 			const list = characters.flatMap(name => get.character(name).skills.map(skill => [skill, name]));
 			const skills = list.map(([skill]) => skill);
 			if (!characters.length || !skills.length) {
