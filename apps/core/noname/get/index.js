@@ -6417,7 +6417,23 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 	}
 	selectGroup(name, type) {
 		if (get.itemtype(name) == "player") {
-			name = name.name || name.name1;
+			name = [name.name1 || name.name, name.name2];
+		}
+		if (Array.isArray(name)) {
+			const [main, vice] = name;
+			// 主副将均可选势力时合并候选项；主将固定登场势力及神势力规则暂沿用原逻辑。
+			if (vice && get.selectGroup(vice, true) === "double") {
+				const mainType = get.selectGroup(main, true),
+					mainGroups = get.selectGroup(main),
+					viceGroups = get.selectGroup(vice);
+				if (mainType === "default" || (mainType === "double" && mainGroups.length > 1 && viceGroups.length > 1)) {
+					if (type === true) {
+						return "double";
+					}
+					return [...new Set([...mainGroups, ...viceGroups].filter(Boolean))];
+				}
+			}
+			return get.selectGroup(main, type);
 		}
 		const info = get.character(name);
 		if (info.skills?.length) {

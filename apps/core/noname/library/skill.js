@@ -1437,13 +1437,16 @@ export default {
 		priority: 25,
 		charlotte: true,
 		filter: function (event, player) {
-			const groups = get.selectGroup(player.name1),
-				type = get.selectGroup(player.name1, true);
-			return get.mode() != "guozhan" && groups.length > 0 && type == "double" && !player._groupChosen;
+			if (get.mode() == "guozhan" || player._groupChosen) {
+				return false;
+			}
+			const groups = get.selectGroup(player),
+				type = get.selectGroup(player, true);
+			return groups.length > 0 && type == "double";
 		},
 		async content(event, trigger, player) {
-			const groups = get.selectGroup(player.name1),
-				type = get.selectGroup(player.name1, true);
+			const groups = get.selectGroup(player),
+				type = get.selectGroup(player, true);
 			player._groupChosen = type;
 			const result = await player
 				.chooseButton(["请选择你的势力", [groups.map(group => ["", "", `group_${group}`]), "vcard"]], true)
