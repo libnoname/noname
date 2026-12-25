@@ -689,8 +689,6 @@ const skills = {
 					if ((!get.tag(card, "damage") && card.name !== "damage") || player.hasSkillTag("jueqing", false, target) || get.attitude(target, player) > 0) {
 						return;
 					}
-					// 砥守惩罚的是伤害来源，而非荀彧获得的卖血收益。
-					// 预估牌使用后的手牌数，装备区的实体牌不计入。
 					const usedCards = card.cards ?? [card];
 					const handCount = player.getCards("h").filter(current => !usedCards.includes(current)).length;
 					const hp = player.getHp();
