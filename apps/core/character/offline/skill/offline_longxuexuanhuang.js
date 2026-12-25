@@ -1077,7 +1077,36 @@ const skills = {
 				skills.length > num
 					? await player
 							.chooseButton({
-								createDialog: [`潜龙：获得其中任意${num}个技能（长按或右键查看技能说明）`, [list, "skill"]],
+								createDialog: [
+									`潜龙：获得其中任意${num}个技能`,
+									[list, "skill"],
+									[
+										dialog => {
+											// 在实际创建对话框的客户端读取设置，联机时不依赖房主的配置。
+											const methods = [];
+											if (lib.config.touchscreen) {
+												if (lib.config.longpress_info) {
+													methods.push("长按");
+												}
+											} else {
+												if (lib.config.right_info) {
+													methods.push("右键");
+												}
+												if (lib.config.hover_all && !lib.device) {
+													methods.push("悬停");
+												}
+											}
+											if (methods.length) {
+												dialog.addText(`${methods.join("或")}查看技能说明`);
+											} else {
+												for (const skill of new Set(dialog.buttons.map(button => button.link))) {
+													dialog.addText(`【${get.translation(skill)}】${get.skillInfoTranslation(skill, null, false) || "暂无技能说明"}`, false);
+												}
+											}
+										},
+										"handle",
+									],
+								],
 								selectButton: num,
 								forced: true,
 								ai(button) {
