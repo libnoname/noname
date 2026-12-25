@@ -111,15 +111,14 @@ const skills = {
 					playerEnabled(card, player, target) {
 						if (!card.storage?.mbjiaozhao_use) return;
 						if (player == target) return false;
-						const event = get.event();
-						const targets = get.event().mbjiaozhao_use;
-						if (targets.includes(target)) {
+						const targets = get.event().event.mbjiaozhao_use;
+						if (targets?.includes(target)) {
 							return false;
 						}
 					},
 				},
 				ai: {
-					order: 5,
+					order: 8,
 					result: { player: 1 },
 				},
 			},
