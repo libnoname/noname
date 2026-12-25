@@ -6421,9 +6421,14 @@ else if (entry[1] !== void 0) stringifying[key] = JSON.stringify(entry[1]);*/
 		}
 		if (Array.isArray(name)) {
 			const [main, vice] = name;
-			// 主将已有选势力规则时优先沿用；否则显式双势力副将也可选择。
-			const selected = vice && get.selectGroup(main, true) === "default" && get.selectGroup(vice, true) === "double" ? vice : main;
-			return get.selectGroup(selected, type);
+			// 主将已有选势力规则时优先沿用；否则保留主将原势力，并合并副将的可选势力。
+			if (vice && get.selectGroup(main, true) === "default" && get.selectGroup(vice, true) === "double") {
+				if (type === true) {
+					return "double";
+				}
+				return [...new Set([...get.selectGroup(main), ...get.selectGroup(vice)].filter(Boolean))];
+			}
+			return get.selectGroup(main, type);
 		}
 		const info = get.character(name);
 		if (info.skills?.length) {
