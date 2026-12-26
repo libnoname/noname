@@ -111,7 +111,7 @@ const skills = {
 					playerEnabled(card, player, target) {
 						if (!card.storage?.mbjiaozhao_use) return;
 						if (player == target) return false;
-						const targets = get.event().event.mbjiaozhao_use;
+						const targets = get.event().mbjiaozhao_use;
 						if (targets?.includes(target)) {
 							return false;
 						}
