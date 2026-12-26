@@ -3,7 +3,7 @@ const characters = {
 		sex: "male",
 		group: "qun",
 		hp: 4,
-		skills: ["yinfeng", "longxiao", "juechou"],
+		skills: ["yinfeng", "longxiao", "juechou", "mashu"],
 	},
 	yudu: {
 		sex: "male",
@@ -84,7 +84,7 @@ const characters = {
 	yj_sb_guojia: {
 		sex: "male",
 		group: "wei",
-		hp: 4,
+		hp: 3,
 		skills: ["xianmou", "lunshi"],
 	},
 	xunyuxunyou: {

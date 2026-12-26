@@ -189,7 +189,7 @@ window.noname_character_replace = {
 	lvlingqi: ["lvlingqi", "std_lvlingqi", "shinin_lvlingqi", "ol_lvlingqi"],
 	lvmeng: ["lvmeng", "re_lvmeng", "sb_lvmeng", "sp_lvmeng", "ns_lvmeng", "she_lvmeng", "sxrm_lvmeng", "dc_sb_lvmeng", "haoxue_lvmeng"],
 	machao: ["machao", "re_machao", "sp_machao", "dc_sp_machao", "one_dc_sp_machao", "two_dc_sp_machao", "v_machao", "sb_machao", "jsrg_machao", "ps_machao", "old_machao"],
-	madai: ["old_madai", "ol_madai", "re_madai", "tw_madai", "madai"],
+	madai: ["old_madai", "ol_madai", "re_madai", "tw_madai", "madai", "yj_madai"],
 	majun: ["majun", "yj_majun", "std_majun", "cx_majun", "qq_majun"],
 	maliang: ["ol_maliang", "maliang", "re_maliang", "tw_maliang", "std_maliang", "old_maliang"],
 	mamidi: ["mamidi", "xin_mamidi"],

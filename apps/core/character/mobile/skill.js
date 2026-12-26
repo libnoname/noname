@@ -78,7 +78,7 @@ const skills = {
 					const storage = player.storage.mbjiaozhao_use;
 					if (cards.length && storage?.length) {
 						return {
-							name: storage[1].name, 
+							name: storage[1].name,
 							nature: storage[1].nature,
 							storage: { mbjiaozhao_use: true },
 						};
@@ -111,15 +111,14 @@ const skills = {
 					playerEnabled(card, player, target) {
 						if (!card.storage?.mbjiaozhao_use) return;
 						if (player == target) return false;
-						const event = get.event();
 						const targets = get.event().mbjiaozhao_use;
-						if (targets.includes(target)) {
+						if (targets?.includes(target)) {
 							return false;
 						}
 					},
 				},
 				ai: {
-					order: 5,
+					order: 8,
 					result: { player: 1 },
 				},
 			},
@@ -241,7 +240,7 @@ const skills = {
 								prompt: get.prompt("mbweiqing"),
 								prompt2: "翻面且本回合使用梅花牌无距离与次数限制",
 								ai: () => get.event().goon,
-								goon: (player.countCards("hs", card => card.name == "sha" && get.suit(card) == "club" && player.getUseValue(card, false, false) > 0) >= 2) || player.isTurnedOver(),
+								goon: player.countCards("hs", card => card.name == "sha" && get.suit(card) == "club" && player.getUseValue(card, false, false) > 0) >= 2 || player.isTurnedOver(),
 							})
 							.forResult();
 						if (result?.bool) {
@@ -251,6 +250,10 @@ const skills = {
 					},
 				};
 			},
+		},
+		ai: {
+			order: 13,
+			result: { player: 1 },
 		},
 		group: "mbweiqing_draw",
 		subSkill: {
