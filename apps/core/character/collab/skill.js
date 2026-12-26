@@ -1095,6 +1095,15 @@ const skills = {
 											continue;
 										}
 										node.querySelectorAll(":scope > .oljuhun-label").forEach(label => label.remove());
+										for (const label of node.querySelectorAll(":scope > .tempname, :scope > .temp-name")) {
+											const name = label.tempname ?? label.textContent.trim();
+											if (name === "oljuhun_poker" || name === get.translation("oljuhun_poker")) {
+												label.remove();
+												if (node._tempName === label) {
+													delete node._tempName;
+												}
+											}
+										}
 										node.classList.remove("oljuhun");
 										delete node.dataset.pokerSuit;
 										delete node.dataset.pokerSource;
