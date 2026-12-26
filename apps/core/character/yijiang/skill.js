@@ -9285,7 +9285,7 @@ const skills = {
 				event.target = target;
 				result = await target
 					.judge(card => {
-						if (target.isDamaged()) {
+						if (target.isHealthy()) {
 							if (get.color(card) == "red") {
 								return -1;
 							}
