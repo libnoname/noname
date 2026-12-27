@@ -32,13 +32,27 @@ const skills = {
 		async content(event, trigger, player) {
 			const targets = game.filterPlayer(target => player.inRange(target));
 			player.line(targets);
-			const resultMap = await game.chooseAnyOL(targets, get.info("potnigu").chooseToGive, [player]).forResult();
+			const resultMap = await game.chooseAnyOL(targets, get.info(event.name).chooseToGive, [player]).forResult();
 			for (const target of targets.sortBySeat()) {
 				const result = resultMap.get(target);
 				if (result?.bool) {
 					await target.give(result.cards, player);
 				}
 			}
+		},
+		chooseToGive(player, source, eventId) {
+			const next = player.chooseCard({
+				prompt: `逆固：是否交给${get.translation(source)}一张牌`,
+				position: "he",
+				ai(card) {
+					const { sourcex, player } = get.event();
+					return get.attitude(player, sourcex) > 0 ? sourcex.getUseValue(card) : 0;
+				},
+			});
+			next.set("sourcex", source);
+			next.set("id", eventId);
+			next.set("_global_waiting", true);
+			return next;
 		},
 		ai: {
 			order: 7,
