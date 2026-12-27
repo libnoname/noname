@@ -5,6 +5,7 @@ const characters = {
 		hp: 3,
 		skills: ["rezuilun", "refuyin"],
 		names: "诸葛|瞻",
+		clans: ["琅琊诸葛氏"],
 	},
 	mb_guohuanghou: {
 		sex: "female",
