@@ -5,8 +5,9 @@ const skills = {
 	//马岱
 	yinfeng: {
 		audio: 4,
-		logAudio: (event, player, name) => (name == "damageBegin1" ? 2 : ["yinfeng3.mp3", "yinfeng4.mp3"]),
+		logAudio: index => (typeof index == "number" ? `yinfeng${index}.mp3` : 2),
 		forced: true,
+		direct: true,
 		trigger: {
 			player: "damageBegin3",
 			source: "damageBegin1",
@@ -52,6 +53,7 @@ const skills = {
 				: { control: "选项一" };
 			if (typeof result?.control == "string") {
 				const control = result.control;
+				player.logSkill(event.name, control == "选项一" ? [trigger.source, trigger.player] : [trigger.player], null, null, [control == "选项一" ? get.rand(1, 2) : get.rand(3, 4)]);
 				if (control == "选项一") {
 					if (trigger.source?.isIn()) {
 						trigger.source.addTempSkill(event.name + "_effect");
