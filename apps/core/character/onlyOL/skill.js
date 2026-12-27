@@ -756,7 +756,9 @@ const skills = {
 			}
 			return lib.filter.cardDiscardable(card, player, "olsbzuifeng");
 		},
-		filterTarget: () => true,
+		filterTarget(card, player, target) {
+			return target.hasCards("h");
+		},
 		filter(event, player) {
 			return player.hasCard(card => player.countCards("h", card2 => get.suit(card) === get.suit(card2)) === 1 && lib.filter.cardDiscardable(card, player, "olsbzuifeng"), "h");
 		},
