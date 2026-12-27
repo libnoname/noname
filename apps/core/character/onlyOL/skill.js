@@ -282,10 +282,10 @@ const skills = {
 					}
 					const [left, right, left2, right2] = get.info("saodi").getTargets(player, target);
 					if (target == left2) {
-						choices.push("↖顺时针");
+						choices.push("↺逆时针");
 					}
 					if (target == right2) {
-						choices.push("逆时针↗");
+						choices.push("↻顺时针");
 					}
 					choices.push("cancel2");
 					const str = get.translation(target);
@@ -293,7 +293,7 @@ const skills = {
 						.chooseControl({
 							controls: choices,
 							prompt: get.prompt(skill, target),
-							prompt2: `将${get.translation(card)}移动至你的装备区（替换原装备），获得${str}和${str}与你之间角色各随机一张牌`,
+							prompt2: `从${str}出发，按所选方向将${get.translation(card)}移动至你的装备区（替换原装备），获得${str}和${str}与你之间角色各随机一张牌`,
 							ai() {
 								const evt = get.event();
 								const { player, target } = evt;
@@ -324,20 +324,20 @@ const skills = {
 										return Math.max(eff_left, eff_right);
 									}
 									if (eff_left > Math.max(0, eff_right)) {
-										return "↖顺时针";
+										return "↺逆时针";
 									}
 									if (eff_right > Math.max(0, eff_left)) {
-										return "逆时针↗";
+										return "↻顺时针";
 									}
 									return "cancel2";
 								} else if (left3) {
 									if (bool) {
-										return eff_left > 0 ? "↖顺时针" : "cancel2";
+										return eff_left > 0 ? "↺逆时针" : "cancel2";
 									}
 									return eff_left;
 								} else if (right3) {
 									if (bool) {
-										return eff_right > 0 ? "逆时针↗" : "cancel2";
+										return eff_right > 0 ? "↻顺时针" : "cancel2";
 									}
 									return eff_right;
 								} else {
@@ -352,7 +352,7 @@ const skills = {
 					}
 					const targets = [target];
 					game.log(player, "选择了", "#g" + control);
-					if (control == "逆时针↗") {
+					if (control == "↻顺时针") {
 						let current = target.getPrevious();
 						while (current != player && current) {
 							if (current.countGainableCards(player, "he")) {
