@@ -204,6 +204,7 @@ const skills = {
 			check(button) {
 				const player = get.player();
 				const card = button.link;
+				if (get.position(card) === "x") return 0;
 				return player.getUseValue({
 					name: get.name(card),
 					nature: get.nature(card),
