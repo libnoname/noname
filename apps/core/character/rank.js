@@ -1240,6 +1240,7 @@ window.noname_character_rank = {
 	b: [
 		"wangai",
 		"re_zhoufei",
+		"re_zhugezhan",
 		"re_yanyan",
 		"mb_gaoxiang",
 		"mb_cuimao",
@@ -3448,6 +3449,7 @@ window.noname_character_rank = {
 			"wangai",
 			"ol_quancong",
 			"re_zhoufei",
+			"re_zhugezhan",
 			"re_yanyan",
 			"mb_gaoxiang",
 			"mb_cuimao",

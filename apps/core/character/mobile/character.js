@@ -1,4 +1,11 @@
 const characters = {
+	re_zhugezhan: {
+		sex: "male",
+		group: "shu",
+		hp: 3,
+		skills: ["rezuilun", "refuyin"],
+		names: "诸葛|瞻",
+	},
 	mb_guohuanghou: {
 		sex: "female",
 		group: "wei",
