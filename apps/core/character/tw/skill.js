@@ -2,6 +2,103 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//孙綝 用一摸一肘一神将
+	twnigu: {
+		audio: "potnigu",
+		enable: "phaseUse",
+		usable: 1,
+		filter(event, player) {
+			return player.hasDiscardableCards(player, "he");
+		},
+		complexCard: true,
+		filterCard(card, player) {
+			if (ui.selected.cards?.some(cardx => get.suit(cardx) == get.suit(card))) {
+				return false;
+			}
+			return lib.filter.cardDiscardable(card, player);
+		},
+		position: "he",
+		check(card) {
+			const player = get.player();
+			const cards = player.getCards("h", card => !player.hasUseTarget(card) && get.type(card) == "basic");
+			if (cards.length > 2) return 0;
+			//只尽量丢用不出去的牌
+			if (!player.hasUseTarget(card)) {
+				return 114514 - get.value(card, player);
+			}
+			return 0;
+		},
+		selectCard: [1, Infinity],
+		async content(event, trigger, player) {
+			const targets = game.filterPlayer(target => player.inRange(target));
+			player.line(targets);
+			const resultMap = await game.chooseAnyOL(targets, get.info("potnigu").chooseToGive, [player]).forResult();
+			for (const target of targets.sortBySeat()) {
+				const result = resultMap.get(target);
+				if (result?.bool) {
+					await target.give(result.cards, player);
+				}
+			}
+		},
+		ai: {
+			order: 7,
+			result: {
+				player: 1,
+			},
+		},
+	},
+	twlulian: {
+		audio: "potlulian",
+		forced: true,
+		trigger: { player: "useCardAfter" },
+		filter(event, player) {
+			const type = get.type2(event.card);
+			return (
+				player.hasHistory("lose", evt => (evt.relatedEvent || evt.getParent()) == event && evt.hs?.length) &&
+				!player.hasCards("h", card => get.type2(card) == type) &&
+				event.targets?.some(target => {
+					return target.getHp() <= player.getHp() || target.countCards("e") <= player.countCards("e");
+				})
+			);
+		},
+		async content(event, trigger, player) {
+			const { targets } = trigger;
+			let bool1 = false,
+				bool2 = false;
+			for (const target of targets) {
+				if (!bool1 && target.getHp() <= player.getHp()) {
+					bool1 = true;
+				}
+				if (!bool2 && target.countCards("e") <= player.countCards("e")) {
+					bool2 = true;
+				}
+			}
+			if (bool1) {
+				await game.doAsyncInOrder(targets, async target => target.link(true));
+			}
+			if (bool2) {
+				await player.draw();
+			}
+			if (bool1 && bool2) {
+				const result = await player
+					.chooseTarget({
+						prompt: "戮连：对一名角色造成1点火焰伤害",
+						forced: true,
+						ai(target) {
+							return get.damageEffect(target, get.player(), get.player(), "fire");
+						},
+					})
+					.forResult();
+				if (result?.targets?.length) {
+					const {
+						targets: [target],
+					} = result;
+					player.line(target, "fire");
+					await target.damage({ num: 1, nature: "fire" });
+				}
+			}
+		},
+	},
 	//沮授
 	twjianying: {
 		audio: "xinjianying",

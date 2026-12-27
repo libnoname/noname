@@ -1,4 +1,11 @@
 const characters = {
+	tw_pot_sunchen: {
+		sex: "male",
+		group: "wu",
+		hp: 4,
+		skills: ["twnigu", "twlulian"],
+		dieAudios: ["pot_sunchen"],
+	},
 	tw_jushou: {
 		sex: "male",
 		group: "qun",

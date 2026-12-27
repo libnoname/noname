@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	tw_pot_sunchen: "TW势孙綝",
+	tw_pot_sunchen_prefix: "TW|势",
+	twnigu: "逆固",
+	twnigu_info: "出牌阶段限一次，你可以弃置任意张花色不同的牌，令攻击范围内的角色同时选择是否交给你一张牌。",
+	twlulian: "戮连",
+	twlulian_info: `锁定技，你使用手牌结算后，若你没有此类别的手牌，且有目标角色：体力值小于等于你，横置此牌所有目标；装备区牌数小于等于你，你摸一张牌。${get.poptip("rule_chengshi")}：你对一名角色造成1点火焰伤害。`,
 	tw_jushou: "TW界沮授",
 	tw_jushou_prefix: "TW|界",
 	twjianying: "渐营",

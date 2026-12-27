@@ -2491,6 +2491,11 @@ const skills = {
 		},
 		position: "he",
 		check(card) {
+			const player = get.player();
+			//尽量丢用不出去的牌
+			if (!player.hasUseTarget(card)) {
+				return 100 - get.value(card, player);
+			}
 			return 6 - get.value(card);
 		},
 		selectCard: [1, Infinity],
@@ -2567,9 +2572,7 @@ const skills = {
 	},
 	potlulian: {
 		audio: 4,
-		trigger: {
-			player: "useCardAfter",
-		},
+		trigger: { player: "useCardAfter" },
 		forced: true,
 		filter(event, player) {
 			const type = get.type2(event.card);
