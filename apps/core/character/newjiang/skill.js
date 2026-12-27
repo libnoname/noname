@@ -94,7 +94,10 @@ const skills = {
 	longxiao: {
 		audio: 2,
 		forced: true,
-		trigger: { global: ["gainMaxHpBegin", "loseMaxHpBegin"] },
+		trigger: { global: ["gainMaxHpAfter", "loseMaxHpAfter"] },
+		filter(event, player) {
+			return event.player.isAlive() && !!event.changedMaxHp;
+		},
 		async content(event, trigger, player) {
 			await player.draw();
 		},
