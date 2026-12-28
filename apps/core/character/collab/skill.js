@@ -630,7 +630,7 @@ const skills = {
 						prompt: `舞棒：你可为${get.translation(card)}额外选择一个目标`,
 						filterTarget(card, player, target) {
 							const trigger = get.event().getTrigger();
-							return !trigger.targets.includes(target) && player.canUse(trigger.card, target);
+							return !trigger.targets.includes(target) && player.canUse(trigger.card, target, false);
 						},
 						ai(target) {
 							const trigger = get.event().getTrigger();

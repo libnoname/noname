@@ -9576,7 +9576,7 @@ const skills = {
 					return player.getUseValue(card) * att;
 				};
 				const cards = list[0][1].slice(0);
-				cards.sort((a, b) => check(b) * att - check(a) * att);
+				cards.sort((a, b) => check(b) - check(a));
 				return [cards];
 			});
 			next.set("namex", event.triggername);
