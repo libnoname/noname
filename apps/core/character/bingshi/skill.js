@@ -603,6 +603,7 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potchiyun_pot_zhouyu_shadow" + (player.storage.potchiyun1 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
+		derivation: "potchiyun_append",
 		trigger: {
 			player: "gainAfter",
 			global: "loseAsyncAfter",
@@ -702,11 +703,24 @@ const skills = {
 					target.line(player);
 					await player.draw({ num: 2 });
 					await target.link(true);
+					player.addTempSkill(event.name + "_hand");
+					player.addMark(event.name + "_hand", 1, false);
 				}
 			}
 		},
 		subSkill: {
 			pot_zhouyu_shadow: { audio: 4 },
+			hand: {
+				intro: { content: "本回合手牌上限+#" },
+				marktext: "沄",
+				onremove: true,
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("potchiyun_hand");
+					},
+				},
+			},
 		},
 	},
 	potyanhui: {
@@ -1017,9 +1031,39 @@ const skills = {
 				}
 			}
 		},
+		group: "potfentao_draw",
 		subSkill: {
 			dam: { charlotte: true, onremove: true },
 			pot_zhouyu_shadow: { audio: 4 },
+			draw: {
+				audio: "potfentao",
+				audioname2: {
+					pot_zhouyu_shadow: "potfentao_pot_zhouyu_shadow",
+				},
+				logAudio2: {
+					pot_zhouyu_shadow: (event, player) => "potfentao_pot_zhouyu_shadow" + (player.storage.potfentao2 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
+				},
+				forced: true,
+				locked: false,
+				trigger: { global: "damageBegin3" },
+				filter(event, player) {
+					if (!event.hasNature("fire")) return false;
+					return (
+						game
+							.getGlobalHistory(
+								"everything",
+								evt => {
+									return evt.name == "damage" && evt.nature == "fire";
+								},
+								event
+							)
+							.indexOf(event) == 0
+					);
+				},
+				async content(event, trigger, player) {
+					await player.draw();
+				},
+			},
 		},
 	},
 	potxiongzi: {
@@ -1062,6 +1106,7 @@ const skills = {
 				player.setStorage(skill + (link === "保留选项一" ? "2" : "1"), true, true);
 			}
 			await player.draw({ num: 2 });
+			await player.recover();
 		},
 	},
 	//势程普
