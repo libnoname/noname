@@ -2,6 +2,114 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//董卓
+	twxiongjin: {
+		audio: "xiongjin",
+		trigger: { global: "phaseUseBegin" },
+		filter(event, player) {
+			return !player.getStorage("twxiongjin_used").includes((event.player === player).toString());
+		},
+		logTarget: "player",
+		prompt2(event, player) {
+			const goon = event.player === player;
+			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(4, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
+		},
+		async content(event, trigger, player) {
+			const target = trigger.player;
+			const goon = target === player;
+			player.addTempSkill("twxiongjin_used", "roundStart");
+			player.markAuto("twxiongjin_used", [goon.toString()]);
+			player.addTempSkill("twxiongjin_effect");
+			player.storage.twxiongjin_effect_target ??= [];
+			player.storage.twxiongjin_effect_target.add(target);
+			target.markAuto("twxiongjin_effect", [goon ? "nobasic" : "basic"]);
+			target.draw(Math.min(4, Math.max(1, player.getDamagedHp())));
+			if (target != player) {
+				player.addExpose(0.2);
+			}
+		},
+		subSkill: {
+			used: { charlotte: true, onremove: true },
+			effect: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.storage.twxiongjin_effect_target.forEach(target => {
+						target.unmarkAuto(skill, target.storage[skill]);
+					});
+					delete player.storage.twxiongjin_effect_target;
+				},
+				intro: {
+					markcount: () => 0,
+					content(storage) {
+						if (storage.length > 1) {
+							return "弃牌阶段开始时，弃置所有牌";
+						}
+						return "弃牌阶段开始时，弃置所有" + (storage[0] === "basic" ? "基本" : "非基本") + "牌";
+					},
+				},
+				trigger: { global: "phaseDiscardBegin" },
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					const targets = player.storage.twxiongjin_effect_target;
+					if (targets?.length) {
+						for (const target of targets.sortBySeat()) {
+							const storage = target.getStorage("twxiongjin_effect");
+							const cards = target.getCards("he", card => {
+								if (!lib.filter.cardDiscardable(card, target)) {
+									return false;
+								}
+								const type = get.type(card);
+								return (type === "basic" && storage.includes("basic")) || (type !== "basic" && storage.includes("nobasic"));
+							});
+							if (cards.length) {
+								target.discard(cards);
+							}
+						}
+					}
+				},
+			},
+		},
+	},
+	twzhenbian: {
+		audio: "zhenbian",
+		trigger: { global: ["loseAfter", "cardsDiscardAfter", "loseAsyncAfter"] },
+		filter(event, player) {
+			if (event.name.indexOf("lose") === 0) {
+				if (event.getlx === false || event.position !== ui.discardPile) {
+					return false;
+				}
+			} else if (event.getParent()?.relatedEvent?.name == "useCard") {
+				return false;
+			}
+			return event.cards.length;
+		},
+		forced: true,
+		async content(event, trigger, player) {
+			if (trigger.cards.some(card => !player.getStorage("twzhenbian").includes(get.suit(card, false)))) {
+				player.markAuto(
+					"twzhenbian",
+					trigger.cards.reduce((list, card) => list.add(get.suit(card, false)), [])
+				);
+				player.storage.twzhenbian.sort((a, b) => lib.suit.indexOf(b) - lib.suit.indexOf(a));
+				player.addTip("twzhenbian", get.translation("twzhenbian") + player.getStorage("twzhenbian").reduce((str, suit) => str + get.translation(suit), ""));
+			}
+			if (player.getStorage("twzhenbian").length >= 4 && player.maxHp < 8) {
+				player.unmarkSkill("twzhenbian");
+				await player.gainMaxHp();
+				await player.draw();
+			}
+		},
+		intro: {
+			content: "已记录花色$",
+			onunmark(storage, player) {
+				delete player.storage.twzhenbian;
+				player.removeTip("twzhenbian");
+			},
+		},
+		mod: { maxHandcardBase: player => player.maxHp },
+		onremove: (player, skill) => player.removeTip(skill),
+	},
 	//孙綝 用一摸一肘一神将
 	twnigu: {
 		audio: "potnigu",

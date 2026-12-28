@@ -276,7 +276,7 @@ const characters = {
 		sex: "male",
 		group: "qun",
 		hp: 3,
-		maxHp: 5,
+		maxHp: 4,
 		skills: ["xiongjin", "zhenbian", "baoxi"],
 	},
 	fj_peixiu: {

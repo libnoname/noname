@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	tw_yj_dongzhuo: "TW☆董卓",
+	tw_yj_dongzhuo_prefix: "TW|☆",
+	twxiongjin: "雄进",
+	twxiongjin_info: "每轮每项各限一次。①出牌阶段开始时，你可以摸X张牌，然后本回合的弃牌阶段开始时，你弃置所有非基本牌。②其他角色的出牌阶段开始时，你可以令其摸X张牌，然后本回合的弃牌阶段开始时，其弃置所有基本牌（X为你已损失的体力值，至少为1，至多为4）。",
+	twzhenbian: "镇边",
+	twzhenbian_info: "锁定技。①你的手牌上限等于体力上限。②有牌非因使用进入弃牌堆后，你记录这些牌的花色，然后若你因此记录了至少四种花色且你的体力上限小于8，则你清除记录，增加1点体力上限并摸一张牌。",
 	tw_pot_sunchen: "TW势孙綝",
 	tw_pot_sunchen_prefix: "TW|势",
 	twnigu: "逆固",

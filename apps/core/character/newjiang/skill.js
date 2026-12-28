@@ -3590,7 +3590,7 @@ const skills = {
 		logTarget: "player",
 		prompt2(event, player) {
 			const goon = event.player === player;
-			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(4, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
+			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(3, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
 		},
 		async content(event, trigger, player) {
 			const target = trigger.player;
@@ -3601,16 +3601,13 @@ const skills = {
 			player.storage.xiongjin_effect_target ??= [];
 			player.storage.xiongjin_effect_target.add(target);
 			target.markAuto("xiongjin_effect", [goon ? "nobasic" : "basic"]);
-			target.draw(Math.min(4, Math.max(1, player.getDamagedHp())));
+			target.draw(Math.min(3, Math.max(1, player.getDamagedHp())));
 			if (target != player) {
 				player.addExpose(0.2);
 			}
 		},
 		subSkill: {
-			used: {
-				charlotte: true,
-				onremove: true,
-			},
+			used: { charlotte: true, onremove: true },
 			effect: {
 				charlotte: true,
 				onremove(player, skill) {
@@ -3678,7 +3675,6 @@ const skills = {
 			if (player.getStorage("zhenbian").length >= 4 && player.maxHp < 8) {
 				player.unmarkSkill("zhenbian");
 				await player.gainMaxHp();
-				await player.draw();
 			}
 		},
 		intro: {
@@ -3695,10 +3691,7 @@ const skills = {
 		audio: 2,
 		group: ["baoxi_juedou", "baoxi_sha"], //同时机沟槽技能改个翻译方便区分
 		subSkill: {
-			used: {
-				charlotte: true,
-				onremove: true,
-			},
+			used: { charlotte: true, onremove: true },
 			backup: {
 				filterCard: card => get.itemtype(card) === "card",
 				filterTarget: lib.filter.targetEnabled,

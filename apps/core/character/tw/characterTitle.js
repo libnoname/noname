@@ -1,4 +1,5 @@
 export default {
+	tw_yj_dongzhuo: "恶煞侵心",
 	tw_pot_sunchen: "蚺影缚天",
 	tw_jushou: "初冬观雪",
 	tw_baosanniang: "南中武娘",

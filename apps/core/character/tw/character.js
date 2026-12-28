@@ -1,4 +1,11 @@
 const characters = {
+	tw_yj_dongzhuo: {
+		sex: "male",
+		group: "qun",
+		hp: 3,
+		maxHp: 5,
+		skills: ["twxiongjin", "twzhenbian", "baoxi"],
+	},
 	tw_pot_sunchen: {
 		sex: "male",
 		group: "wu",
