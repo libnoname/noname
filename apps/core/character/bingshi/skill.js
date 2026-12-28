@@ -967,8 +967,22 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potfentao_pot_zhouyu_shadow" + (player.storage.potfentao2 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
-		trigger: { global: "damageBegin4" },
-		filter(event, player) {
+		trigger: { global: ["damageBegin4", "damageBegin3"] },
+		filter(event, player, name) {
+			if (name == "damageBegin3") {
+				if (!event.hasNature("fire")) return false;
+				return (
+					game
+						.getGlobalHistory(
+							"everything",
+							evt => {
+								return evt.name == "damage" && evt.nature == "fire";
+							},
+							event
+						)
+						.indexOf(event) == 0
+				);
+			}
 			if ((player.storage.potfentao1 || player.storage.potfentao2) && player != _status.currentPhase) {
 				return false;
 			}
@@ -976,6 +990,10 @@ const skills = {
 		},
 		logTarget: "player",
 		async content(event, trigger, player) {
+			if (event.triggername == "damageBegin3") {
+				await player.draw();
+				return;
+			}
 			const target = event.targets[0],
 				bool1 = player.storage[event.name + "1"],
 				bool2 = player.storage[event.name + "2"];
@@ -1031,39 +1049,9 @@ const skills = {
 				}
 			}
 		},
-		group: "potfentao_draw",
 		subSkill: {
 			dam: { charlotte: true, onremove: true },
 			pot_zhouyu_shadow: { audio: 4 },
-			draw: {
-				audio: "potfentao",
-				audioname2: {
-					pot_zhouyu_shadow: "potfentao_pot_zhouyu_shadow",
-				},
-				logAudio2: {
-					pot_zhouyu_shadow: (event, player) => "potfentao_pot_zhouyu_shadow" + (player.storage.potfentao2 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
-				},
-				forced: true,
-				locked: false,
-				trigger: { global: "damageBegin3" },
-				filter(event, player) {
-					if (!event.hasNature("fire")) return false;
-					return (
-						game
-							.getGlobalHistory(
-								"everything",
-								evt => {
-									return evt.name == "damage" && evt.nature == "fire";
-								},
-								event
-							)
-							.indexOf(event) == 0
-					);
-				},
-				async content(event, trigger, player) {
-					await player.draw();
-				},
-			},
 		},
 	},
 	potxiongzi: {
