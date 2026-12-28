@@ -529,7 +529,7 @@ const skills = {
 			if (trigger.name == "useCard") {
 				event.result = await player
 					.chooseBool({
-						prompt: "聪慧：你可以摸两张牌",
+						prompt: "聪慧：你可以摸一张牌",
 						ai: () => true,
 						frequentSkill: event.skill,
 					})
@@ -627,7 +627,7 @@ const skills = {
 			if (num >= 2 && game.hasPlayer(current => !targets.includes(current) && player.canUse(card, current))) {
 				const result = await player
 					.chooseTarget({
-						prompt: `舞棒：你可为${get.translation(card)}额外选择一共目标`,
+						prompt: `舞棒：你可为${get.translation(card)}额外选择一个目标`,
 						filterTarget(card, player, target) {
 							const trigger = get.event().getTrigger();
 							return !trigger.targets.includes(target) && player.canUse(trigger.card, target);
