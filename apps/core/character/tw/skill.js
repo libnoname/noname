@@ -2,6 +2,225 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//董卓
+	twxiongjin: {
+		audio: "xiongjin",
+		trigger: { global: "phaseUseBegin" },
+		filter(event, player) {
+			return !player.getStorage("twxiongjin_used").includes((event.player === player).toString());
+		},
+		logTarget: "player",
+		prompt2(event, player) {
+			const goon = event.player === player;
+			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(4, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
+		},
+		async content(event, trigger, player) {
+			const target = trigger.player;
+			const goon = target === player;
+			player.addTempSkill("twxiongjin_used", "roundStart");
+			player.markAuto("twxiongjin_used", [goon.toString()]);
+			player.addTempSkill("twxiongjin_effect");
+			player.storage.twxiongjin_effect_target ??= [];
+			player.storage.twxiongjin_effect_target.add(target);
+			target.markAuto("twxiongjin_effect", [goon ? "nobasic" : "basic"]);
+			target.draw(Math.min(4, Math.max(1, player.getDamagedHp())));
+			if (target != player) {
+				player.addExpose(0.2);
+			}
+		},
+		subSkill: {
+			used: { charlotte: true, onremove: true },
+			effect: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.storage.twxiongjin_effect_target.forEach(target => {
+						target.unmarkAuto(skill, target.storage[skill]);
+					});
+					delete player.storage.twxiongjin_effect_target;
+				},
+				intro: {
+					markcount: () => 0,
+					content(storage) {
+						if (storage.length > 1) {
+							return "弃牌阶段开始时，弃置所有牌";
+						}
+						return "弃牌阶段开始时，弃置所有" + (storage[0] === "basic" ? "基本" : "非基本") + "牌";
+					},
+				},
+				trigger: { global: "phaseDiscardBegin" },
+				forced: true,
+				popup: false,
+				async content(event, trigger, player) {
+					const targets = player.storage.twxiongjin_effect_target;
+					if (targets?.length) {
+						for (const target of targets.sortBySeat()) {
+							const storage = target.getStorage("twxiongjin_effect");
+							const cards = target.getCards("he", card => {
+								if (!lib.filter.cardDiscardable(card, target)) {
+									return false;
+								}
+								const type = get.type(card);
+								return (type === "basic" && storage.includes("basic")) || (type !== "basic" && storage.includes("nobasic"));
+							});
+							if (cards.length) {
+								target.discard(cards);
+							}
+						}
+					}
+				},
+			},
+		},
+	},
+	twzhenbian: {
+		audio: "zhenbian",
+		trigger: { global: ["loseAfter", "cardsDiscardAfter", "loseAsyncAfter"] },
+		filter(event, player) {
+			if (event.name.indexOf("lose") === 0) {
+				if (event.getlx === false || event.position !== ui.discardPile) {
+					return false;
+				}
+			} else if (event.getParent()?.relatedEvent?.name == "useCard") {
+				return false;
+			}
+			return event.cards.length;
+		},
+		forced: true,
+		async content(event, trigger, player) {
+			if (trigger.cards.some(card => !player.getStorage("twzhenbian").includes(get.suit(card, false)))) {
+				player.markAuto(
+					"twzhenbian",
+					trigger.cards.reduce((list, card) => list.add(get.suit(card, false)), [])
+				);
+				player.storage.twzhenbian.sort((a, b) => lib.suit.indexOf(b) - lib.suit.indexOf(a));
+				player.addTip("twzhenbian", get.translation("twzhenbian") + player.getStorage("twzhenbian").reduce((str, suit) => str + get.translation(suit), ""));
+			}
+			if (player.getStorage("twzhenbian").length >= 4 && player.maxHp < 8) {
+				player.unmarkSkill("twzhenbian");
+				await player.gainMaxHp();
+				await player.draw();
+			}
+		},
+		intro: {
+			content: "已记录花色$",
+			onunmark(storage, player) {
+				delete player.storage.twzhenbian;
+				player.removeTip("twzhenbian");
+			},
+		},
+		mod: { maxHandcardBase: player => player.maxHp },
+		onremove: (player, skill) => player.removeTip(skill),
+	},
+	//孙綝 用一摸一肘一神将
+	twnigu: {
+		audio: "potnigu",
+		enable: "phaseUse",
+		usable: 1,
+		filter(event, player) {
+			return player.hasDiscardableCards(player, "he");
+		},
+		complexCard: true,
+		filterCard(card, player) {
+			if (ui.selected.cards?.some(cardx => get.suit(cardx) == get.suit(card))) {
+				return false;
+			}
+			return lib.filter.cardDiscardable(card, player);
+		},
+		position: "he",
+		check(card) {
+			const player = get.player();
+			const cards = player.getCards("h", card => !player.hasUseTarget(card) && get.type(card) == "basic");
+			if (cards.length > 2) return 0;
+			//只尽量丢用不出去的牌
+			if (!player.hasUseTarget(card)) {
+				return 114514 - get.value(card, player);
+			}
+			return 0;
+		},
+		selectCard: [1, Infinity],
+		async content(event, trigger, player) {
+			const targets = game.filterPlayer(target => player.inRange(target));
+			player.line(targets);
+			const resultMap = await game.chooseAnyOL(targets, get.info(event.name).chooseToGive, [player]).forResult();
+			for (const target of targets.sortBySeat()) {
+				const result = resultMap.get(target);
+				if (result?.bool) {
+					await target.give(result.cards, player);
+				}
+			}
+		},
+		chooseToGive(player, source, eventId) {
+			const next = player.chooseCard({
+				prompt: `逆固：是否交给${get.translation(source)}一张牌`,
+				position: "he",
+				ai(card) {
+					const { sourcex, player } = get.event();
+					return get.attitude(player, sourcex) > 0 ? sourcex.getUseValue(card) : 0;
+				},
+			});
+			next.set("sourcex", source);
+			next.set("id", eventId);
+			next.set("_global_waiting", true);
+			return next;
+		},
+		ai: {
+			order: 7,
+			result: {
+				player: 1,
+			},
+		},
+	},
+	twlulian: {
+		audio: "potlulian",
+		forced: true,
+		trigger: { player: "useCardAfter" },
+		filter(event, player) {
+			const type = get.type2(event.card);
+			return (
+				player.hasHistory("lose", evt => (evt.relatedEvent || evt.getParent()) == event && evt.hs?.length) &&
+				!player.hasCards("h", card => get.type2(card) == type) &&
+				event.targets?.some(target => {
+					return target.getHp() <= player.getHp() || target.countCards("e") <= player.countCards("e");
+				})
+			);
+		},
+		async content(event, trigger, player) {
+			const { targets } = trigger;
+			let bool1 = false,
+				bool2 = false;
+			for (const target of targets) {
+				if (!bool1 && target.getHp() <= player.getHp()) {
+					bool1 = true;
+				}
+				if (!bool2 && target.countCards("e") <= player.countCards("e")) {
+					bool2 = true;
+				}
+			}
+			if (bool1) {
+				await game.doAsyncInOrder(targets, async target => target.link(true));
+			}
+			if (bool2) {
+				await player.draw();
+			}
+			if (bool1 && bool2) {
+				const result = await player
+					.chooseTarget({
+						prompt: "戮连：对一名角色造成1点火焰伤害",
+						forced: true,
+						ai(target) {
+							return get.damageEffect(target, get.player(), get.player(), "fire");
+						},
+					})
+					.forResult();
+				if (result?.targets?.length) {
+					const {
+						targets: [target],
+					} = result;
+					player.line(target, "fire");
+					await target.damage({ num: 1, nature: "fire" });
+				}
+			}
+		},
+	},
 	//沮授
 	twjianying: {
 		audio: "xinjianying",
@@ -9198,9 +9417,7 @@ const skills = {
 	//幻司马懿
 	twzongquan: {
 		audio: 2,
-		trigger: {
-			player: ["phaseZhunbeiBegin", "phaseJieshuBegin"],
-		},
+		trigger: { player: ["phaseZhunbeiBegin", "phaseJieshuBegin"] },
 		async cost(event, trigger, player) {
 			const history = player.getAllHistory("useSkill", evt => evt.skill == "twzongquan"),
 				judgeEvent = game.getAllGlobalHistory("everything", evt => evt.name == "judge" && evt.player == player && evt.getParent().name == "twzongquan");
@@ -9238,7 +9455,7 @@ const skills = {
 				return get.color(card) == "black" ? -2 : 2;
 			});
 			next.judge2 = result => result.bool;
-			const result = await next.forResult();
+			let result = await next.forResult();
 			const history = player.getAllHistory("useSkill", evt => evt.skill == "twzongquan"),
 				judgeEvent = game.getAllGlobalHistory("everything", evt => evt.name == "judge" && evt.player == player && evt.getParent().name == "twzongquan");
 			let num;
@@ -9256,8 +9473,8 @@ const skills = {
 			if (get.position(card) != "d") {
 				return;
 			}
-			const { targets } = await player
-				.chooseTarget(`令一名角色获得${get.translation(card)}`)
+			result = await player
+				.chooseTarget(`纵权：令一名角色获得${get.translation(card)}`, true)
 				.set("ai", target => {
 					const player = get.player();
 					let att = get.attitude(player, target);
@@ -9267,22 +9484,21 @@ const skills = {
 					return att;
 				})
 				.forResult();
-			if (!targets || !targets.length) {
-				return;
+			if (result?.bool && result.targets?.length) {
+				const targetx = result.targets[0];
+				player.line(targetx, "green");
+				await targetx.gain({ cards: [card], animate: "gain2" });
 			}
-			await targets[0].gain(card, "gain2");
 		},
 	},
 	twguimou: {
 		audio: 2,
-		trigger: {
-			global: "judge",
-		},
+		trigger: { global: "judge" },
 		usable: 2,
 		popup: false,
 		async content(event, trigger, player) {
 			const cards = get.bottomCards(4, true);
-			const { links } = await player
+			let result = await player
 				.chooseButton([get.translation(trigger.player) + "的" + (trigger.judgestr || "") + "判定为" + get.translation(trigger.player.judging[0]) + "，" + get.prompt("twguimou"), cards], true)
 				.set("filterButton", button => {
 					const player = get.player(),
@@ -9303,10 +9519,11 @@ const skills = {
 					const player = get.player(),
 						judging = get.event().judging;
 					const result = trigger.judge(card) - trigger.judge(judging) + 0.00001;
-					const attitude = get.attitude(player, trigger.player);
+					let attitude = get.attitude(player, trigger.player);
 					const name = trigger.getParent().name;
 					if (name == "twzongquan") {
 						const target = trigger.getParent().targets[0];
+						attitude = get.attitude(player, target);
 						const history = game.getAllGlobalHistory("everything", evt => {
 							if (evt.name != "judge") {
 								return false;
@@ -9325,9 +9542,10 @@ const skills = {
 				})
 				.set("judging", trigger.player.judging[0])
 				.forResult();
-			if (!links || !links.length) {
+			if (!result?.links || !result.links.length) {
 				return;
 			}
+			const links = result.links;
 			cards.removeArray(links);
 			await player.respond(links, "twguimou", "highlight", "noOrdering");
 			if (trigger.player.judging[0].clone) {
@@ -9346,11 +9564,11 @@ const skills = {
 			await game.delay(2);
 			const next = player.chooseToMove("鬼谋：将卡牌以任意顺序置于牌堆顶");
 			next.set("list", [["牌堆顶", cards]]);
-			next.set("processAI", function (list) {
+			next.set("processAI", list => {
 				const player = get.player(),
 					target = get.event().getTrigger().name == "phaseZhunbei" ? player : player.next;
 				const att = get.sgn(get.attitude(player, target));
-				const check = function (card) {
+				const check = card => {
 					const judge = player.getCards("j")[cards.length];
 					if (judge) {
 						return get.judge(judge)(card) * att;
@@ -9358,20 +9576,20 @@ const skills = {
 					return player.getUseValue(card) * att;
 				};
 				const cards = list[0][1].slice(0);
-				cards.sort(function (a, b) {
-					return check(b) * att - check(a) * att;
-				});
+				cards.sort((a, b) => check(b) - check(a));
 				return [cards];
 			});
 			next.set("namex", event.triggername);
-			const { moved } = await next.forResult();
-			const top = moved[0].reverse();
-			await game.cardsGotoPile(top, ["top_cards", top], (event, card) => {
-				if (event.top_cards.includes(card)) {
-					return ui.cardPile.firstChild;
-				}
-				return null;
-			});
+			result = await next.forResult();
+			if (result?.moved?.[0]?.length) {
+				const top = result.moved[0].reverse();
+				await game.cardsGotoPile(top, ["top_cards", top], (event, card) => {
+					if (event.top_cards.includes(card)) {
+						return ui.cardPile.firstChild;
+					}
+					return null;
+				});
+			}
 		},
 	},
 	//幻魏延

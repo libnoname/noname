@@ -473,7 +473,7 @@ const skills = {
 			const target = trigger.player;
 			event.result = await player
 				.chooseCard({
-					prompt: `亢掌：将一张♠️手牌当做【杀】对${get.translation(target)}使用或将一张♥️手牌当做【桃】对自己使用`,
+					prompt: `亢掌：将一张♠️手牌当做无次数限制的【杀】对${get.translation(target)}使用或将一张♥️手牌当做【桃】对自己使用`,
 					position: "h",
 					filterCard(card, player) {
 						const { target } = get.event();
@@ -501,7 +501,7 @@ const skills = {
 				cards: [card],
 			} = event;
 			const cardx = get.autoViewAs({ name: get.suit(card, player) == "spade" ? "sha" : "tao", cards: [card] }, [card]);
-			await player.useCard({ card: cardx, targets, cards: [card] });
+			await player.useCard({ card: cardx, targets, cards: [card], addCount: false });
 		},
 	},
 	conghui: {
@@ -529,7 +529,7 @@ const skills = {
 			if (trigger.name == "useCard") {
 				event.result = await player
 					.chooseBool({
-						prompt: "聪慧：你可以摸两张牌",
+						prompt: "聪慧：你可以摸一张牌",
 						ai: () => true,
 						frequentSkill: event.skill,
 					})
@@ -627,10 +627,10 @@ const skills = {
 			if (num >= 2 && game.hasPlayer(current => !targets.includes(current) && player.canUse(card, current))) {
 				const result = await player
 					.chooseTarget({
-						prompt: `舞棒：你可为${get.translation(card)}额外选择一共目标`,
+						prompt: `舞棒：你可为${get.translation(card)}额外选择一个目标`,
 						filterTarget(card, player, target) {
 							const trigger = get.event().getTrigger();
-							return !trigger.targets.includes(target) && player.canUse(trigger.card, target);
+							return !trigger.targets.includes(target) && player.canUse(trigger.card, target, false);
 						},
 						ai(target) {
 							const trigger = get.event().getTrigger();

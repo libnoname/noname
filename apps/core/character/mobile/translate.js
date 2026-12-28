@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	re_zhugezhan: "界诸葛瞻",
+	re_zhugezhan_prefix: "界",
+	rezuilun: "罪论",
+	rezuilun_info: `①准备阶段，你可摸0-3张牌。②本回合的结束阶段，你观看牌堆顶三张牌，若你达成条件数（1.手牌数为全场最少；2.本回合造成过伤害；3.本回合未弃置过牌）：不小于你本回合〖罪论①〗的摸牌数，你可获得至多达成条件数张牌并将剩余牌以任意顺序置于牌堆顶；不大于你本回合〖罪论①〗的摸牌数，你须与一名其他角色各失去1点体力。`, //${get.poptip("rule_chengshi")}：你可使用一张无距离限制且不可被响应的牌。
+	refuyin: "父荫",
+	refuyin_info: "锁定技，每回合限一次，你成为【杀】或【决斗】的目标后，若你的手牌数不大于该角色，此牌对你无效。",
 	mb_guohuanghou: "手杀界郭皇后",
 	mb_guohuanghou_prefix: "手杀界",
 	mbjiaozhao: "矫诏",

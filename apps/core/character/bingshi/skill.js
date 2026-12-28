@@ -603,6 +603,7 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potchiyun_pot_zhouyu_shadow" + (player.storage.potchiyun1 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
+		derivation: "potchiyun_append",
 		trigger: {
 			player: "gainAfter",
 			global: "loseAsyncAfter",
@@ -702,11 +703,24 @@ const skills = {
 					target.line(player);
 					await player.draw({ num: 2 });
 					await target.link(true);
+					player.addTempSkill(event.name + "_hand");
+					player.addMark(event.name + "_hand", 1, false);
 				}
 			}
 		},
 		subSkill: {
 			pot_zhouyu_shadow: { audio: 4 },
+			hand: {
+				intro: { content: "本回合手牌上限+#" },
+				marktext: "沄",
+				onremove: true,
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("potchiyun_hand");
+					},
+				},
+			},
 		},
 	},
 	potyanhui: {
@@ -953,15 +967,33 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potfentao_pot_zhouyu_shadow" + (player.storage.potfentao2 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
-		trigger: { global: "damageBegin4" },
-		filter(event, player) {
+		trigger: { global: ["damageBegin4", "damageBegin3"] },
+		filter(event, player, name) {
 			if ((player.storage.potfentao1 || player.storage.potfentao2) && player != _status.currentPhase) {
 				return false;
+			}
+			if (name == "damageBegin3") {
+				if (!event.hasNature("fire")) return false;
+				return (
+					game
+						.getGlobalHistory(
+							"everything",
+							evt => {
+								return evt.name == "damage" && evt.hasNature("fire");
+							},
+							event
+						)
+						.indexOf(event) == 0
+				);
 			}
 			return event.hasNature("fire") && event.player.isLinked() && player != event.player;
 		},
 		logTarget: "player",
 		async content(event, trigger, player) {
+			if (event.triggername == "damageBegin3") {
+				await player.draw();
+				return;
+			}
 			const target = event.targets[0],
 				bool1 = player.storage[event.name + "1"],
 				bool2 = player.storage[event.name + "2"];
@@ -1062,6 +1094,7 @@ const skills = {
 				player.setStorage(skill + (link === "保留选项一" ? "2" : "1"), true, true);
 			}
 			await player.draw({ num: 2 });
+			await player.recover();
 		},
 	},
 	//势程普
@@ -2491,6 +2524,11 @@ const skills = {
 		},
 		position: "he",
 		check(card) {
+			const player = get.player();
+			//尽量丢用不出去的牌
+			if (!player.hasUseTarget(card)) {
+				return 100 - get.value(card, player);
+			}
 			return 6 - get.value(card);
 		},
 		selectCard: [1, Infinity],
@@ -2567,9 +2605,7 @@ const skills = {
 	},
 	potlulian: {
 		audio: 4,
-		trigger: {
-			player: "useCardAfter",
-		},
+		trigger: { player: "useCardAfter" },
 		forced: true,
 		filter(event, player) {
 			const type = get.type2(event.card);

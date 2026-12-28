@@ -1,5 +1,7 @@
 export default {
-	tw_jushou: "监军谋国",
+	tw_yj_dongzhuo: "恶煞侵心",
+	tw_pot_sunchen: "蚺影缚天",
+	tw_jushou: "初冬观雪",
 	tw_baosanniang: "南中武娘",
 	huan_fazheng: "如虎添翼",
 	tw_sb_yl_luzhi: "国之桢干",

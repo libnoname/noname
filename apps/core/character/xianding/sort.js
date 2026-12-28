@@ -11,7 +11,7 @@ const characterSort = {
 	sp2_doukou: ["houzhaoning", "cuilingyi", "re_xinxianying", "huaman", "xuelingyun", "dc_ruiji", "duanqiaoxiao", "tianshangyi", "malingli", "bailingyun", "moqiongshu", "caoyuan", "xuwen", "luwenyi"],
 	sp2_jichu: ["zhaoang", "dc_liuye", "dc_wangyun", "yanghong", "huanfan", "xizheng", "lvfan", "dc_tianfeng"],
 	sp2_yuxiu: ["dongguiren", "dc_tengfanglan", "zhangjinyun", "zhoubuyi", "dc_xujing", "guanyue", "zhugejing", "renwan", "liujinliupei"],
-	sp2_qifu: ["dc_guansuo", "xin_baosanniang", "dc_zhaoxiang", "xurong", "y_dc_zhangqiying", "dc_caochun"],
+	sp2_qifu: ["dc_guansuo", "dc_baosanniang", "dc_zhaoxiang", "xurong", "y_dc_zhangqiying", "dc_caochun"],
 	sp2_gaoshan: ["wanglang", "liuhui", "zhangjian"],
 	sp2_wumiao: ["wu_zhugeliang", "wu_luxun", "wu_guanyu", "wu_huangfusong", "wu_lukang", "wu_zhangfei"],
 	sp2_mouding: ["dc_sb_luxun", "dc_sb_jiangwei", "dc_sb_jiaxu", "dc_sb_lusu", "dc_sb_zhouyu", "dc_sb_simayi", "dc_sb_xunyu", "dc_sb_pangtong", "dc_sb_zhugeliang"],
