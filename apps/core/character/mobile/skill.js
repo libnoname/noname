@@ -120,7 +120,7 @@ const skills = {
 							.forResult();
 						if (result?.bool && result.targets?.length) {
 							const target = result.targets[0];
-							player.logSkill("mbzuilun", [target], null, null, [get.rand(5, 6)]);
+							player.logSkill("rezuilun", [target], null, null, [get.rand(5, 6)]);
 							await player.loseHp();
 							await target.loseHp();
 						}
@@ -128,7 +128,7 @@ const skills = {
 					//保留我的乘势吧，万一正式上线保留乘势了呢
 					/*if (bool1 && bool2 && player.hasCards("hs", card => player.hasUseTarget(card, false, false))) {
 						player.popup("乘势");
-						player.logSkill("mbzuilun", [target], null, null, [get.rand(7, 8)]);
+						player.logSkill("rezuilun", [target], null, null, [get.rand(7, 8)]);
 						await player.chooseToUse({
 							prompt: "罪论：你可使用一张无距离限制且不可被响应的牌",
 							filterCard: function (card) {
@@ -174,7 +174,7 @@ const skills = {
 					if ((card.name !== "sha" && card.name !== "juedou") || hs.length < target.countCards("h")) {
 						return 1;
 					}
-					if (typeof player.storage.counttrigger.mbfuyin == "number" && player.storage.counttrigger.mbfuyin > 0) {
+					if (typeof target.storage?.counttrigger?.refuyin == "number" && target.storage.counttrigger.refuyin > 0) {
 						return 1;
 					}
 					if (card.name === "sha") {

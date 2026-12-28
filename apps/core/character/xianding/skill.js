@@ -50,18 +50,22 @@ const skills = {
 				round: 1,
 				trigger: { player: "dcwushuoAfter" },
 				filter(event, player) {
-					return player.getStorage("dcheming").some(target => target.getAttackRange() == player.getAttackRange());
+					return player.getStorage("dcheming").some(target => target.getAttackRange() == player.getAttackRange() && target.isIn());
 				},
 				logTarget(event, player) {
 					return player
 						.getStorage("dcheming")
-						.filter(target => target.getAttackRange() == player.getAttackRange())
+						.filter(target => target.getAttackRange() == player.getAttackRange() && target.isIn())
 						.sortBySeat();
 				},
 				async content(event, trigger, player) {
 					const { targets } = event;
 					await game.asyncDraw([player].concat(targets), 2);
-					await game.doAsyncInOrder(targets, async target => await get.info("dcwushuo").wushuo(target, target.getAttackRange()));
+					await game.doAsyncInOrder(targets, async target => {
+						if (target.isIn()) {
+							await get.info("dcwushuo").wushuo(target, target.getAttackRange());
+						}
+					});
 				},
 			},
 		},
@@ -105,7 +109,7 @@ const skills = {
 			await get.info(event.name).wushuo(player, target.getAttackRange());
 		},
 		attack(player, num) {
-			if (!player.hasSkill("dcwushuo_attack")) player.addSkill("dcwushuo_attack");
+			if (!player.hasSkill("dcwushuo_attack")) player.addTempSkill("dcwushuo_attack");
 			const count = player.getStorage("dcwushuo_attack", 0) + num;
 			player.setStorage("dcwushuo_attack", count, true);
 			game.log(player, "的攻击范围", `${num > 0 ? "+1" : "-1"}`);
@@ -155,6 +159,7 @@ const skills = {
 			attack: {
 				charlotte: true,
 				marktext: "舞",
+				onremove: true,
 				mod: {
 					attackRange(player, num) {
 						return num + player.getStorage("dcwushuo_attack", 0);

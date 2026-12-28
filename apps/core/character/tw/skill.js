@@ -9474,7 +9474,7 @@ const skills = {
 				return;
 			}
 			result = await player
-				.chooseTarget(`纵权：令一名角色获得${get.translation(card)}`)
+				.chooseTarget(`纵权：令一名角色获得${get.translation(card)}`, true)
 				.set("ai", target => {
 					const player = get.player();
 					let att = get.attitude(player, target);

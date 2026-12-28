@@ -969,6 +969,9 @@ const skills = {
 		},
 		trigger: { global: ["damageBegin4", "damageBegin3"] },
 		filter(event, player, name) {
+			if ((player.storage.potfentao1 || player.storage.potfentao2) && player != _status.currentPhase) {
+				return false;
+			}
 			if (name == "damageBegin3") {
 				if (!event.hasNature("fire")) return false;
 				return (
@@ -976,15 +979,12 @@ const skills = {
 						.getGlobalHistory(
 							"everything",
 							evt => {
-								return evt.name == "damage" && evt.nature == "fire";
+								return evt.name == "damage" && evt.hasNature("fire");
 							},
 							event
 						)
 						.indexOf(event) == 0
 				);
-			}
-			if ((player.storage.potfentao1 || player.storage.potfentao2) && player != _status.currentPhase) {
-				return false;
 			}
 			return event.hasNature("fire") && event.player.isLinked() && player != event.player;
 		},
