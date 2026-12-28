@@ -1,4 +1,11 @@
 const characters = {
+	xin_baosanniang: {
+		sex: "female",
+		group: "shu",
+		hp: 3,
+		skills: ["decadewuniang", "decadexushen"],
+		dieAudios: ["baosanniang"],
+	},
 	two_yudu: {
 		sex: "male",
 		group: "qun",

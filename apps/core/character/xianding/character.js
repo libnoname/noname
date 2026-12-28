@@ -1,4 +1,11 @@
 const characters = {
+	dc_baosanniang: {
+		sex: "female",
+		group: "shu",
+		hp: 4,
+		skills: ["dcheming", "dcwushuo"],
+		dieAudios: ["baosanniang"],
+	},
 	dc_yanghuiyu: {
 		sex: "female",
 		group: "wei",
@@ -930,13 +937,6 @@ const characters = {
 		hp: 4,
 		skills: ["xinzhengnan", "xiefang"],
 		dieAudios: ["guansuo"],
-	},
-	xin_baosanniang: {
-		sex: "female",
-		group: "shu",
-		hp: 3,
-		skills: ["decadewuniang", "decadexushen"],
-		dieAudios: ["baosanniang"],
 	},
 	xurong: {
 		sex: "male",
