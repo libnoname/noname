@@ -404,8 +404,6 @@ const skills = {
 			}
 			return get.type(evt.card) == "equip";
 		},
-		locked: false,
-		forced: true,
 		async content(event, trigger, player) {
 			trigger.set(event.name, true);
 			const targets = trigger.targets.sortBySeat();
