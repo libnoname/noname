@@ -107,6 +107,9 @@ async function main() {
 async function buildSelf(target: string | string[], importMap: Record<string, string>, copies: Target[]) {
 	// 继承vite.config.ts
 	// 合并会导致开发服务器依赖失效
+	// Vite 8 (Rolldown) 会将未声明为 external 的 Node 内建模块 require() 改写为空对象，
+	// 并拦截 electron/@electron/remote；显式 externalize 以保留 Electron 渲染进程运行时 require()
+	const runtimeRequireExternals = ["vue", "@electron/remote", "electron", "fs", "path", "http", "https", "url", "os", "ws"];
 	await build({
 		build: {
 			target,
@@ -115,9 +118,7 @@ async function buildSelf(target: string | string[], importMap: Record<string, st
 			rollupOptions: {
 				preserveEntrySignatures: "strict",
 				treeshake: false,
-				// Vite 8 (Rolldown) 会将未声明为 external 的 Node 内建模块 require() 改写为空对象，
-				// 并拦截 electron/@electron/remote；显式 externalize 以保留 Electron 渲染进程运行时 require()
-				external: ["vue", "@electron/remote", "electron", "fs", "path", "http", "https", "url", "os", "ws"],
+				external: runtimeRequireExternals,
 				input: {
 					index: "index.html",
 					noname: "noname.js",
@@ -137,7 +138,21 @@ async function buildSelf(target: string | string[], importMap: Record<string, st
 				},
 			},
 		},
-		plugins: [viteStaticCopy({ targets: copies }), generateImportMap(importMap), jit()],
+		plugins: [
+			viteStaticCopy({ targets: copies }),
+			generateImportMap(importMap),
+			jit(),
+			{
+				// Vite HTML 插件会把 external 中的 runtime require 依赖（如 os/ws）注入为模块脚本，导致浏览器启动时 404
+				name: "strip-runtime-require-scripts",
+				transformIndexHtml: {
+					order: "post",
+					handler(html) {
+						return html.replace(/^[ \t]*<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>\r?\n?/gm, (match, src) => (runtimeRequireExternals.includes(src) ? "" : match));
+					},
+				},
+			},
+		],
 	});
 }
 
