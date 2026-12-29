@@ -1,27 +1,32 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import characters from "./character.js";
 import cards from "./card.js";
 import pinyins from "./pinyin.js";
-import skills from "./skill";
 import translates from "./translate.js";
 import characterIntros from "./intro.js";
-import characterFilters from "./characterFilter.js";
 import characterTitles from "./characterTitle.js";
-import dynamicTranslates from "./dynamicTranslate.js";
-import voices from "./voices.js";
 import { characterSort, characterSortTranslate } from "./sort.js";
+
+const characterContributions = Object.values(import.meta.glob("./characters/*.js", { eager: true }));
+
+function collectCharacterData(section) {
+	const data = {};
+	for (const contribution of characterContributions) {
+		Object.assign(data, contribution[section]);
+	}
+	return data;
+}
 
 game.import("character", function () {
 	return {
 		name: "offline",
 		connect: true,
 		connectBanned: ["zhangliang", "yj_tianchuan"],
-		character: { ...characters },
+		character: { ...collectCharacterData("character") },
 		characterSort: {
 			offline: characterSort,
 		},
-		characterFilter: { ...characterFilters },
-		characterTitle: { ...characterTitles },
+		characterFilter: { ...collectCharacterData("characterFilter") },
+		characterTitle: { ...collectCharacterData("characterTitle"), ...characterTitles },
 		characterSubstitute: {
 			jd_sb_sp_zhugeliang: [["sb_zhugeliang", []]],
 			shinin_zhenji: [["awaken_shinin_zhenji", []]],
@@ -41,11 +46,11 @@ game.import("character", function () {
 			lx_simazhao: [["lx_simazhao_shadow", ["die:jin_jsrg_simazhao"]]],
 			lx_caomao: [["lx_caomao_shadow", []]],
 		},
-		dynamicTranslate: { ...dynamicTranslates },
-		characterIntro: { ...characterIntros },
+		dynamicTranslate: { ...collectCharacterData("dynamicTranslate") },
+		characterIntro: { ...collectCharacterData("characterIntro"), ...characterIntros },
 		card: { ...cards },
-		skill: { ...skills },
-		translate: { ...translates, ...voices, ...characterSortTranslate },
+		skill: { ...collectCharacterData("skill") },
+		translate: { ...collectCharacterData("translate"), ...translates, ...characterSortTranslate },
 		pinyins: { ...pinyins },
 	};
 });

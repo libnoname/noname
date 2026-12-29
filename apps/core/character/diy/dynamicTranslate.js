@@ -1,12 +1,6 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const dynamicTranslates = {
-	nsjiquan(player) {
-		if (player.storage.nsfuwei) {
-			return "锁定技，与你距离1以内的其他角色造成或受到伤害后，你将其区域内的一张牌置于你的武将牌上（称为“威”）。你使用【杀】的次数上限+X（X为“威”数）。";
-		}
-		return "与你距离1以内的其他角色造成或受到伤害后，你可以将其区域内的一张牌置于你的武将牌上（称为“威”）。你使用【杀】的次数上限+X（X为“威”数）。";
-	},
 	abyusa_jueqing(player) {
 		if (player.storage.abyusa_jueqing_rewrite) {
 			return "锁定技，你即将造成的伤害均视为失去体力。";
@@ -53,33 +47,6 @@ const dynamicTranslates = {
 		}
 		str += "进行判定。若结果为红色/黑色，此伤害-1/+1。";
 		return str;
-	},
-	nsdiewu(player) {
-		if (player.storage.nspojian) {
-			return "当你获得两张或更多的牌后/受到伤害后，你获得一个“蝶舞”标记；你可移去一枚“蝶舞”标记，然后视为使用一张【杀】。当你以此法使用【杀】造成伤害后，则你摸一张牌。";
-		}
-		return "当你获得两张或更多的牌后/受到伤害后，你获得一个“蝶舞”标记；你可移去一枚“蝶舞”标记，然后视为使用一张【杀】或【闪】。当你以此法使用【杀】造成伤害后，则你摸一张牌。";
-	},
-	nsfuzhou(player) {
-		var str = "出牌阶段限";
-		str += player.storage.nstaiping ? "两" : "一";
-		str += "次。你可以将一张黑色牌置于一名角色的判定区内，称为“符”。其于判定阶段进行“符”判定，若判定结果为：黑色，其受到";
-		str += player.storage.nsfuzhou_damage ? "两" : "一";
-		str += "点雷属性伤害并弃置一张牌；红色，你摸两张牌，";
-		str += player.storage.nsfuzhou_draw ? "该角色回复1点体力并摸一张牌，且本回合的手牌上限+1。" : "且该角色本回合手牌上限减1。";
-		return str;
-	},
-	nsguidao(player) {
-		if (player.storage.nstaiping) {
-			return "一名角色的判定牌生效前，你可以打出一张牌替换之。";
-		}
-		return "一名角色的判定牌生效前，你可以打出一张黑色牌替换之。";
-	},
-	junkchigang(player) {
-		if (player.storage.junkchigang) {
-			return `转换技，锁定技。判定阶段开始前，你取消此阶段。然后你获得一个额外的：阳，摸牌阶段；<span class="bluetext">阴，出牌阶段。</span>`;
-		}
-		return `转换技，锁定技。判定阶段开始前，你取消此阶段。然后你获得一个额外的：<span class="bluetext">阳，摸牌阶段</span>；阴，出牌阶段。`;
 	},
 };
 export default dynamicTranslates;

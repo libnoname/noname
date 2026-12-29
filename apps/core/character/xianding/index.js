@@ -1,22 +1,26 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import characters from "./character.js";
 import cards from "./card.js";
 import pinyins from "./pinyin.js";
-import skills from "./skill.js";
 import translates from "./translate.js";
 import characterTitles from "./characterTitle.js";
 import characterIntros from "./intro.js";
-import perfectPairs from "./perfectPairs.js";
-import characterFilters from "./characterFilter.js";
-import dynamicTranslates from "./dynamicTranslate.js";
-import voices from "./voices.js";
 import { characterSort, characterSortTranslate } from "./sort.js";
+
+const characterContributions = Object.values(import.meta.glob("./characters/*.js", { eager: true }));
+
+function collectCharacterData(section) {
+	const data = {};
+	for (const contribution of characterContributions) {
+		Object.assign(data, contribution[section]);
+	}
+	return data;
+}
 
 game.import("character", function () {
 	return {
 		name: "xianding",
 		connect: true,
-		character: { ...characters },
+		character: { ...collectCharacterData("character") },
 		characterSort: {
 			xianding: characterSort,
 		},
@@ -34,14 +38,14 @@ game.import("character", function () {
 			dc_sb_pangtong: [["dc_sb_pangtong_shadow", []]],
 			dc_sb_zhugeliang: [["dc_sb_zhugeliang_shadow", []]],
 		},
-		characterFilter: { ...characterFilters },
-		characterTitle: { ...characterTitles },
-		dynamicTranslate: { ...dynamicTranslates },
-		characterIntro: { ...characterIntros },
-		perfectPair: { ...perfectPairs },
+		characterFilter: { ...collectCharacterData("characterFilter") },
+		characterTitle: { ...collectCharacterData("characterTitle"), ...characterTitles },
+		dynamicTranslate: { ...collectCharacterData("dynamicTranslate") },
+		characterIntro: { ...collectCharacterData("characterIntro"), ...characterIntros },
+		perfectPair: { ...collectCharacterData("perfectPair") },
 		card: { ...cards },
-		skill: { ...skills },
-		translate: { ...translates, ...voices, ...characterSortTranslate },
+		skill: { ...collectCharacterData("skill") },
+		translate: { ...collectCharacterData("translate"), ...translates, ...characterSortTranslate },
 		pinyins: { ...pinyins },
 	};
 });

@@ -1,29 +1,33 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import characters from "./character.js";
 import cards from "./card.js";
 import pinyins from "./pinyin.js";
-import skills from "./skill.js";
 import translates from "./translate.js";
 import characterIntros from "./intro.js";
-import characterFilters from "./characterFilter.js";
 import characterTitles from "./characterTitle.js";
-import dynamicTranslates from "./dynamicTranslate.js";
-import perfectPairs from "./perfectPairs.js";
-import voices from "./voices.js";
 import { characterSort, characterSortTranslate } from "./sort.js";
+
+const characterContributions = Object.values(import.meta.glob("./characters/*.js", { eager: true }));
+
+function collectCharacterData(section) {
+	const data = {};
+	for (const contribution of characterContributions) {
+		Object.assign(data, contribution[section]);
+	}
+	return data;
+}
 
 game.import("character", function () {
 	return {
 		name: "mobile",
 		connect: true,
-		character: { ...characters },
+		character: { ...collectCharacterData("character") },
 		characterSort: {
 			mobile: characterSort,
 		},
-		characterFilter: { ...characterFilters },
-		characterTitle: { ...characterTitles },
-		dynamicTranslate: { ...dynamicTranslates },
-		characterIntro: { ...characterIntros },
+		characterFilter: { ...collectCharacterData("characterFilter") },
+		characterTitle: { ...collectCharacterData("characterTitle"), ...characterTitles },
+		dynamicTranslate: { ...collectCharacterData("dynamicTranslate") },
+		characterIntro: { ...collectCharacterData("characterIntro"), ...characterIntros },
 		characterSubstitute: {
 			mb_caomao: [
 				["mb_caomao_shadow", ["die:mb_caomao"]],
@@ -69,14 +73,12 @@ game.import("character", function () {
 				["mb_cuilingyi_xiuge3", ["die:mb_cuilingyi"]],
 			],
 			zhuji: [["zhuji_shadow", []]],
-			pot_zhouyu: [
-				["pot_zhouyu_shadow", []],
-			],
+			pot_zhouyu: [["pot_zhouyu_shadow", []]],
 		},
 		card: { ...cards },
-		skill: { ...skills },
-		perfectPair: { ...perfectPairs },
-		translate: { ...translates, ...voices, ...characterSortTranslate },
+		skill: { ...collectCharacterData("skill") },
+		perfectPair: { ...collectCharacterData("perfectPair") },
+		translate: { ...collectCharacterData("translate"), ...translates, ...characterSortTranslate },
 		pinyins: { ...pinyins },
 	};
 });

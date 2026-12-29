@@ -4,6 +4,7 @@ import { join } from "path";
 import { existsSync, readdirSync, writeFileSync } from "fs";
 import { Target, viteStaticCopy } from "vite-plugin-static-copy";
 import generateImportMap from "./vite-plugin-importmap";
+import { generateCharacterRank } from "./generateCharacterRank";
 import jit from "@noname/jit";
 import type { BuildChannel, BuildInfo } from "../noname/util/meta";
 
@@ -16,6 +17,8 @@ const root = join(import.meta.dirname, "..");
  * 然后依次执行本体构建和包体构建。
  */
 async function main() {
+	generateCharacterRank();
+
 	/**
 	 * 编译目标
 	 *
