@@ -46,7 +46,7 @@
         "@noname/fs": "workspace:*",
         "@noname/jit": "workspace:*",
         "codemirror": "^6.0.2",
-        "core-js-bundle": "^3.48.0",
+        "core-js-bundle": "^3.52.0",
         "crypto-js": "^4.2.0",
         "dedent": "^1.7.1",
         "error-stack-parser": "^2.1.4",
@@ -59,20 +59,20 @@
         "stackframe": "^1.3.4",
         "stacktrace-gps": "^3.1.2",
         "stacktrace-js": "^2.0.2",
-        "vue": "^3.5.28",
+        "vue": "^3.5.48",
         "ws": "^8.19.0"
     },
     "devDependencies": {
         "@types/cordova": "^11.0.3",
         "@types/crypto-js": "^4.2.2",
         "@types/fs-extra": "^11.0.4",
-        "@types/ws": "^8.18.1",
-        "@vitejs/plugin-vue": "^6.0.4",
-        "concurrently": "^9.2.1",
+        "@types/ws": "^8.18.2",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "concurrently": "^9.2.5",
         "cross-env": "^10.1.0",
-        "fs-extra": "^11.3.3",
+        "fs-extra": "^11.4.1",
         "glob": "^13.0.3",
-        "vite": "^7.3.1",
+        "vite": "^7.3.8",
         "vite-plugin-static-copy": "^3.2.0"
     }
 }
