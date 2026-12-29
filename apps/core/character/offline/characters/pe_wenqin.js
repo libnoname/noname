@@ -98,3 +98,5 @@ export const characterTitle = {
 };
 
 export const rank = "b";
+
+export const rarity = "rare";

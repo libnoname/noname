@@ -48,3 +48,5 @@ export const characterIntro = {
 };
 
 export const rank = "s";
+
+export const rarity = "legend";

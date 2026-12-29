@@ -351,3 +351,5 @@ export const characterIntro = {
 };
 
 export const rank = "ap";
+
+export const rarity = "legend";

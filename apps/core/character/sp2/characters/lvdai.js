@@ -14,3 +14,5 @@ export const rank = "am";
 export const translate = {
 	"#lvdai:die": "再也不能，为吴国奉身了……",
 };
+
+export const rarity = "rare";

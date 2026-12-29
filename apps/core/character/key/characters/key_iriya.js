@@ -864,3 +864,5 @@ export const translate = {
 };
 
 export const rank = "s";
+
+export const rarity = "epic";

@@ -242,3 +242,5 @@ export const characterTitle = {
 };
 
 export const rank = "bm";
+
+export const rarity = "rare";

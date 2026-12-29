@@ -379,3 +379,5 @@ export const dynamicTranslate = {
 };
 
 export const rank = "s";
+
+export const rarity = "legend";

@@ -193,3 +193,5 @@ export const characterFilter = {
 };
 
 export const rank = "am";
+
+export const rarity = "legend";

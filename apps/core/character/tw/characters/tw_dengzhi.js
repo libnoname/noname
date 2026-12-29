@@ -74,3 +74,5 @@ export const characterTitle = {
 };
 
 export const rank = "bp";
+
+export const rarity = "epic";

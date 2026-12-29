@@ -232,3 +232,5 @@ export const characterFilter = {
 };
 
 export const rank = "b";
+
+export const rarity = "rare";

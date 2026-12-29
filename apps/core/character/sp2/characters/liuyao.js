@@ -15,3 +15,5 @@ export const rank = "c";
 export const translate = {
 	"#liuyao:die": "伯符小儿，还我子义！",
 };
+
+export const rarity = "junk";

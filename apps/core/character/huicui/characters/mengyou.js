@@ -178,3 +178,5 @@ export const characterIntro = {
 };
 
 export const rank = "am";
+
+export const rarity = "epic";

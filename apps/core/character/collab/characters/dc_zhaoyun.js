@@ -268,3 +268,5 @@ export const characterInitFilter = {
 };
 
 export const rank = "bp";
+
+export const rarity = "rare";

@@ -300,3 +300,5 @@ export const characterTitle = {
 };
 
 export const rank = "s";
+
+export const rarity = "legend";

@@ -11,3 +11,5 @@ export const character = {
 };
 
 export const rank = "b";
+
+export const rarity = "rare";

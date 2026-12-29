@@ -205,3 +205,5 @@ export const translate = {
 	minagi_huanliu: "幻流",
 	minagi_huanliu_info: `准备阶段开始时，你可与一名其他角色进行“${get.poptip("rule_xieli")}”，并获得“远野小满”的所有技能直到目标角色的结束阶段开始。若“协力”成功，则你可以将所有手牌记录为“米券”。`,
 };
+
+export const rarity = "legend";

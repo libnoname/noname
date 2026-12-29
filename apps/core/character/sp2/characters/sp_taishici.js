@@ -15,3 +15,5 @@ export const rank = "c";
 export const translate = {
 	"#sp_taishici:die": "刘繇之见，短浅也……",
 };
+
+export const rarity = "junk";

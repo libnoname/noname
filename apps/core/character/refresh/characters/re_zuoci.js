@@ -509,3 +509,5 @@ export const characterFilter = {
 };
 
 export const rank = "bm";
+
+export const rarity = "rare";

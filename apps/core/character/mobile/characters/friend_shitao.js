@@ -286,3 +286,5 @@ export const translate = {
 export const characterTitle = {
 	friend_shitao: "月堕窠臼",
 };
+
+export const rarity = "rare";

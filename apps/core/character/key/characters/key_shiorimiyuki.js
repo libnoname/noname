@@ -111,3 +111,5 @@ export const translate = {
 };
 
 export const rank = "bp";
+
+export const rarity = "legend";

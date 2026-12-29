@@ -18,3 +18,5 @@ export const translate = {
 };
 
 export const rank = "c";
+
+export const rarity = "junk";

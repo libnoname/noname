@@ -216,3 +216,5 @@ export const characterTitle = {
 };
 
 export const rank = "a";
+
+export const rarity = "epic";

@@ -101,3 +101,5 @@ export const characterIntro = {
 };
 
 export const rank = "bm";
+
+export const rarity = "junk";

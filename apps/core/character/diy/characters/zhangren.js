@@ -15,3 +15,5 @@ export const rank = "bp";
 export const translate = {
 	"#zhangren:die": "本将军败于诸葛，无憾！",
 };
+
+export const rarity = "rare";

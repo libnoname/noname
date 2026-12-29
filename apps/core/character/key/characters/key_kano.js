@@ -126,3 +126,5 @@ export const translate = {
 	kano_poyu_info: "异能技，当你成为【杀】或伤害性锦囊牌的目标后，若仁库中有牌，你可判定。然后你可从仁库中移去一张与此牌类型或花色相同的牌，令此牌对你无效。",
 	kano_poyu_append: `<span style="font-family:yuanli">异能技：带有Charlotte标签，带有该标签的技能不受【技能失效】效果以及【技能失去】效果的影响</span>`,
 };
+
+export const rarity = "epic";

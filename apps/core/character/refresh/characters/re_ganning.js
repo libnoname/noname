@@ -130,3 +130,5 @@ export const characterTitle = {
 };
 
 export const rank = "c";
+
+export const rarity = "junk";

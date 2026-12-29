@@ -338,3 +338,5 @@ export const translate = {
 export const characterTitle = {
 	v_sunce: "勇冠三江势",
 };
+
+export const rarity = "legend";

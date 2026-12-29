@@ -193,3 +193,5 @@ export const characterIntro = {
 };
 
 export const rank = "d";
+
+export const rarity = "junk";

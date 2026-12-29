@@ -168,3 +168,5 @@ export const translate = {
 	michiru_sheyuan_info: "异能技，每轮限一次。若你没有“米券”，则你可以将所有手牌当做任意基本牌或普通锦囊牌使用，然后摸等量的牌。",
 	michiru_sheyuan_append: `<span style="font-family:yuanli">异能技：带有Charlotte标签，带有该标签的技能不受【技能失效】效果以及【技能失去】效果的影响</span>`,
 };
+
+export const rarity = "legend";
