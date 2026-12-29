@@ -96,6 +96,8 @@ export const translate = {
 	"#clankaiji1": "开济国朝之心，可曰昭昭。",
 	"#clankaiji2": "开大胜之世，匡大魏之朝。",
 	"#clan_wangchang:die": "大任未济，如何长眠九泉？",
+	"#clanzhongliu_clan_wangchang1": "吾族以国为重，故可为之中流。",
+	"#clanzhongliu_clan_wangchang2": "柱国之重担，击水之中流。",
 };
 
 export const characterTitle = {

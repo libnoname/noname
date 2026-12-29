@@ -14,6 +14,10 @@ export const translate = {
 	re_panzhangmazhong: "界潘璋马忠",
 	re_panzhangmazhong_prefix: "界",
 	"#re_panzhangmazhong:die": "不知黄雀在其傍！",
+	"#reduodao1": "宝刀配英雄，此刀志在必得！",
+	"#reduodao2": "你根本不会用刀！",
+	"#reanjian1": "暗箭中人，其疮及骨！",
+	"#reanjian2": "战阵之间，不厌诈伪！",
 };
 
 export const characterTitle = {

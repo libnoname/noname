@@ -12,6 +12,10 @@ export const character = {
 export const translate = {
 	xurong: "徐荣",
 	"#xurong:die": "此生无悔，心中无愧……",
+	"#xinfu_xionghuo1": "此镬加之于你，定有所伤！",
+	"#xinfu_xionghuo2": "凶镬沿袭，怎会轻易无伤？",
+	"#xinfu_shajue1": "杀伐决绝，不留后患。",
+	"#xinfu_shajue2": "吾即出，必绝之！",
 };
 
 export const characterTitle = {

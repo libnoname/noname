@@ -80,6 +80,12 @@ export const translate = {
 	retiaoxin: "挑衅",
 	retiaoxin_info: "出牌阶段限一次，你可以指定一名有牌的其他角色，该角色需对你使用一张【杀】，否则你弃置其一张牌。",
 	"#re_jiangwei:die": "可惜大计未成，吾已身陨……",
+	"#tiaoxin_re_jiangwei1": "黄口竖子，何必上阵送命？",
+	"#tiaoxin_re_jiangwei2": "汝如欲大败而归，则可进军一战！",
+	"#zhiji_re_jiangwei1": "维定当奋身以复汉室。",
+	"#zhiji_re_jiangwei2": "丞相之志，维必竭力而为。",
+	"#guanxing_re_jiangwei1": "知天易则观之，逆天难亦行之。",
+	"#guanxing_re_jiangwei2": "欲尽人事，亦先听天命。",
 };
 
 export const characterTitle = {

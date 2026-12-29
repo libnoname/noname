@@ -404,6 +404,11 @@ export const translate = {
 	"#twhuanji2": "借计代兵，以一隅抗九州。",
 	"#twchanggui1": "隆中鱼水，永安星落，数载恍然隔世。",
 	"#twchanggui2": "铁马冰河，金台临望，倏醒方叹无功。",
+	"#twbeiding_huan_zhugeliang_shadow1": "内外不懈如斯，长安不日可下。",
+	"#twbeiding_huan_zhugeliang_shadow2": "先帝英灵冥鉴，此番定成夙愿。",
+	"#twjielv_huan_zhugeliang_shadow1": "出箕谷，饮河洛，所至长安。",
+	"#twjielv_huan_zhugeliang_shadow2": "破司马，废伪政，誓还帝都。",
+	"#huan_zhugeliang_shadow:die": "一人之愿，终难逆天命……",
 };
 
 export const dynamicTranslate = {

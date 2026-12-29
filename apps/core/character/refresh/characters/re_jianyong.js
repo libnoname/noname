@@ -13,6 +13,8 @@ export const translate = {
 	re_jianyong: "界简雍",
 	re_jianyong_prefix: "界",
 	"#re_jianyong:die": "此景竟无言以对……",
+	"#jyzongshi_re_jianyong1": "能断大事者，不拘小节。",
+	"#jyzongshi_re_jianyong2": "闲暇自得，威仪不肃。",
 };
 
 export const characterTitle = {

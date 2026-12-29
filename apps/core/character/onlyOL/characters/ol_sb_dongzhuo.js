@@ -306,6 +306,10 @@ export const translate = {
 	"#olzhibin4": "天大地大，我董卓最大！",
 	"#olzhibin5": "我为天下计，岂惜小民哉！",
 	"#olzhibin6": "醉卧美人膝，醒掌天下权！",
+	"#dcfencheng_ol_sb_dongzhuo1": "焚城为焰，炙脍犒三军。",
+	"#ol_sb_dongzhuo1:die": "关东鼠辈，怎敢忤逆天命？",
+	"#ol_sb_dongzhuo2:die": "悔不该踌躇不前呐……",
+	"#ol_sb_dongzhuo3:die": "孟德举刀，意欲何为？",
 };
 
 export const characterTitle = {

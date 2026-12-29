@@ -390,6 +390,11 @@ export const translate = {
 	"#dcsbzhanyan1": "东风若知趣，应携离火来! ",
 	"#dcsbzhanyan2": "今日便让这七百里烽火，照亮尔等愚目! ",
 	"#dc_sb_luxun:die": "夷陵火光，终究照不亮江东长夜。",
+	"#dcsbjunmou_dc_sb_luxun_shadow1": "此棋方至中盘，勿用潜龙惊渊。",
+	"#dcsbjunmou_dc_sb_luxun_shadow2": "昔年越王卧薪，非惧甲戈，乃待天时。",
+	"#dcsbzhanyan_dc_sb_luxun_shadow1": "江东陆伯言，问刘皇叔安! ",
+	"#dcsbzhanyan_dc_sb_luxun_shadow2": "汝非真金，当惧火炼! ",
+	"#dc_sb_luxun_shadow:die": "滔滔大江，不及人心之险。",
 };
 
 export const dynamicTranslate = {

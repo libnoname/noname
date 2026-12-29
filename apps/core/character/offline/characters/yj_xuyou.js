@@ -157,6 +157,8 @@ export const translate = {
 	yjchenggong_info: "当一名角色使用牌指定第一个目标后，若此牌目标数大于1，你可以令其摸一张牌。",
 	yjzezhu: "择主",
 	yjzezhu_info: "出牌阶段限一次。你可以获得主公区域内的一张牌，然后交给其一张牌。",
+	"#chenggong1": "吾与主公患难之交也！",
+	"#chenggong2": "我豫州人才济济，元皓之辈，不堪大用。",
 };
 
 export const characterTitle = {

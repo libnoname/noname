@@ -140,6 +140,10 @@ export const translate = {
 	"#reweimu1": "此伤与我无关。",
 	"#reweimu2": "还是另寻他法吧。",
 	"#re_jiaxu:die": "此劫，我亦有所算……",
+	"#wansha_re_jiaxu1": "有谁敢试试？",
+	"#wansha_re_jiaxu2": "斩草务尽，以绝后患。",
+	"#luanwu_re_jiaxu1": "一切都在我的掌控中！",
+	"#luanwu_re_jiaxu2": "这乱世还不够乱！",
 };
 
 export const characterTitle = {

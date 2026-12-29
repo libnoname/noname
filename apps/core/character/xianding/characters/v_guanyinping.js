@@ -227,6 +227,11 @@ export const translate = {
 	"#dcdichou1": "不绣鸳鸯绣鹿布，一刀明月一刀秋。",
 	"#dcdichou2": "枪作钗，甲为裳，何须对镜贴花黄。",
 	"#v_guanyinping:die": "不听不听，我就不听！",
+	"#dcshaowei_v_guanyinping_shadow1": "青锋照月轮，且看刀光映父魂！",
+	"#dcshaowei_v_guanyinping_shadow2": "长刀承父志，巾帼何曾让须眉？",
+	"#dcdichou_v_guanyinping_shadow1": "荆襄旧仇，当须新血祭！",
+	"#dcdichou_v_guanyinping_shadow2": "铁铸女儿心，此身敢教天地凄！",
+	"#v_guanyinping_shadow:die": "父仇未报，我何瞑目？",
 };
 
 export const characterTitle = {

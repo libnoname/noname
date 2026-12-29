@@ -161,6 +161,8 @@ export const translate = {
 	"#lvlingqi:die": "父亲，女儿好累……",
 	"#llqshenwei1": "我乃温侯吕奉先之女！",
 	"#llqshenwei2": "继父神威，无坚不摧！",
+	"#wushuang_lvlingqi1": "猛将策良骥，长戟破敌营。",
+	"#wushuang_lvlingqi2": "杀气腾剑戟，严风卷戎装。",
 };
 
 export const characterTitle = {

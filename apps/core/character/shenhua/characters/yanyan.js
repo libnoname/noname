@@ -85,6 +85,8 @@ export const translate = {
 	nzry_juzhan: "拒战",
 	nzry_juzhan_info: "转换技，阳：当你成为其他角色【杀】的目标后，你可以与其各摸一张牌，然后其本回合内不能再对你使用牌。阴：当你使用【杀】指定一名角色为目标后，你可以获得其一张牌，然后你本回合内不能再对其使用牌。",
 	"#yanyan:die": "宁可断头死，安能屈膝降！",
+	"#nzry_juzhan_11": "砍头便砍头，何为怒耶！",
+	"#nzry_juzhan_12": "我州但有断头将军，无降将军也！",
 };
 
 export const dynamicTranslate = {

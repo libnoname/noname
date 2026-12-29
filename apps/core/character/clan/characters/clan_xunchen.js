@@ -170,6 +170,8 @@ export const translate = {
 	"#clanbeishi1": "虎卑其势，将有所逮。",
 	"#clanbeishi2": "至山穷水尽，复柳暗花明。",
 	"#clan_xunchen:die": "行二臣之为，羞见列祖……",
+	"#clandaojie_clan_xunchen1": "此生所重者，慷慨之节也。",
+	"#clandaojie_clan_xunchen2": "愿以此身，全清尚之节。",
 };
 
 export const characterTitle = {

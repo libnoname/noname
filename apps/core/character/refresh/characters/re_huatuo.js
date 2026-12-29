@@ -72,6 +72,8 @@ export const translate = {
 	"#new_reqingnang1": "舒活筋络，方解病痛之苦。",
 	"#new_reqingnang2": "悬丝诊脉，顽疾可医。",
 	"#re_huatuo:die": "生老病死，命不可违……",
+	"#jijiu_re_huatuo1": "妙手仁心，药到病除。",
+	"#jijiu_re_huatuo2": "救死扶伤，悬壶济世。",
 };
 
 export const characterTitle = {

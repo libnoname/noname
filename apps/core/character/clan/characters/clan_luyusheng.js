@@ -419,6 +419,8 @@ export const translate = {
 	"#clanjianbai1": "阿耶答应我的事，一定能做到。",
 	"#clanjianbai2": "花开有期，世间流水终会相逢。",
 	"#clan_luyusheng:die": "船儿总有码头，鸟儿总有窠，我又往何处去呢？",
+	"#clanzelie_clan_luyusheng1": "不许哭，要做个大人。",
+	"#clanzelie_clan_luyusheng2": "转瞬之景，何故常忧我心。",
 };
 
 export const characterTitle = {

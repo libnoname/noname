@@ -43,6 +43,7 @@ export const translate = {
 	moon_jushou_info: "结束阶段，你可以摸一张牌并翻面。",
 	"#jushou1": "我先休息一会！",
 	"#jushou2": "尽管来吧！",
+	"#new_caoren:die": "实在是守不住了……",
 };
 
 export const characterTitle = {

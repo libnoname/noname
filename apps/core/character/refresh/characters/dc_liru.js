@@ -173,6 +173,8 @@ export const translate = {
 	"#dcfencheng1": "堆薪聚垛，以燃焚天之焰！",
 	"#dcfencheng2": "就让这熊熊烈焰，为尔等送葬！",
 	"#dc_liru:die": "多行不义，必自毙……",
+	"#juece_dc_liru1": "乏谋少计，别做无谓挣扎了！",
+	"#juece_dc_liru2": "缺兵少粮，看你还能如何应对？",
 };
 
 export const characterTitle = {

@@ -350,6 +350,8 @@ export const translate = {
 	"#mingshi2": "名士之风，仁义高洁。",
 	"#lirang1": "夫礼先王以承天之道，以治人之情。",
 	"#lirang2": "谦者，德之柄也，让者，礼之逐也。",
+	"#xiaoji_sp_sunshangxiang1": "弓马何须忌红妆？",
+	"#xiaoji_sp_sunshangxiang2": "双剑夸巧，不让须眉！",
 };
 
 export const characterTitle = {

@@ -154,6 +154,8 @@ export const translate = {
 	"#ol_xiahouyuan:die": "我的速度，还是不够……",
 	"#rexianzhen1": "陷阵之志，有死无生！",
 	"#rexianzhen2": "攻则破城，战则克敌。",
+	"#shensu1_ol_xiahouyuan1": "健步如飞，破敌不备！",
+	"#shensu1_ol_xiahouyuan2": "奔逸绝尘，不留踪影！",
 };
 
 export const characterTitle = {

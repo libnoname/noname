@@ -500,6 +500,8 @@ export const translate = {
 	"#dcjiushi1": "花开易见落难寻。",
 	"#dcjiushi2": "金樽盛清酒，烟景入诗篇。",
 	"#dc_caozhi:die": "一生轻松待来生……",
+	"#reluoying_dc_caozhi1": "花落断情伤，心碎斩痴妄。",
+	"#reluoying_dc_caozhi2": "流水不言恨，落英难解愁。",
 };
 
 export const dynamicTranslate = {

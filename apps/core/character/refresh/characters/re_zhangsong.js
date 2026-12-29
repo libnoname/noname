@@ -103,6 +103,8 @@ export const translate = {
 	"#rexiantu1": "此图载益州山水，请君纳之。",
 	"#rexiantu2": "我献梧木一株，为引凤而来。",
 	"#re_zhangsong:die": "恨未见使君，入主益州……",
+	"#qiangzhi_re_zhangsong1": "过目难忘，千载在我腹间。",
+	"#qiangzhi_re_zhangsong2": "吾目为镜，可照世间文字。",
 };
 
 export const characterTitle = {

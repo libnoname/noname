@@ -304,6 +304,8 @@ export const translate = {
 	"#niluan1": "如果不能功成名就，那就干脆为祸一方！",
 	"#niluan2": "哈哈哈哈哈，天下之事皆无常！",
 	"#hansui:die": "马侄儿为何……啊！",
+	"#xiaoxi_hansui1": "两军交战，勇者为胜！",
+	"#xiaoxi_hansui2": "打你个措手不及！",
 };
 
 export const characterTitle = {

@@ -99,6 +99,8 @@ export const translate = {
 	"#jijiu1": "别紧张，有老夫呢。",
 	"#jijiu2": "救人一命，胜造七级浮屠。",
 	"#huatuo:die": "医者……不能自医啊……",
+	"#puji1": "悬壶济世，普渡众生。",
+	"#puji2": "祛病除魔，妙手回春。",
 };
 
 export const characterTitle = {

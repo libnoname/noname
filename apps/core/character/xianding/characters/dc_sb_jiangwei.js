@@ -173,6 +173,11 @@ export const translate = {
 	"#dcsbfuzhan1": "丞相！五丈原的那盏灯，没有灭！",
 	"#dcsbfuzhan2": "汉贼不两立，王业不偏安！",
 	"#dc_sb_jiangwei:die": "天地君师在上，维尽力了。",
+	"#dcsbjuemou_dc_sb_jiangwei_shadow1": "晋道克昌，皆君之功，艾何窃之？",
+	"#dcsbjuemou_dc_sb_jiangwei_shadow2": "一山难容二虎，二士争桃，唯一人饱腹。",
+	"#dcsbfuzhan_dc_sb_jiangwei_shadow1": "维才疏智短，拼得一死也要保住先帝基业！",
+	"#dcsbfuzhan_dc_sb_jiangwei_shadow2": "愿陛下忍数日之辱，臣欲使社稷危而复安，日月幽而复明。",
+	"#dc_sb_jiangwei_shadow:die": "国亡之日，当有忠士随赴黄泉。",
 };
 
 export const dynamicTranslate = {

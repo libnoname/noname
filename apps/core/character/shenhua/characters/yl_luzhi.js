@@ -208,6 +208,10 @@ export const translate = {
 	nzry_zhenliang: "贞良",
 	nzry_zhenliang_info: "转换技，阳：出牌阶段限一次，你可以弃置一张与“任”颜色相同的牌并对攻击范围内的一名角色造成1点伤害。阴：当你于回合外使用或打出的牌结算完成后，若此牌与“任”颜色相同，则你可以令一名角色摸一张牌。",
 	"#yl_luzhi:die": "泓泓眸子宿渊亭，不见蛾眉只见经……",
+	"#nzry_mingren_11": "吾之任，君之明举！",
+	"#nzry_mingren_12": "得义真所救，吾任之必尽瘁以报。",
+	"#nzry_zhenliang_11": "贞洁贤良，吾之本心。",
+	"#nzry_zhenliang_12": "风霜以别草木之性，危乱而见贞良之节。",
 };
 
 export const dynamicTranslate = {

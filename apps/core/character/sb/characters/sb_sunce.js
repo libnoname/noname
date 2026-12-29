@@ -245,6 +245,10 @@ export const translate = {
 	"#sbzhiba1": "知君英豪，望来归效！",
 	"#sbzhiba2": "孰胜孰负，犹未可知！",
 	"#sb_sunce:die": "大志未展，权弟当继……",
+	"#sbyingzi_sb_sunce1": "今与公瑾相约，共图天下霸业！",
+	"#sbyingzi_sb_sunce2": "空言岂尽意，跨马战沙场！",
+	"#yinghun_sb_sunce1": "父亲英魂犹在，助我定乱平贼！",
+	"#yinghun_sb_sunce2": "扫尽门庭之寇，贼自畏我之威！",
 };
 
 export const dynamicTranslate = {

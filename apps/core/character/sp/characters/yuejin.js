@@ -183,6 +183,7 @@ export const translate = {
 	"#xiaoguo1": "三军听我号令，不得撤退！",
 	"#xiaoguo2": "看我先登城头，立下首功！",
 	"#yuejin:die": "箭疮发作，吾命休矣……",
+	"#suishi2": "一损俱损……",
 };
 
 export const characterTitle = {

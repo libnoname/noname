@@ -347,6 +347,8 @@ export const translate = {
 	"#clanhuanyin1": "且将此身，还于阴氏。",
 	"#clanhuanyin2": "生不得同户，死可葬同穴乎？",
 	"#clan_xuncai:die": "苦难已过，世间大好……",
+	"#clandaojie_clan_xuncai1": "女子有节，宁死蹈之。",
+	"#clandaojie_clan_xuncai2": "荀氏三纲，死不贰嫁。",
 };
 
 export const characterTitle = {

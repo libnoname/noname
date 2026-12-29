@@ -172,6 +172,8 @@ export const translate = {
 	"#mbdieyin1": " 琴音之变，在技，更在心。",
 	"#mbdieyin2": " 弦振如雷奔，韵转若涡旋。",
 	"#mb_zhouyu:die": " 伯牙碎琴酬知己，非止绝响更绝情。",
+	"#qinyin_mb_zhouyu1": " 散音沉沉，若松根盘壑。",
+	"#qinyin_mb_zhouyu2": " 泛音粼粼，如江水流渚。",
 };
 
 export const characterTitle = {

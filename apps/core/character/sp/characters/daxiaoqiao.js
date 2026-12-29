@@ -310,6 +310,8 @@ export const translate = {
 	"#xingwu1": "哼，不要小瞧女孩子哦！",
 	"#xingwu2": "姐妹齐心，其利断金。",
 	"#daxiaoqiao:die": "伯符，公瑾，请一定要守住我们的江东啊！",
+	"#tianxiang_daxiaoqiao1": "哼，我才不怕你呢~",
+	"#tianxiang_daxiaoqiao2": "替我挡着吧~",
 };
 
 export const characterTitle = {

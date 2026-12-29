@@ -10,3 +10,7 @@ export const character = {
 };
 
 export const rank = "c";
+
+export const translate = {
+	"#re_zhangliang:die": "人公也难逃被人所杀……",
+};

@@ -224,6 +224,8 @@ export const translate = {
 	"#xinzongxuan1": "天命所定，乃天数之法。",
 	"#xinzongxuan2": "因果循坏，已有定数。",
 	"#xin_yufan:die": "若听谏言，何至如此……",
+	"#zhiyan_xin_yufan1": "此事，臣有一言要讲。",
+	"#zhiyan_xin_yufan2": "还望将军听我一言。",
 };
 
 export const characterTitle = {

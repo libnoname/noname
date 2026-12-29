@@ -522,6 +522,12 @@ export const translate = {
 	"#old_wushen1": "威名当著于国，我武固命此世！",
 	"#old_wushen2": "天地伏于我名，万世将颂我威！",
 	"#sxrm_guanyu:die": "四海之敌皆欲斩我，然能灭我者，唯我也……",
+	"#rende_sxrm_guanyu1": "小国何图大业？所仗唯我一人！",
+	"#rende_sxrm_guanyu2": "关某何许人也？岂与老革俗子同列！",
+	"#qingnang_sxrm_guanyu1": "我固天神也，凡子何故见怪？",
+	"#qingnang_sxrm_guanyu2": "神人自决生死，不劳医叟费心！",
+	"#longyin_sxrm_guanyu1": "尔甚无能，竟劳我斩此侪类！",
+	"#longyin_sxrm_guanyu2": "蠢子自可返荆，休要误我战事！",
 };
 
 export const characterTitle = {

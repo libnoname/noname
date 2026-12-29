@@ -394,6 +394,8 @@ export const translate = {
 	reluanji_info: "你可以将两张与你本回合以此法转化的花色均不相同的手牌当【万箭齐发】使用，然后当一名角色因响应此牌而打出【闪】时，该角色摸一张牌。若你以此法使用的【万箭齐发】未造成伤害，则你可以在此牌结算完成后摸X张牌。（X为此牌的目标数）",
 	re_pangde: "庞德",
 	"#re_pangde:die": "我宁为国家鬼，不为贼将也！",
+	"#jianchu_re_pangde1": "来呀，冲杀出去，杀他个片甲不留。",
+	"#jianchu_re_pangde2": "一人一骑，横扫千军！",
 };
 
 export const characterTitle = {

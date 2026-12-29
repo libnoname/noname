@@ -428,6 +428,8 @@ export const translate = {
 	"#yijue1": "恩已断，义当绝！",
 	"#yijue2": "关某，向来恩怨分明！",
 	"#re_guanyu:die": "桃园一拜，恩义常在……",
+	"#wusheng_re_guanyu1": "刀锋所向，战无不克！",
+	"#wusheng_re_guanyu2": "逆贼，哪里走！",
 };
 
 export const characterTitle = {

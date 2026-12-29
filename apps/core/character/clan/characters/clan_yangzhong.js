@@ -162,6 +162,8 @@ export const translate = {
 	"#clankudu1": "大河汤汤，行路艰难辛苦。",
 	"#clankudu2": "羁途苦旅，终见月明花开。",
 	"#clan_yangzhong:die": "为之奈何，为之奈何！",
+	"#clanquhuo_clan_yangzhong1": "莫愁前路漫漫，脚下便是归途。",
+	"#clanquhuo_clan_yangzhong2": "多疑离情无用，长歌可以当哭。",
 };
 
 export const characterTitle = {

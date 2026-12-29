@@ -392,6 +392,10 @@ export const translate = {
 	"#juexiang1": "此曲不能绝矣！",
 	"#juexiang2": "一曲琴音，为我送别。",
 	"#jikang:die": "多少遗恨，俱随琴音去……",
+	"#juexiang_ji1": "一弹一拨，铿锵有力！",
+	"#juexiang_lie1": "一壶烈云烧，一曲人皆醉。",
+	"#juexiang_rou1": "君子以琴会友，以瑟辅人。",
+	"#juexiang_he1": "悠悠琴音，人人自醉。",
 };
 
 export const characterTitle = {

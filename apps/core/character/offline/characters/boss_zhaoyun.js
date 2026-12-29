@@ -321,6 +321,10 @@ export const translate = {
 	boss_juejing_info: "锁定技，摸牌阶段开始前，你跳过此阶段。当你得到牌/失去手牌后，若你的手牌数大于四/小于四，则你将手牌摸至四张/弃置至四张。",
 	zhanjiang: "斩将",
 	zhanjiang_info: "准备阶段开始时，如果其他角色的装备区内有【青釭剑】，你可以获得之。",
+	"#dcjuejing1": "龙翔九天，曳日月于天地，换旧符于新岁。",
+	"#dcjuejing2": "御风万里，辟邪祟于宇外，映祥瑞于神州。",
+	"#boss_zhaoyun:die": "血染鳞甲，龙坠九天……",
+	"#juejing": "龙战于野，其血玄黄。",
 };
 
 export const characterTitle = {

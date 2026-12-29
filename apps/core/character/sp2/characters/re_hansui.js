@@ -13,6 +13,8 @@ export const character = {
 export const translate = {
 	re_hansui: "新杀韩遂",
 	re_hansui_prefix: "新杀",
+	"#spweiwu1": "凉州寸土，不可拱手让人。",
+	"#spweiwu2": "明遵旨，暗忤意。",
 };
 
 export const characterTitle = {

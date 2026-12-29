@@ -80,6 +80,8 @@ export const translate = {
 	"#olfuhun1": "东吴锦帆何处寻，且到我兄弟刀下问亡魂！",
 	"#olfuhun2": "青龙啸西川，蛇矛震祁山，此刃当饮仇雠血！",
 	"#ol_guanzhang:die": "兴/苞死无碍，唯汉志长存！",
+	"#wusheng_ol_guanzhang1": "水淹七军犹在目，今化陇上断后锋！",
+	"#paoxiao_ol_guanzhang1": "当阳桥头雷未绝，祁山阵前再显威！",
 };
 
 export const characterTitle = {

@@ -82,6 +82,8 @@ export const translate = {
 	"#rejigong1": "此时不战，更待何时！",
 	"#rejigong2": "箭在弦上，不得不发！",
 	"#re_guotufengji:die": "主公，我还有一计啊！",
+	"#shifei_re_guotufengji1": "若依吾计而行，许昌旦夕可破！",
+	"#shifei_re_guotufengji2": "先锋怯战，非谋策之过。",
 };
 
 export const characterTitle = {

@@ -153,6 +153,8 @@ export const translate = {
 	"#liyu1": "人不为己，天诛地灭。",
 	"#liyu2": "大丈夫，相时而动。",
 	"#re_lvbu:die": "我竟然输了……不可能！",
+	"#wushuang_re_lvbu1": "三个齐上，也不是我的对手！",
+	"#wushuang_re_lvbu2": "还有哪个敢挑战我！？",
 };
 
 export const characterTitle = {

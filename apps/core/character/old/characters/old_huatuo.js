@@ -13,6 +13,8 @@ export const character = {
 export const translate = {
 	old_huatuo: "OL华佗",
 	old_huatuo_prefix: "OL",
+	"#chulao1": "病入膏肓，需下猛药。",
+	"#chulao2": "病去，如抽丝。",
 };
 
 export const characterTitle = {

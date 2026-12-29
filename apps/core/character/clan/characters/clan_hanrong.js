@@ -260,6 +260,8 @@ export const translate = {
 	"#clanhuanjia1": "我之所言，皆为君好。",
 	"#clanhuanjia2": "吾言之切切，请君听之。",
 	"#clan_hanrong:die": "天下兴亡，皆苦百姓……",
+	"#clanxumin_clan_hanrong1": "江海陆沉，皆为黎庶之泪。",
+	"#clanxumin_clan_hanrong2": "天下汹汹，百姓何辜？",
 };
 
 export const characterTitle = {

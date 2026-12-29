@@ -542,6 +542,21 @@ export const translate = {
 	"#potxiongzi3": "纵有波汹浪涌，岂阻江海奔流？",
 	"#potxiongzi4": "雄图尽展，坐清天下归吴。",
 	"#pot_zhouyu:die": "大业终有成时，只恨未与伯符共见呐……",
+	"#potchiyun_pot_zhouyu_shadow1": "以此剑锋，送雄兵随江而去！",
+	"#potchiyun_pot_zhouyu_shadow2": "掌中星火，成燎原焚天之势。",
+	"#potchiyun_pot_zhouyu_shadow3": "诸位雄心壮志，看我驱策领图。",
+	"#potchiyun_pot_zhouyu_shadow4": "身后吴土灯火，当由吾来守护！",
+	"#potyanhui_pot_zhouyu_shadow1": "你我皆图此计，定是万无一失。",
+	"#potyanhui_pot_zhouyu_shadow2": "且看吾略，如何速定九州。",
+	"#potyanhui_pot_zhouyu_shadow3": "孟德自持势众，亦难撼动江东！",
+	"#potyanhui_pot_zhouyu_shadow4": "天下英雄尽出我辈，瑜自信独领风流！",
+	"#potyanhui_pot_zhouyu_shadow5": "火雨齐落，焰吞三千舟楫。",
+	"#potyanhui_pot_zhouyu_shadow6": "雄艟尽发，潮没百万曹军。",
+	"#potfentao_pot_zhouyu_shadow1": "孟德无需忧败，你我许都再会。",
+	"#potfentao_pot_zhouyu_shadow2": "曹公何须马革？三江亦可葬君！",
+	"#potfentao_pot_zhouyu_shadow3": "长江千里，业火尽付东流！",
+	"#potfentao_pot_zhouyu_shadow4": "北卒百万，今日当入大江！",
+	"#pot_zhouyu_shadow:die": "恨瑜以有涯之生，终难尽无穷之志……",
 };
 
 export const dynamicTranslate = {

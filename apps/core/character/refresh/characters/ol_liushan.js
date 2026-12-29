@@ -225,6 +225,10 @@ export const translate = {
 	"#ol_liushan:die": "将军英勇，我……我投降……",
 	"#sishu1": "蜀乐乡土，怎不思念？",
 	"#sishu2": "思乡心切，徘徊惶惶。",
+	"#xiangle_ol_liushan1": "嘿嘿嘿，还是玩耍快乐。",
+	"#xiangle_ol_liushan2": "美好的日子，应该好好享受。",
+	"#jijiang1_ol_liushan1": "爱卿爱卿，快来护驾！",
+	"#jijiang1_ol_liushan2": "将军快替我，拦下此贼！",
 };
 
 export const characterTitle = {

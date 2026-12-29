@@ -13,6 +13,8 @@ export const character = {
 export const translate = {
 	re_yujin: "毅重于禁",
 	re_yujin_prefix: "毅重",
+	"#yizhong1": "不先为备，何以待敌？",
+	"#yizhong2": "稳重行军，百战不殆！",
 };
 
 export const characterTitle = {

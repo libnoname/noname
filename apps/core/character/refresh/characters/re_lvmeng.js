@@ -162,6 +162,10 @@ export const translate = {
 	"#botu1": "今日起兵，渡江攻敌！",
 	"#botu2": "时机已到，全军出击！",
 	"#re_lvmeng:die": "你，给我等着！",
+	"#keji_re_lvmeng1": "蓄力待时，不争首功。",
+	"#keji_re_lvmeng2": "最好的机会，还在等着我。",
+	"#gongxin_re_lvmeng1": "哼，早知如此。",
+	"#gongxin_re_lvmeng2": "洞若观火，运筹帷幄。",
 };
 
 export const characterTitle = {

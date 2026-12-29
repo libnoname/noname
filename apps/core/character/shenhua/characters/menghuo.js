@@ -126,6 +126,8 @@ export const translate = {
 	"#zaiqi1": "起！",
 	"#zaiqi2": "丞相助我！",
 	"#menghuo:die": "七纵之恩……来世……再报了……",
+	"#manyi_menghuo1": "巨象阵，迎敌！",
+	"#manyi_menghuo2": "子弟兵们，跟我上！",
 };
 
 export const characterTitle = {

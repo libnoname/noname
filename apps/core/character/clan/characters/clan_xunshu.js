@@ -203,6 +203,8 @@ export const translate = {
 	"#clanbalong1": "八龙之蜿蜿，云旗之委蛇。",
 	"#clanbalong2": "穆王乘八牡，天地恣遨游。",
 	"#clan_xunshu:die": "天下陆沉，荀氏难支……",
+	"#clandaojie_clan_xunshu1": "荀人如玉，向节而生。",
+	"#clandaojie_clan_xunshu2": "竹有其节，焚之不改。",
 };
 
 export const characterTitle = {

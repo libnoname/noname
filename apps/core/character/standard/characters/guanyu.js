@@ -119,6 +119,8 @@ export const translate = {
 	"#wusheng1": "关羽在此，尔等受死！",
 	"#wusheng2": "看尔乃插标卖首！",
 	"#guanyu:die": "什么？此地名叫麦城？",
+	"#zhongyi1": "忠义是为将之本。",
+	"#zhongyi2": "为国尽忠，天经地义。",
 };
 
 export const characterTitle = {

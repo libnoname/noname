@@ -82,6 +82,8 @@ export const translate = {
 	"#rezaiqi1": "挫而弥坚，战而弥勇！",
 	"#rezaiqi2": "蛮人骨硬，其势复来！",
 	"#re_menghuo:die": "勿再放我，但求速死！",
+	"#huoshou1_re_menghuo1": "啸据哀牢，闻祸而喜！",
+	"#huoshou1_re_menghuo2": "坐据三山，蛮霸四野！",
 };
 
 export const characterTitle = {

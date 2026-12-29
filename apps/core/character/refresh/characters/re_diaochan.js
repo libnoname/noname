@@ -30,6 +30,8 @@ export const translate = {
 	"#rebiyue1": "梦蝶幻月，如沫虚妄。",
 	"#rebiyue2": "水映月明，芙蓉照倩影。",
 	"#re_diaochan:die": "我的任务，终于完成了……",
+	"#lijian_re_diaochan1": "赢家，才能得到我~",
+	"#lijian_re_diaochan2": "这场比赛，将军可要赢哦~",
 };
 
 export const characterTitle = {

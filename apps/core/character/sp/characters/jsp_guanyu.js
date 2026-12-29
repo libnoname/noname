@@ -137,6 +137,8 @@ export const translate = {
 	"#danji1": "单骑护嫂千里，只为桃园之义！",
 	"#danji2": "独身远涉，赤心归国！",
 	"#jsp_guanyu:die": "樊城一去，死亦无惧！",
+	"#wusheng_jsp_guanyu1": "以义传魂，以武入圣！",
+	"#wusheng_jsp_guanyu2": "义击逆流，武安黎庶。",
 };
 
 export const characterTitle = {

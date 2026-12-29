@@ -257,6 +257,8 @@ export const translate = {
 	"#clan_lutan:die": "一生大业，终散入江湖……",
 	"#clanzelie1": "遍览日月星辰，泽其光，沐其烈。",
 	"#clanzelie2": "为政以德，如北宸之烈烈。",
+	"#clanzelie_clan_lutan1": "湖上川泽，藏尽多少英烈尸骨。",
+	"#clanzelie_clan_lutan2": "润泽无声，虚名留与后世评说。",
 };
 
 export const rank = "a";

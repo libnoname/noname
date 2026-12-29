@@ -199,6 +199,15 @@ export const translate = {
 	"#clanxieshu4": "我若束手无策，诸位又有何施为？",
 	"#clanxieshu5": "今长缨在手，欲问鼎九州。",
 	"#clanxieshu6": "我有佐国之术，可缚苍龙。",
+	"#clanbaozu_clan_zhonghui1": "动我钟家的人，哼，你长了几个脑袋？",
+	"#clanbaozu_clan_zhonghui2": "有我在一日，谁也动不得吾族分毫。",
+	"#clanbaozu_clan_zhonghui3": "钟门欲屹万年，当先居万人之上。",
+	"#clanbaozu_clan_zhonghui4": "诸位同门，随我钟会赌一遭如何？",
+	"#clanbaozu_clan_zhonghui5": "不为刀下脍，且做俎上刀。",
+	"#clanbaozu_clan_zhonghui6": "吾族恒大，谁敢欺之？",
+	"#clan_zhonghui1:die": "兵来似欲作恶，当云何？",
+	"#clan_zhonghui2:die": "伯约误我！",
+	"#clan_zhonghui3:die": "谋事在人，成事在天……",
 };
 
 export const characterTitle = {

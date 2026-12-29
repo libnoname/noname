@@ -295,6 +295,8 @@ export const translate = {
 	"#clanchenya1": "喜怒不现于形，此为执中之道。",
 	"#clanchenya2": "胸有万丈之海，故而波澜不惊。",
 	"#clan_wanghun:die": "灭国之功本属我，奈何枉作他人衣……",
+	"#clanzhongliu_clan_wanghun1": "国潮汹涌，当为中流之砥柱。",
+	"#clanzhongliu_clan_wanghun2": "执剑斩巨浪，息风波者出我辈。",
 };
 
 export const characterTitle = {

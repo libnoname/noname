@@ -96,6 +96,8 @@ export const translate = {
 	"#dccunwei1": "陛下专宠，诸侯畏惧。",
 	"#dccunwei2": "君侧之人，众所畏惧。",
 	"#dc_huanghao:die": "难道都是我一个人的错吗！",
+	"#huisheng_dc_huanghao1": "不就是想要好处嘛？",
+	"#huisheng_dc_huanghao2": "这些都拿去。",
 };
 
 export const characterTitle = {

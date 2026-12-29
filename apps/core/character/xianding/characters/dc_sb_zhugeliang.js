@@ -423,6 +423,13 @@ export const translate = {
 	"#dcsbdingnan1": "七擒七纵南疆定，三顾三分天下平。",
 	"#dcsbdingnan2": "自此南中归汉，汉亦不负南中。",
 	"#dc_sb_zhugeliang:die": "吾虽功于社稷，必损寿矣。",
+	"#dcsbjingmou_dc_sb_zhugeliang_shadow1": "尔若再叛，王师所至，人与林俱焚。",
+	"#dcsbjingmou_dc_sb_zhugeliang_shadow2": "江山在德不在险，民心在帛不在戈。",
+	"#dcsbguyi_dc_sb_zhugeliang_shadow1": "二十八宿悬孤灯，独照我衣霜浓。",
+	"#dcsbguyi_dc_sb_zhugeliang_shadow2": "欲举杯，无人共，满堂新将，谁与话隆中？",
+	"#dcsbdingnan_dc_sb_zhugeliang_shadow1": "南中未定，何谈北复中原？",
+	"#dcsbdingnan_dc_sb_zhugeliang_shadow2": "杀人易，服人难，平南易，定南艰。",
+	"#dc_sb_zhugeliang_shadow:die": "天地不平，我心何甘？",
 };
 
 export const dynamicTranslate = {

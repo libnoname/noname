@@ -13,6 +13,7 @@ export const translate = {
 	fx_baosanniang: "芳许鲍三娘",
 	fx_baosanniang_ab: "手杀牢鲍三娘",
 	fx_baosanniang_prefix: "手杀|牢",
+	"#fx_baosanniang:die": "今生之缘，来世再续。",
 };
 
 export const rank = "bp";

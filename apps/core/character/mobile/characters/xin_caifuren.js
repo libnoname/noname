@@ -118,6 +118,8 @@ export const translate = {
 	"#xinqieting1": "密言？哼！早已入我耳中。",
 	"#xinqieting2": "此子不除，久必为患！",
 	"#xin_caifuren:die": "琮儿！啊啊……",
+	"#xianzhou_xin_caifuren1": "既是诸位之议，妾身复有何疑？",
+	"#xianzhou_xin_caifuren2": "我虽女流，亦知献州乃为长久之计。",
 };
 
 export const characterTitle = {

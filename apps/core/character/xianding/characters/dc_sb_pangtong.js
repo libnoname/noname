@@ -426,6 +426,14 @@ export const translate = {
 	"#dcsbhongce4": "遣使惑敌，擒首取兵，璋必自溃。",
 	"#dcsbhongce5": "退白帝，还荆州，亦可徐而图之。",
 	"#dc_sb_pangtong:die": "的卢的卢，今日妨我。",
+	"#dcsbyinmou_dc_sb_pangtong_shadow1": "鹿食苹，虎食鹿，鸱居梧桐，何以食腐鼠？",
+	"#dcsbyinmou_dc_sb_pangtong_shadow2": "昔尧舜相让以成贤名，季玉效之，亦不失为富家翁！",
+	"#dcsbhongce_dc_sb_pangtong_shadow1": "昔秦赵会于渑池，璋公麾下，有蔺姓卿乎？",
+	"#dcsbhongce_dc_sb_pangtong_shadow2": "张鲁居卧榻之侧，无皇叔备患，谁可安睡？",
+	"#dcsbhongce_dc_sb_pangtong_shadow3": "大人者，言不必信，行不必果。",
+	"#dcsbhongce_dc_sb_pangtong_shadow4": "君子之于天下，非于一人一城。",
+	"#dcsbhongce_dc_sb_pangtong_shadow5": "普天应元，嘉宾亦能夺主。",
+	"#dc_sb_pangtong_shadow:die": "大好江山，岂庸人居之！",
 };
 
 export const dynamicTranslate = {

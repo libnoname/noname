@@ -13,6 +13,8 @@ export const character = {
 export const translate = {
 	ol_huaxiong: "旧华雄",
 	ol_huaxiong_prefix: "旧",
+	"#new_reyaowu_ol_huaxiong1": "别得意的太早。",
+	"#new_reyaowu_ol_huaxiong2": "黄毛小儿，就这两下子吗？",
 };
 
 export const characterTitle = {

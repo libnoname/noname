@@ -329,6 +329,11 @@ export const translate = {
 	"#dcxiankuang1": "陛下夜嬉到明，明嬉到夜，能乐死曹叡否？",
 	"#dcxiankuang2": "相父字字珠玑，奈何汝看在眼里、忘之脑后！",
 	"#v_zhangxingcai:die": "陛下良善，请诸公容之辅之。",
+	"#dchuangnu_v_zhangxingcai_shadow1": "父啸当阳声未绝，我亦可退百万兵！",
+	"#dchuangnu_v_zhangxingcai_shadow2": "今江山有恙，我虽女流，亦当披坚执锐！",
+	"#dcxiankuang_v_zhangxingcai_shadow1": "常侍之祸未远，陛下欲效灵帝寻阿父阿母？",
+	"#dcxiankuang_v_zhangxingcai_shadow2": "这等谄媚小人，处之久矣，必同鱼肆之臭！",
+	"#v_zhangxingcai_shadow:die": "此生缘尽，来世再续连理枝。",
 };
 
 export const characterTitle = {

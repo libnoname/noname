@@ -340,6 +340,8 @@ export const translate = {
 	"#rejunxing1": "严法尚公，岂分贵贱而异施？",
 	"#rejunxing2": "情理可容之事，法未必能容！",
 	"#re_manchong:die": "宠一生为公，无愧忠俭之节……",
+	"#yuce_re_manchong1": "骄之以利，示之以慑！",
+	"#yuce_re_manchong2": "虽举得于外，则福生于内矣。",
 };
 
 export const characterTitle = {

@@ -169,6 +169,8 @@ export const translate = {
 	"#rexingshuai1": "家国兴衰，与君共担。",
 	"#rexingshuai2": "携君并进，共克此难。",
 	"#re_caorui:die": "胸有宏图待展，奈何命数已尽。",
+	"#huituo_re_caorui1": "拓土复疆，扬大魏鸿威。",
+	"#huituo_re_caorui2": "制律弘法，固天下社稷。",
 };
 
 export const characterTitle = {

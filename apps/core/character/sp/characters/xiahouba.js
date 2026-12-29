@@ -81,6 +81,12 @@ export const translate = {
 	baobian: "豹变",
 	baobian_info: `锁定技，若你的体力值为3或更少，你视为拥有技能${get.poptip("oltiaoxin")}；若你的体力值为2或更少；你视为拥有技能${get.poptip("olpaoxiao")}；若你的体力值为1，你视为拥有技能${get.poptip("xinshensu")}。`,
 	"#xiahouba:die": "弃魏投蜀，死而无憾……",
+	"#tiaoxin_xiahouba1": "跪下受降，饶你不死！",
+	"#tiaoxin_xiahouba2": "黄口小儿，可听过将军名号？",
+	"#paoxiao_xiahouba1": "喝啊！",
+	"#paoxiao_xiahouba2": "受死吧！",
+	"#shensu1_xiahouba1": "冲杀敌阵，来去如电！",
+	"#shensu1_xiahouba2": "今日有恙在身，须得速战速决！",
 };
 
 export const characterTitle = {

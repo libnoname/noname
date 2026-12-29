@@ -310,6 +310,11 @@ export const translate = {
 	"#dcsbmengmou1": "南北同仇，请皇叔移驾江东，共观花火。",
 	"#dcsbmengmou2": "孙刘一家，慕英雄之意，忾窃汉之敌。",
 	"#dc_sb_lusu:die": "虎可为之用，亦可为之伤……",
+	"#dcsbmingshi_dc_sb_lusu_shadow1": "今天下春秋已定，君不见南北沟壑乎？",
+	"#dcsbmingshi_dc_sb_lusu_shadow2": "善谋者借势而为，其化万物为己用。",
+	"#dcsbmengmou_dc_sb_lusu_shadow1": "合左抑右，定两家之盟。",
+	"#dcsbmengmou_dc_sb_lusu_shadow2": "求同存异，邀英雄问鼎。",
+	"#dc_sb_lusu_shadow:die": "青龙已巢，以何驱之？",
 };
 
 export const dynamicTranslate = {

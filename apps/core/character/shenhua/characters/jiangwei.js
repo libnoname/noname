@@ -107,6 +107,8 @@ export const translate = {
 	"#zhiji1": "先帝之志，丞相之托，不可忘也！",
 	"#zhiji2": "丞相厚恩，维万死不能相报。",
 	"#jiangwei:die": "我计不成，乃天命也……",
+	"#guanxing_jiangwei1": "继丞相之遗志，讨篡汉之逆贼！",
+	"#guanxing_jiangwei2": "克复中原，指日可待！",
 };
 
 export const characterTitle = {

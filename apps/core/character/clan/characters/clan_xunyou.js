@@ -198,6 +198,10 @@ export const translate = {
 	"#clanbaichu1": "腹有经纶，到用时施无穷之计。",
 	"#clanbaichu2": "胸纳甲兵，烽烟起可靖疆晏海。",
 	"#clan_xunyou:die": "吾知命之寿，明知命之节……",
+	"#clandaojie_clan_xunyou1": "秉忠正之心，可抚宁内外。",
+	"#clandaojie_clan_xunyou2": "贤者，温良恭俭让以得之。",
+	"#qice_clan_xunyou1": "二袁相争，此曹公得利之时。",
+	"#qice_clan_xunyou2": "穷寇宜追，需防死蛇之不僵。",
 };
 
 export const characterTitle = {

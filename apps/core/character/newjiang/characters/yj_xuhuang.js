@@ -121,6 +121,8 @@ export const translate = {
 	xinxhzhiyan_false: "治严",
 	xinxhzhiyan_info: "出牌阶段每项各限一次，若你的手牌数：大于体力值，则你可以将X张手牌交给一名其他角色（X为你的手牌数与体力值之差）；小于体力上限，则你可以摸X张牌且本阶段内不能再对其他角色使用牌。（X为你的手牌数与体力上限之差）",
 	"#yj_xuhuang:die": "唉，明主未遇，大功未成……",
+	"#xhzhiyan1": "治军严谨，方得精锐之师。",
+	"#xhzhiyan2": "精兵当严于律己，束身自修。",
 };
 
 export const characterTitle = {

@@ -124,6 +124,9 @@ export const translate = {
 	retongji: "同疾",
 	retongji_info: "攻击范围内包含你的角色成为【杀】的目标时，若你不是此【杀】的使用者或目标，其可弃置一张牌，然后将此【杀】转移给你。",
 	"#re_yuanshu:die": "把玉玺，还给我……",
+	"#wangzun1": "真命天子，八方拜服。",
+	"#tongji1": "弑君之罪，当诛九族！",
+	"#tongji2": "你，你这是反啦！",
 };
 
 export const characterTitle = {

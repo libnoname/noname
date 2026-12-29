@@ -255,6 +255,8 @@ export const translate = {
 	"#clanlianzhu1": "奸宦作乱，当联兵伐之。",
 	"#clanlianzhu2": "尽诛贼常侍，正在此时。",
 	"#clan_wukuang:die": "孟德何在？本初何在？",
+	"#clanmuyin_clan_wukuang1": "家有贵女，其德泽三代。",
+	"#clanmuyin_clan_wukuang2": "吾家当以此女而兴之。",
 };
 
 export const dynamicTranslate = {

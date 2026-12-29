@@ -251,6 +251,9 @@ export const translate = {
 	"#potjianlv2": "蜀汉若灭，恐唇亡齿寒啊。",
 	"#potjianlv3": "卫护江东，以全节义。",
 	"#zhuji:die": "诸葛融何以引军不发，致我有此惨败。",
+	"#potjiezhu_zhuji_shadow1": "城头旌旗不倒，吴土寸步不让！",
+	"#potjiezhu_zhuji_shadow2": "魏虏虽众，岂能撼我吴疆！",
+	"#zhuji_shadow:die": "哎，内忧至此，回天无力啊。",
 };
 
 export const characterTitle = {

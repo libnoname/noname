@@ -144,6 +144,10 @@ export const translate = {
 	"#olbaonue1": "天下群雄，唯我独尊！",
 	"#olbaonue2": "吾乃人屠，当以兵为贡。",
 	"#ol_dongzhuo:die": "地府……可有美人乎？",
+	"#roulin_ol_dongzhuo1": "醇酒美人，幸甚乐甚！",
+	"#roulin_ol_dongzhuo2": "这些美人，都可进贡。",
+	"#benghuai_ol_dongzhuo1": "何人伤我？",
+	"#benghuai_ol_dongzhuo2": "酒色伤身呐……",
 };
 
 export const characterTitle = {

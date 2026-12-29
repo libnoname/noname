@@ -202,6 +202,8 @@ export const translate = {
 	"#clanjuewei1": "今老贼入彀，徒做困兽而斗。",
 	"#clanjuewei2": "围虽固，然凭吾之勇毅可决。",
 	"#clan_lujing:die": "阿童复阿童，不畏岸兽，畏蛟龙……",
+	"#clanzelie_clan_lujing1": "曹贼之强，跨险南北，终止濡须铁壁。",
+	"#clanzelie_clan_lujing2": "伪备之盛，泽身白帝，胆裂江东风雷。",
 };
 
 export const characterTitle = {

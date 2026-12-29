@@ -70,6 +70,8 @@ export const translate = {
 	"#zhongjie1": "义士有忠节，可杀不可量！",
 	"#zhongjie2": "愿以骨血为饲，事汝君临天下。",
 	"#xinping:die": "老臣，尽力了……",
+	"#yongdi_xinping1": "袁门当兴，兴在明公！",
+	"#yongdi_xinping2": "主公之位，非君莫属。",
 };
 
 export const characterTitle = {

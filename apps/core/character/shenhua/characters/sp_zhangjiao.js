@@ -339,6 +339,8 @@ export const translate = {
 	"#huangtian21": "苍天不覆，黄天将替！",
 	"#huangtian22": "黄天立，民心顺，天下平。",
 	"#sp_zhangjiao:die": "黄天既覆……苍生何存？",
+	"#guidao_sp_zhangjiao1": "道施所向，皆由我控。",
+	"#guidao_sp_zhangjiao2": "哼哼，天意如此。",
 };
 
 export const characterTitle = {

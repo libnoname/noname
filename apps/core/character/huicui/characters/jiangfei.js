@@ -78,6 +78,10 @@ export const translate = {
 	dcshoucheng: "守成",
 	dcshoucheng_info: "每回合限一次，当一名角色于其回合外失去手牌后，若其没有手牌，你可令其摸两张牌。",
 	"#jiangfei:die": "墨守成规，终为其害啊……",
+	"#shengxi1": "国之生计，在民生息。",
+	"#shengxi2": "安民止战，兴汉室！",
+	"#shoucheng1": "待吾等助将军一臂之力！",
+	"#shoucheng2": "国库盈余，可助军威！",
 };
 
 export const characterTitle = {

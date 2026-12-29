@@ -266,6 +266,8 @@ export const translate = {
 	"#clanliuju1": "乡老十里相送，此驹可彰吾情。",
 	"#clanliuju2": "当逐千里之驹，情深可留嬴城。",
 	"#clan_hanshao:die": "天地不仁，万物何辜……",
+	"#clanxumin_clan_hanshao1": "民者，居野而多艰，不可不恤。",
+	"#clanxumin_clan_hanshao2": "天下之本，上为君，下为民。",
 };
 
 export const characterTitle = {

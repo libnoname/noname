@@ -172,6 +172,8 @@ export const translate = {
 	"#hanzhan1": "伯符，且与我一战！",
 	"#hanzhan2": "与君酣战，快哉快哉！",
 	"#re_taishici:die": "无妄之灾，难以避免……",
+	"#tianyi_re_taishici1": "天降大任，速战解围！",
+	"#tianyi_re_taishici2": "义不从之，天必不佑！",
 };
 
 export const characterTitle = {

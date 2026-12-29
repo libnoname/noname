@@ -323,6 +323,8 @@ export const translate = {
 	"#duwu1": "破曹大功，正在今朝！",
 	"#duwu2": "全力攻城！言退者，斩！",
 	"#zhugeke:die": "重权震主，是我疏忽了……",
+	"#yicong1": "冲啊！",
+	"#yicong2": "众将听令，排好阵势，御敌！",
 };
 
 export const characterTitle = {

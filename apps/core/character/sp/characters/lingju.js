@@ -362,6 +362,10 @@ export const translate = {
 	"#fenxin1": "杀人，诛心。",
 	"#fenxin2": "主上，这是最后的机会……",
 	"#lingju:die": "主上，对不起……",
+	"#qingyi1": "没牌，又有何不可能的？",
+	"#qingyi2": "翩翩逸云端，仿若桃花仙。",
+	"#jieyuan_more": "我所有的努力，都是为了杀你！",
+	"#jieyuan_less": "我必须活下去！",
 };
 
 export const dynamicTranslate = {

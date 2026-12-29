@@ -399,6 +399,8 @@ export const translate = {
 	"#dcsugang1": "秦汉败絮在前，朕岂假寐之主！",
 	"#dcsugang2": "众卿非犬，何故狺狺于朝堂！",
 	"#v_caopi:die": "建平所言八十，谓昼夜也，吾其绝矣。",
+	"#rexingshang_v_caopi1": "秋夜漫长，起坐彷徨，帝王一诺，践于秋月春风。",
+	"#rexingshang_v_caopi2": "西风萧瑟，草木摇落，余屈子行吟，宋玉悲秋。",
 };
 
 export const dynamicTranslate = {

@@ -92,6 +92,8 @@ export const translate = {
 	"#lieren1": "亮兵器吧。",
 	"#lieren2": "尝尝我飞刀的厉害！",
 	"#zhurong:die": "大王，我……先走一步了……",
+	"#manyi_zhurong1": "区区无名之辈，不劳大王出马。",
+	"#manyi_zhurong2": "尔等鼠辈怎见得如此阵势？",
 };
 
 export const characterTitle = {

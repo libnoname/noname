@@ -164,6 +164,8 @@ export const translate = {
 	"#qimou1": "成王败寇，怎可有勇无谋？",
 	"#qimou2": "且不要因为暂时的得失而胆怯。",
 	"#re_weiyan:die": "奸贼……害我……",
+	"#kuanggu_re_weiyan1": "哼！也不看看我是何人！",
+	"#kuanggu_re_weiyan2": "哈哈哈哈哈哈，赢你还不容易？",
 };
 
 export const characterTitle = {

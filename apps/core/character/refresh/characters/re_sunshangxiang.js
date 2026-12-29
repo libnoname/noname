@@ -152,6 +152,8 @@ export const translate = {
 	"#rejieyin1": "得遇夫君，妾身福分。",
 	"#rejieyin2": "随夫嫁娶，宜室宜家。",
 	"#re_sunshangxiang:die": "哎呀，这次弓箭射歪了。",
+	"#xiaoji_re_sunshangxiang1": "剑利弓急，你可打不过我的。",
+	"#xiaoji_re_sunshangxiang2": "我会的武器，可多着呢。",
 };
 
 export const characterTitle = {

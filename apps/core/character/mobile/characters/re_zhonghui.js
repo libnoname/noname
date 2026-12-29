@@ -113,6 +113,10 @@ export const translate = {
 	"#requanji1": "备兵驯马，以待战机。",
 	"#requanji2": "避其锋芒，权且忍让。",
 	"#re_zhonghui:die": "伯约，我已无力回天……",
+	"#zili_re_zhonghui1": "金鳞，岂是池中之物！",
+	"#zili_re_zhonghui2": "千载一时，鼎足而立！",
+	"#paiyi_re_zhonghui1": "艾命不尊，死有余辜。",
+	"#paiyi_re_zhonghui2": "非我族类，其心必异。",
 };
 
 export const characterTitle = {

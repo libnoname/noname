@@ -283,6 +283,8 @@ export const translate = {
 	"#piaoling1": "清风拂枝，落花飘零。",
 	"#piaoling2": "花自飘零水自流。",
 	"#ol_xiaoqiao:die": "同心而离居，忧伤以终老……",
+	"#tianxiang_ol_xiaoqiao1": "你岂会懂我的美丽？",
+	"#tianxiang_ol_xiaoqiao2": "碧玉闺秀，只可远观。",
 };
 
 export const characterTitle = {

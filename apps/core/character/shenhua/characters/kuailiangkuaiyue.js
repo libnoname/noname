@@ -229,6 +229,8 @@ export const translate = {
 	"#nzry_jianxiang1": "得遇曹公，吾之幸也。",
 	"#nzry_jianxiang2": "曹公得荆不喜，喜得吾二人足矣。",
 	"#kuailiangkuaiyue:die": "表不能善用，所憾也……",
+	"#nzry_shenshi_11": "深中足智，鉴时审情。",
+	"#nzry_shenshi_12": "数语之言，审时度势。",
 };
 
 export const dynamicTranslate = {

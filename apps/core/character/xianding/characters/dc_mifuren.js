@@ -75,6 +75,10 @@ export const translate = {
 	dcguixiu_info: `锁定技，①回合开始时，若你于本局游戏未发动过〖闺秀①〗，你摸两张牌。②当你发动${get.poptip("dccunsi")}后，你回复1点体力。`,
 	dccunsi: "存嗣",
 	dccunsi_info: `限定技，出牌阶段，你可以令一名角色获得${get.poptip("dcyongjue")}。若该角色不为你，你摸两张牌。`,
+	"#guixiu1": "闺楼独看花月，倚窗顾影自怜。",
+	"#guixiu2": "闺中女子，亦可秀气英拔。",
+	"#cunsi1": "一切，便托付将军了……",
+	"#cunsi2": "存汉室之嗣，留汉室之本。",
 };
 
 export const characterTitle = {

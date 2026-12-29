@@ -433,6 +433,22 @@ export const translate = {
 	"#kunfen_pot_weiyan1": "身承主公深信，岂可为小错所扰！",
 	"#kunfen_pot_weiyan2": "前路既艰，更需倍道而行！",
 	"#pot_weiyan:die": "止为大汉献身，纵死又有何恨？",
+	"#potkuanggu_pot_weiyan_achieve1": "饮罢贼血，看我再立功绩！",
+	"#potkuanggu_pot_weiyan_achieve2": "与我为敌，是汝等最大的不幸！",
+	"#potkuanggu_pot_weiyan_achieve3": "贼寇尚未尽戮，我岂会还营！",
+	"#potkuanggu_pot_weiyan_achieve4": "可还有强敌，能让我浅尝一败！",
+	"#potkuanggu_pot_weiyan_fail1": "趁此番小胜，再图一雪前耻！",
+	"#potkuanggu_pot_weiyan_fail2": "我自当率军击贼，岂可为断后之将！",
+	"#potzhuangshi_pot_weiyan_achieve1": "丞相无需多虑，我定能亲身立功！",
+	"#potzhuangshi_pot_weiyan_achieve2": "夏侯楙怯而无谋，有何计议之需！",
+	"#potyinzhan_pot_weiyan_achieve1": "既遇我魏延，休再妄想生还！",
+	"#potyinzhan_pot_weiyan_achieve2": "敢阻我锋芒，自是要丢盔弃甲！",
+	"#potyinzhan_pot_weiyan_achieve3": "强敌我斩，坚甲我摧！",
+	"#potyinzhan_pot_weiyan_fail1": "宁战死沙场，绝不弃甲而降！",
+	"#potyinzhan_pot_weiyan_fail2": "纵士少兵疲，亦可杀出重围！",
+	"#potyinzhan_pot_weiyan_fail3": "战事何计兵将多寡，但看心怀之气！",
+	"#pot_weiyan_achieve:die": "战死沙场固为快事，且待来生看大汉兴复！",
+	"#pot_weiyan_fail:die": "不怨小人构陷，只恨主公雄志未成……",
 };
 
 export const dynamicTranslate = {

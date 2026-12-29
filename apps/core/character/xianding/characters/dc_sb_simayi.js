@@ -364,6 +364,11 @@ export const translate = {
 	"#dcsbpingliao1": "烽烟起大荒，戎军远役，问不臣者谁？",
 	"#dcsbpingliao2": "挥斥千军之贲，长驱万里之远。",
 	"#dc_sb_simayi:die": "以权谋而立者，必失大义于千秋……",
+	"#dcsbquanmou_dc_sb_simayi_shadow1": "鸿门之宴虽歇，会稽之胆尚悬，孤岂姬、项之辈！",
+	"#dcsbquanmou_dc_sb_simayi_shadow2": "昔藏青锋于沧海，今潮落，可现兵！",
+	"#dcsbpingliao_dc_sb_simayi_shadow1": "率土之滨皆为王城，辽土亦居普天之下。",
+	"#dcsbpingliao_dc_sb_simayi_shadow2": "青云远上，寒风试刃，北雁当寄红绫。",
+	"#dc_sb_simayi_shadow:die": "人立中流，非己力可向，实大势所迫。",
 };
 
 export const dynamicTranslate = {

@@ -219,6 +219,11 @@ export const translate = {
 	mpjianlin_info: "每回合结束后，若本回合你有基本牌因使用、打出或弃置而进入弃牌堆，则你可以选择其中一张牌获得之。",
 	mpsixiao: "死孝",
 	mpsixiao_info: "锁定技，游戏开始时，你选择一名其他角色。每回合限一次，当该角色需要使用或打出牌时，其可以观看你的手牌并可以使用或打出其中一张牌，然后你摸一张牌。",
+	"#mpjianlin1": "吾性至俭，不能自奉，何况遗人？",
+	"#mpjianlin2": "以财自污，则免清高之祸。",
+	"#mpsixiao1": "风木之悲，痛彻肺腑。",
+	"#mpsixiao2": "外容毁悴，内心神伤。",
+	"#mp_wangrong:die": "自阮、嵇云亡，为世所羁，实有所叹……",
 };
 
 export const characterTitle = {

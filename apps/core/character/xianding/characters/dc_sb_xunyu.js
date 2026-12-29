@@ -460,6 +460,11 @@ export const translate = {
 	"#dcsbshimou1": "臣未寒在胸之血，君何吝雨露雷霆。",
 	"#dcsbshimou2": "龙困浅滩，尚需云雨为济，况天子乎？",
 	"#dc_sb_xunyu:die": "诸君见我冢，亦如见青山。",
+	"#dcsbbizuo_dc_sb_xunyu_shadow1": "而今江山未靖，劝君择日称功。",
+	"#dcsbbizuo_dc_sb_xunyu_shadow2": "请君三尺剑，诛罢宵小，再复江山。",
+	"#dcsbshimou_dc_sb_xunyu_shadow1": "明公揽青兖、争睢洛，胜券已然在握。",
+	"#dcsbshimou_dc_sb_xunyu_shadow2": "为大汉抱薪者，不可使其冻毙于风雨。",
+	"#dc_sb_xunyu_shadow:die": "知我罪我，其惟春秋。",
 };
 
 export const dynamicTranslate = {

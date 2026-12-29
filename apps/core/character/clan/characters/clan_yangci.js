@@ -253,6 +253,8 @@ export const translate = {
 	"#clanjianzhi1": "昔虹贯牛山，管仲谏桓公无近妃宫。",
 	"#clanjianzhi2": "老臣三尺讲席未冷，岂容佞言惑君！",
 	"#clan_yangci:die": "泰山颓，梁木坏，哲人萎……",
+	"#clanquhuo_clan_yangci1": "为师为傅，所在授业解惑。",
+	"#clanquhuo_clan_yangci2": "荧惑守心，宋景退殿，惟德可去蛇变。",
 };
 
 export const characterTitle = {

@@ -1193,6 +1193,18 @@ export const translate = {
 	"#wuhun21": "拿命来！",
 	"#wuhun22": "谁来与我同去？！",
 	"#shen_guanyu:die": "大仇得报，可以离开了……",
+	"#dili_shengzhi1": "位继父兄，承弘德以继往。",
+	"#dili_shengzhi2": "英魂犹在，履功业而开来。",
+	"#dili_chigang1": "秉承伦常，扶树纲纪。",
+	"#dili_chigang2": "至尊临位，则朝野自肃。",
+	"#dili_qionglan1": "事无巨细，咸即问询。",
+	"#dili_qionglan2": "纵览全局，以小见大。",
+	"#dili_quandao1": "继策掌权，符令吴会。",
+	"#dili_quandao2": "以权驭衡，谋定天下。",
+	"#dili_jiaohui1": "日月交辉，天下大白。",
+	"#dili_jiaohui2": "雄鸡引颈，生民白也。",
+	"#dili_yuanlv1": "临江而眺，静观江水东流。",
+	"#dili_yuanlv2": "屹立山巅，笑看大江潮来。",
 };
 
 export const characterTitle = {

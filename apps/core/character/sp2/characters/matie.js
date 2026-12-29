@@ -94,6 +94,8 @@ export const translate = {
 	"#dcquxian1": "策马赴国难，醉卧青山头。",
 	"#dcquxian2": "曹贼坐据之处，建功立业之途。",
 	"#matie:die": "铁视死如归，无憾！",
+	"#zhuiji_matie1": "伏波之裔，岂惧险地。",
+	"#zhuiji_matie2": "纵龙潭虎穴在前，吾亦不惧半分。",
 };
 
 export const characterTitle = {

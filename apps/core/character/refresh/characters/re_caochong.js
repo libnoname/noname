@@ -41,6 +41,8 @@ export const translate = {
 	"#rechengxiang1": "冲有一法，可得其重。",
 	"#rechengxiang2": "待我细细算来。",
 	"#re_caochong:die": "父亲，兄长……",
+	"#renxin_re_caochong1": "见死而不救，非仁者所为。",
+	"#renxin_re_caochong2": "遇难而不援，非我之道也。",
 };
 
 export const characterTitle = {

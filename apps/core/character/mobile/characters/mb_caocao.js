@@ -123,6 +123,10 @@ export const translate = {
 	"#mblingfa2": "法令如山，岂容尔等造次！",
 	"#mblingfa3": "吾明令在此，汝何以犯之？",
 	"#mblingfa4": "法不阿贵，绳不挠曲！",
+	"#rejianxiong_mb_caocao1": "是非是过，皆由后人评去。",
+	"#rejianxiong_mb_caocao2": "征乌桓，平诸辽。孤，可为汉家将军第一人！",
+	"#mb_caocao1:die": "孤的大业，还未开始……",
+	"#mb_caocao2:die": "奸宦当道，难以匡正啊……",
 };
 
 export const characterTitle = {

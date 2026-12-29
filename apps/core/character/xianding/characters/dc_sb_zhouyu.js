@@ -243,6 +243,11 @@ export const translate = {
 	"#dcsbyingmou1": "行计以险，纵略以奇，敌虽百万亦戏之如犬豕。",
 	"#dcsbyingmou2": "若生铸剑为犁之心，须有纵钺止戈之力。",
 	"#dc_sb_zhouyu:die": "人生之艰难，犹如不息之长河……",
+	"#dcsbronghuo_dc_sb_zhouyu_shadow1": "江东多锦绣，离火起曹贼毕，九州同忾。",
+	"#dcsbronghuo_dc_sb_zhouyu_shadow2": "星火乘风，风助火势，其必成燎原之姿。",
+	"#dcsbyingmou_dc_sb_zhouyu_shadow1": "既遇知己之明主，当福祸共之，荣辱共之。",
+	"#dcsbyingmou_dc_sb_zhouyu_shadow2": "将者，贵在知敌虚实，而后避实而击虚。",
+	"#dc_sb_zhouyu_shadow:die": "大业未成，奈何身付黄泉……",
 };
 
 export const dynamicTranslate = {

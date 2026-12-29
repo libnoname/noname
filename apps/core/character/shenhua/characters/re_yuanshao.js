@@ -191,6 +191,9 @@ export const translate = {
 	jiewei_info: "当你的武将牌翻面后，你可以摸一张牌。然后你可以使用一张锦囊牌或装备牌，并可以在此牌结算后弃置场上一张同类型的牌。",
 	"#luanji1": "弓箭手，准备放箭！",
 	"#luanji2": "全都去死吧！",
+	"#yuanshao:die": "老天不助我袁家啊！……",
+	"#xueyi_re_yuanshao1": "崇王攘夷，生长尊贵。",
+	"#xueyi_re_yuanshao2": "衣冠华胄，宜蒙优免。",
 };
 
 export const characterTitle = {

@@ -83,6 +83,8 @@ export const translate = {
 	"#reqimou1": "勇战不如奇谋。",
 	"#reqimou2": "为了胜利，可以出其不意！",
 	"#ol_weiyan:die": "这次失败，意料之中……",
+	"#kuanggu_ol_weiyan1": "反骨狂傲，彰显本色！",
+	"#kuanggu_ol_weiyan2": "只有战场，能让我感到兴奋！",
 };
 
 export const characterTitle = {

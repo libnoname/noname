@@ -14,6 +14,7 @@ export const character = {
 export const translate = {
 	dc_simashi: "新杀谋司马师",
 	dc_simashi_prefix: "新杀谋",
+	"#dc_simashi:die": "东兴之败，此我过也，诸将何罪！",
 };
 
 export const characterTitle = {

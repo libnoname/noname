@@ -89,6 +89,8 @@ export const translate = {
 	"#reganlu1": "玄德实乃佳婿呀。",
 	"#reganlu2": "好一个郎才女貌，真是天作之合啊。",
 	"#re_wuguotai:die": "诸位卿家，还请尽力辅佐仲谋啊……",
+	"#buyi_re_wuguotai1": "有我在，定保贤婿无余！",
+	"#buyi_re_wuguotai2": "东吴，岂容汝等儿戏！",
 };
 
 export const characterTitle = {

@@ -118,6 +118,8 @@ export const translate = {
 	"#chongzhen1": "八面威风杀气飘，勤王保驾显功劳。",
 	"#chongzhen2": "臣定保幼主周全！",
 	"#sp_zhaoyun:die": "魂归在何处，仰天长问三两声。",
+	"#longdan_sha_sp_zhaoyun1": "大将军，岂可有勇无谋？",
+	"#longdan_sha_sp_zhaoyun2": "一技闯天下，何有所惧!",
 };
 
 export const characterTitle = {

@@ -96,6 +96,8 @@ export const translate = {
 	"#clanyunying1": "晓角吟风，一叶坠露。",
 	"#clanyunying2": "鬓动云影，搅乱天星。",
 	"#clan_xunguan:die": "襄城在前五十里，望诸君勉力……",
+	"#clandaojie_clan_xunguan1": "有高蹈之志，方能步高蹈之途。",
+	"#clandaojie_clan_xunguan2": "身虽稚幼，亦能称节方手。",
 };
 
 export const characterTitle = {

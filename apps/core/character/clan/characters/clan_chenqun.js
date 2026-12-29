@@ -308,6 +308,8 @@ export const translate = {
 	"#clanmingdian1": "谄员蔽信，心利锥刀，岂居台府之任！",
 	"#clanmingdian2": "陛列庸夫，智昏麦菽，何当机衡之重？",
 	"#clan_chenqun:die": "匆碌二十载，惟愿后人曰“陈尚书在，不成此殿”。",
+	"#clanshize_clan_chenqun1": "敬五行，承三德，惩恶息杀，甘率时臣矣。",
+	"#clanshize_clan_chenqun2": "建九品，定八议，彰德行法，足万世表也。",
 };
 
 export const characterTitle = {

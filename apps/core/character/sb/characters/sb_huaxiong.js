@@ -78,6 +78,8 @@ export const translate = {
 	"#sbyangwei1": "哈哈哈哈！现在谁不知我华雄？",
 	"#sbyangwei2": "定要关外诸侯，知我威名！",
 	"#sb_huaxiong:die": "小小马弓手，竟然……啊……",
+	"#new_reyaowu_sb_huaxiong1": "俞涉小儿，岂是我的对手！",
+	"#new_reyaowu_sb_huaxiong2": "上将潘凤？哼！还不是死在我刀下！",
 };
 
 export const characterTitle = {

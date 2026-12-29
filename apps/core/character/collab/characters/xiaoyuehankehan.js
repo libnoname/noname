@@ -183,6 +183,9 @@ export const translate = {
 	"#dcwudao1": "众所周知，能力越大，能力也就越大。",
 	"#dcwudao2": "龙争虎斗彼岸花，约翰给你一个家。",
 	"#dcwudao3": "唯一能够打破命运牢笼的，只有我们自己。",
+	"#xiaoyuehankehan1:die": "留得青山在，老天爷饿不死瞎家雀。",
+	"#xiaoyuehankehan2:die": "人的肉体必然会泯灭，但精神会永远存在。",
+	"#xiaoyuehankehan3:die": "我闭上眼睛就是天黑~~",
 };
 
 export const characterTitle = {

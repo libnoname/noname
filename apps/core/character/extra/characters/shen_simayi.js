@@ -430,6 +430,8 @@ export const translate = {
 	"#jilue_wansha1": "天要亡你，谁人能救？",
 	"#jilue_zhiheng1": "天之道，轮回也。",
 	"#jilue_jizhi1": "顺应天意，得道多助。",
+	"#jilue1": "运筹成略，统军持国！",
+	"#jilue2": "英雄皆殁，天命终归吾司马一族！",
 };
 
 export const characterTitle = {

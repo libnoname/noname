@@ -150,6 +150,8 @@ export const translate = {
 	"#xinjianying1": "良谋百出，渐定决战胜势！",
 	"#xinjianying2": "佳策数成，破敌垂手可得！",
 	"#xin_jushou:die": "授，无愧主公之恩……",
+	"#shibei_xin_jushou1": "只有杀身士，绝无降曹夫！",
+	"#shibei_xin_jushou2": "心向袁氏，绝无背离可言！",
 };
 
 export const characterTitle = {

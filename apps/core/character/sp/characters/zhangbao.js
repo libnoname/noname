@@ -309,6 +309,7 @@ export const translate = {
 	"#reyingbing1": "所呼立至，所召立前。",
 	"#reyingbing2": "朱雀玄武，誓为我征。",
 	"#zhangbao:die": "黄天……为何？！",
+	"#wangzun2": "归顺于我，封爵赏地！",
 };
 
 export const characterTitle = {

@@ -67,6 +67,8 @@ export const translate = {
 	"#olmieji1": "喝了这杯酒，别再理这世间事！",
 	"#olmieji2": "我欲借陛下性命一用。",
 	"#ol_liru:die": "火熄人亡，都结束了。",
+	"#dcfencheng_ol_liru1": "愿这火光，照亮董公西行之路！",
+	"#dcfencheng_ol_liru2": "诸公且看，此火可戏天下诸侯否？",
 };
 
 export const characterTitle = {

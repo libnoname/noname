@@ -51,6 +51,8 @@ export const translate = {
 	"#rezongxuan1": "凡夫俗子，怎识得卦象玄妙？",
 	"#rezongxuan2": "微妙玄通，深不可识。",
 	"#re_yufan:die": "唉，主公不能容我……",
+	"#zhiyan_re_yufan1": "失忠于信，何以侍君！",
+	"#zhiyan_re_yufan2": "恕臣耿直，犯言谏正！",
 };
 
 export const characterTitle = {

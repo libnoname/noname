@@ -10,3 +10,7 @@ export const character = {
 };
 
 export const rank = "d";
+
+export const translate = {
+	"#duji:die": "试船而溺之，虽亡而忠至……",
+};

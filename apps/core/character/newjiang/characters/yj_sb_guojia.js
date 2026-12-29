@@ -209,6 +209,13 @@ export const translate = {
 	"#lunshi1": "曹公济天下大难，必定霸王之业。",
 	"#lunshi2": "智者审于良主，袁公未知用人之机。",
 	"#yj_sb_guojia:die": "生如夏花，死亦何憾？",
+	"#xianmou_yj_sb_guojia_shadow1": "嘉不受此劫，安能以凡人之躯窥得天机？",
+	"#xianmou_yj_sb_guojia_shadow2": "九州为觞，风雨为酿，谁与我共饮此杯？",
+	"#lunshi_yj_sb_guojia_shadow1": "公有此十胜，败绍非难事尔。",
+	"#lunshi_yj_sb_guojia_shadow2": "嘉窃料之，绍有十败，公有十胜。",
+	"#yj_sb_guojia_shadow:die": "江湖路远，诸君，某先行一步。",
+	"#reyiji_yj_sb_guojia1": "算无遗策，方能决胜于千里。",
+	"#reyiji_yj_sb_guojia2": "吾身虽殒，然智计长存。",
 };
 
 export const dynamicTranslate = {

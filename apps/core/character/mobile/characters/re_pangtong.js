@@ -79,6 +79,8 @@ export const translate = {
 	"#xinlianhuan1": "将多兵众，不可以敌，使其自累，以杀其势。",
 	"#xinlianhuan2": "善用兵者，运巧必防损，立谋虑中变。",
 	"#re_pangtong:die": "落……凤……坡……",
+	"#niepan_re_pangtong1": "凤凰折翅，涅槃再生。",
+	"#niepan_re_pangtong2": "九天之志，展翅翱翔。",
 };
 
 export const characterTitle = {

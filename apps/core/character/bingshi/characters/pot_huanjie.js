@@ -108,6 +108,8 @@ export const translate = {
 	"#potzhengshuo2": "孙权在远称臣，此即天人之应也。",
 	"#pot_huanjie:die": "陛下厚遇，臣唯结草相报。",
 	"#pot_huanjie:victory": "殿下身承天命，无所与让也。",
+	"#qice_pot_huanjie1": "无有奇策，何以解之？",
+	"#qice_pot_huanjie2": "为今之际，唯效图纬故事。",
 };
 
 export const characterTitle = {

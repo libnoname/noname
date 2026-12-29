@@ -143,6 +143,8 @@ export const translate = {
 	"#clanbolong1": "驳者，食虎之兽焉，可摄冢虎。",
 	"#clanbolong2": "主上暗弱，当另择明主侍之。",
 	"#clan_wangling:die": "淩忠心可鉴，死亦未悔……",
+	"#clanzhongliu_clan_wangling1": "王门世代骨鲠，皆为国之柱石。",
+	"#clanzhongliu_clan_wangling2": "行舟至中流而遇浪，大风起兮。",
 };
 
 export const characterTitle = {

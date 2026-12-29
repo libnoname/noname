@@ -123,6 +123,8 @@ export const translate = {
 	xinzhilve: "知略",
 	xinzhilve_info: "出牌阶段限一次，你可以失去1点体力并选择一项：1.移动场上的一张牌；2.视为使用一张无距离限制且不计入次数限制的【杀】并摸一张牌。然后你本回合的手牌上限+1。",
 	"#yj_zhanghe:die": "若非小人作梗，何至官渡之败……",
+	"#zhilve1": "将者，上不治天，下不治地，中不治人。",
+	"#zhilve2": "料敌之计，明敌之意，因况反制。",
 };
 
 export const characterTitle = {

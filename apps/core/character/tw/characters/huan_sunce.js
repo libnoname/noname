@@ -505,6 +505,7 @@ export const translate = {
 	"#twjizhi1": "今非哭泣之时，汝当继父兄之任！",
 	"#twjizhi2": "三江已靖，四海之业当由汝开创！",
 	"#huan_sunce:die": "尔等宵小，便是斗至阴司，也还是我赢！",
+	"#huan_sunce_shadow:die": "未能尽扫九州，只恨大梦先觉……",
 };
 
 export const dynamicTranslate = {

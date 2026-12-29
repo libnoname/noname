@@ -10,3 +10,7 @@ export const character = {
 };
 
 export const rank = "am";
+
+export const translate = {
+	"#lvdai:die": "再也不能，为吴国奉身了……",
+};

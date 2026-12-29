@@ -13,6 +13,8 @@ export const translate = {
 	re_zhangchunhua: "界张春华",
 	re_zhangchunhua_prefix: "界",
 	"#re_zhangchunhua:die": "仲达负我！",
+	"#rejueqing1": "不知情之所起，亦不知情之所终。",
+	"#rejueqing2": "唯有情字最伤人！",
 };
 
 export const characterTitle = {

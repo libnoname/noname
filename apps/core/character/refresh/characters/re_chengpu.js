@@ -219,6 +219,8 @@ export const translate = {
 	"#rechunlao1": "醉里披甲执坚，梦中杀敌破阵。",
 	"#rechunlao2": "醇醪须与明君饮，沙场无还亦不悔。",
 	"#re_chengpu:die": "病疠缠身，终天命难违……",
+	"#lihuo_re_chengpu1": "叛军者，非烈火灼身难泄吾恨。",
+	"#lihuo_re_chengpu2": "投敌于火，烧炙其身，皮焦肉烂！",
 };
 
 export const characterTitle = {

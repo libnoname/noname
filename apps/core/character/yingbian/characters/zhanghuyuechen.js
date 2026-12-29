@@ -171,6 +171,10 @@ export const translate = {
 	"#xijue1": "承爵于父，安能辱之！",
 	"#xijue2": "虎父安有犬子乎？",
 	"#zhanghuyuechen:die": "儿有辱……父亲威名……",
+	"#xijue_tuxi1": "动如霹雳，威震宵小！",
+	"#xijue_tuxi2": "行略如风，摧枯拉朽！",
+	"#xijue_xiaoguo1": "大丈夫生于世，当沙场效忠！",
+	"#xijue_xiaoguo2": "骁勇善战，刚毅果断！",
 };
 
 export const characterTitle = {

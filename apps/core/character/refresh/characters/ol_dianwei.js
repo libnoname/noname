@@ -114,6 +114,8 @@ export const translate = {
 	"#olninge1": "古之恶来，今之典韦！",
 	"#olninge2": "宁为刀俎，不为鱼肉。",
 	"#ol_dianwei:die": "为将者，怎可徒手而亡？",
+	"#qiangxi_ol_dianwei1": "典韦来也，谁敢一战。",
+	"#qiangxi_ol_dianwei2": "双戟青罡，百死无生！",
 };
 
 export const characterTitle = {

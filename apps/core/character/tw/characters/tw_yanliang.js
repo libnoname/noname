@@ -375,6 +375,8 @@ export const translate = {
 	"#twylyanshi1": "今破曹军，明日当直取许都！",
 	"#twylyanshi2": "全军整肃，此战不得有失！",
 	"#tw_yanliang:die": "哥哥，切不可轻敌！",
+	"#twxiayong_tw_yanliang1": "呃啊，马失前蹄，大意了！",
+	"#twxiayong_tw_yanliang2": "哈哈哈，先发制人！",
 };
 
 export const dynamicTranslate = {

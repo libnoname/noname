@@ -13,6 +13,10 @@ export const translate = {
 	old_wangyi: "旧王异",
 	old_wangyi_prefix: "旧",
 	"#old_wangyi:die": "忠义已尽，死又何妨？",
+	"#oldzhenlie1": "我，绝不屈服！",
+	"#oldzhenlie2": "休要小看妇人志气！",
+	"#oldmiji1": "我将尽我所能！",
+	"#oldmiji2": "奇谋，只在绝境中诞生！",
 };
 
 export const characterTitle = {

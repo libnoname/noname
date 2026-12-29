@@ -70,6 +70,8 @@ export const translate = {
 	"#reguose1": "旅途劳顿，请下马休整吧~",
 	"#reguose2": "还没到休息的时候！",
 	"#re_daqiao:die": "伯符，再也没人能欺负我了……",
+	"#liuli_re_daqiao1": "伯符不在身边，我要自己保重！",
+	"#liuli_re_daqiao2": "帮帮人家嘛~",
 };
 
 export const characterTitle = {

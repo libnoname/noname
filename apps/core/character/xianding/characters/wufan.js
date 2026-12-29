@@ -177,6 +177,8 @@ export const translate = {
 	"#wfyuyan1": "差若毫厘，谬以千里，需慎之。",
 	"#wfyuyan2": "六爻之动，三极之道也。",
 	"#wufan:die": "天运之术今绝矣……",
+	"#refenyin_wufan1": "奋音鼓劲，片甲不留！",
+	"#refenyin_wufan2": "奋勇杀敌，声罪致讨！",
 };
 
 export const characterTitle = {

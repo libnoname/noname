@@ -131,6 +131,8 @@ export const translate = {
 	"#repindi1": "以九品论才，正是栋梁之谋。",
 	"#repindi2": "置州郡中正，可为百年之政。",
 	"#dc_chenqun:die": "吾身虽亡，然吾志当遗百年……",
+	"#refaen_dc_chenqun1": "国法虽严，然不外乎于情。",
+	"#refaen_dc_chenqun2": "律令如铁，亦有可商榷之处。",
 };
 
 export const characterTitle = {

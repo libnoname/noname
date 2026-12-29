@@ -79,6 +79,8 @@ export const translate = {
 	"#clanzhanding1": "汝颈硬，比之金铁何如？",
 	"#clanzhanding2": "魍魉鼠辈，速速系颈伏首！",
 	"#clan_wuban:die": "无胆鼠辈，安敢暗箭伤人……",
+	"#clanmuyin_clan_wuban1": "世代佐忠义，子孙何绝焉？",
+	"#clanmuyin_clan_wuban2": "祖训秉心，其荫何能薄也？",
 };
 
 export const characterTitle = {

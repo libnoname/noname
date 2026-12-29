@@ -14,6 +14,8 @@ export const translate = {
 	re_xiaoqiao: "手杀界小乔",
 	re_xiaoqiao_prefix: "手杀界",
 	"#re_xiaoqiao:die": "周郎……等我……",
+	"#tianxiang_re_xiaoqiao1": "盈盈一笑，娇花照水~",
+	"#tianxiang_re_xiaoqiao2": "月容花貌难自弃。",
 };
 
 export const characterTitle = {

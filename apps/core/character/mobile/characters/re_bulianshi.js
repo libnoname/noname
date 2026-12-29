@@ -216,6 +216,8 @@ export const translate = {
 	"#reanxu1": "贤淑重礼，育人育己。",
 	"#reanxu2": "雨露均沾，后宫不乱。",
 	"#re_bulianshi:die": "今生先君逝，来世再侍君……",
+	"#zhuiyi_re_bulianshi1": "化作桃园只为君。",
+	"#zhuiyi_re_bulianshi2": "魂若有灵，当助夫君。",
 };
 
 export const characterTitle = {

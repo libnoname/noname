@@ -50,6 +50,9 @@ export const translate = {
 	tianfeng: "战役篇田丰",
 	tianfeng_prefix: "战役篇",
 	"#tianfeng:die": "不纳吾言而反诛吾心，奈何奈何！！",
+	"#sijian1": "且听我最后一言！",
+	"#sijian2": "忠言逆耳啊！！",
+	"#suishi1": "一荣俱荣！",
 };
 
 export const characterTitle = {

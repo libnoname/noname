@@ -335,6 +335,9 @@ export const translate = {
 	"#olsbqiwu4": "既有冲天之心，何惧风霜之寒。",
 	"#olsbqiwu5": "食腐鼠之狸，安敢觊觎枝上之凤？",
 	"#olsbqiwu6": "坐高处观月，远虫鸣之扰。",
+	"#ol_sb_pangtong1:die": "未与孔明把酒锦官城，恨也，恨也……",
+	"#ol_sb_pangtong2:die": "卧龙凤雏，只可得其一……",
+	"#ol_sb_pangtong3:die": "主公大业未成，统如何瞑目……",
 };
 
 export const characterTitle = {

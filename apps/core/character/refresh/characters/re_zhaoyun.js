@@ -373,6 +373,8 @@ export const translate = {
 	"#reyajiao1": "策马驱前，斩敌当先！",
 	"#reyajiao2": "遍寻天下，但求一败！",
 	"#re_zhaoyun:die": "你们谁……还敢再上……",
+	"#longdan_sha_re_zhaoyun1": "龙威虎胆，斩敌破阵！",
+	"#longdan_sha_re_zhaoyun2": "进退自如，游刃有余！",
 };
 
 export const characterTitle = {

@@ -133,6 +133,8 @@ export const translate = {
 	"#clanguixiang1": "女相显贵，凤仪从龙。",
 	"#clanguixiang2": "正官七杀，天生富贵。",
 	"#clan_wuxian:die": "玄德东征，何日归还？",
+	"#clanmuyin_clan_wuxian1": "吴门隆盛，闻钟而鼎食。",
+	"#clanmuyin_clan_wuxian2": "吴氏一族，感明君青睐。",
 };
 
 export const characterTitle = {

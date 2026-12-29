@@ -115,6 +115,10 @@ export const translate = {
 	"#olzhiji1": "丞相遗志，不死不休！",
 	"#olzhiji2": "大业未成，矢志不渝！",
 	"#ol_jiangwei:die": "星散流离……",
+	"#tiaoxin_ol_jiangwei1": "会闻用师，观衅而动。",
+	"#tiaoxin_ol_jiangwei2": "宜乘其衅会，以挑敌将。",
+	"#guanxing_ol_jiangwei1": "星象相弦，此乃吉兆！",
+	"#guanxing_ol_jiangwei2": "星之分野，各有所属。",
 };
 
 export const characterTitle = {

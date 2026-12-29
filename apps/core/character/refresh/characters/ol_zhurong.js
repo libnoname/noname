@@ -299,6 +299,11 @@ export const translate = {
 	"#changbiao1": "长标如虹，以伐蜀汉！",
 	"#changbiao2": "长标在此，谁敢拦我？",
 	"#ol_zhurong:die": "这汉人，竟……如此厉害……",
+	"#gzquanji2": "晦养厚积，乘势而起！",
+	"#juxiang1_ol_zhurong1": "巨象冲锋，踏平敌阵！",
+	"#juxiang1_ol_zhurong2": "南兵象阵，刀枪不入！",
+	"#lieren_ol_zhurong1": "烈火飞刃，例无虚发！",
+	"#lieren_ol_zhurong2": "烈刃一出，谁与争锋？",
 };
 
 export const characterTitle = {

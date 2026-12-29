@@ -62,6 +62,8 @@ export const translate = {
 	"#xinpingkou1": "等候多时，为的便是今日之胜。",
 	"#xinpingkou2": "一鼓作气，击败疲敝之敌！",
 	"#xin_zhuhuan:die": "为将不行前而为人下，非可生受之辱……",
+	"#fenli_xin_zhuhuan1": "为主制客，乃百战百胜之势。",
+	"#fenli_xin_zhuhuan2": "诸位且与我勠力一战，自可得胜。",
 };
 
 export const characterTitle = {

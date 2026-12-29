@@ -165,6 +165,8 @@ export const translate = {
 	"#dcmanzhi1": "吾有蛮勇可攻，亦有蛮智可御。",
 	"#dcmanzhi2": "远交近攻之法，怎可不为我所用。",
 	"#mengyou:die": "大哥，诸葛亮又打来了……",
+	"#manyi_mengyou1": "我辈蛮夷久居荒野，岂为兽虫所伤。",
+	"#manyi_mengyou2": "我乃蛮王孟获之弟，谁敢伤我！",
 };
 
 export const characterTitle = {

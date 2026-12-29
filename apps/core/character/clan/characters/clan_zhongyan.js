@@ -388,6 +388,8 @@ export const translate = {
 	"#clanxiaoyong1": "凉风萧条，露沾我衣。",
 	"#clanxiaoyong2": "忧来多方，慨然永怀。",
 	"#clan_zhongyan:die": "此间天下人，皆分一斗之才……",
+	"#clanbaozu_clan_zhongyan1": "好女宜家，可度大厄。",
+	"#clanbaozu_clan_zhongyan2": "宗族有难，当施以援手。",
 };
 
 export const dynamicTranslate = {

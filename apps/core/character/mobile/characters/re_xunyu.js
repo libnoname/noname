@@ -88,6 +88,8 @@ export const translate = {
 	"#rejieming1": "因势利导，是为良计。",
 	"#rejieming2": "杀身成仁，不负皇恩。",
 	"#re_xunyu:die": "命不由人，徒叹奈何……",
+	"#quhu_re_xunyu1": "驱虎伤敌，保我无虞。",
+	"#quhu_re_xunyu2": "无需费我一兵一卒。",
 };
 
 export const characterTitle = {

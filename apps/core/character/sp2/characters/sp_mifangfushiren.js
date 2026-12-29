@@ -244,6 +244,8 @@ export const translate = {
 	fengshi: "锋势",
 	fengshi_info: "当你使用牌指定第一个目标后，你可弃置你与其中一名手牌数小于你的目标角色的各一张牌，并令此牌对其造成的伤害+1；当你成为其他角色使用牌的目标后，若你的手牌数小于其，则你可以弃置你与其的各一张牌，并令此牌对你造成的伤害+1。",
 	"#sp_mifangfushiren:die": "愧对将军……",
+	"#mffengshi_sp_mifangfushiren1": "锋芒之锐，势不可挡！",
+	"#mffengshi_sp_mifangfushiren2": "势须砥砺，就其锋芒。",
 };
 
 export const characterTitle = {

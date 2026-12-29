@@ -341,6 +341,16 @@ export const translate = {
 	"#xinbaiyin2": "明出地上，自昭天德，此为晋也。",
 	"#xinjilve1": "三分一统，天下归一！",
 	"#xinjilve2": "大权独揽，朝野皆平！",
+	"#new_simayi:die": "洛水滔滔，难诉吾一生坎坷……",
+	"#wansha_new_simayi1": "连诛其族，翦其党羽，以夷后患！",
+	"#wansha_new_simayi2": "绝汝生死，断汝轮回！",
+	"#lianpo_new_simayi1": "能战当战，不能战当死耳！",
+	"#lianpo_new_simayi2": "连下诸城以筑京观，足永平辽东之患。",
+	"#reguicai_new_simayi1": "风雨雷电，皆由老夫决之！",
+	"#reguicai_new_simayi2": "天地造化，不过老夫一念之间！",
+	"#fangzhu_new_simayi1": "此非老夫不仁，实乃汝咎由自取。",
+	"#rejizhi_new_simayi1": "一策一划，皆为成吾之远图！",
+	"#rezhiheng_new_simayi1": "轮回不止，因果不休。",
 };
 
 export const characterTitle = {

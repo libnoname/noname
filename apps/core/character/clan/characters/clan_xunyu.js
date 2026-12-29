@@ -227,6 +227,8 @@ export const translate = {
 	"#clanfuning1": "内外协一，方定天下社稷。",
 	"#clanfuning2": "屯田养战，此为乱世良方。",
 	"#clan_xunyu:die": "生无救于时，今唯死矣！",
+	"#clandaojie_clan_xunyu1": "魏公之意，恕宁死不从！",
+	"#clandaojie_clan_xunyu2": "荀氏家风，唯忠节二字。",
 };
 
 export const characterTitle = {

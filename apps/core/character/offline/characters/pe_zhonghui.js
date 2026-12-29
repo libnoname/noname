@@ -139,6 +139,9 @@ export const translate = {
 	zypaiyi: "排异",
 	zypaiyi_backup: "排异",
 	zypaiyi_info: "出牌阶段限一次。你可以移去一张“权”并令一名角色摸X张牌（X为“权”数，且至多为7），然后若其手牌数大于你，你对其造成1点伤害。",
+	"#gzquanji1": "不露圭角，择时而发！",
+	"#gzpaiyi1": "排斥异己，为王者必由之路！",
+	"#gzpaiyi2": "非吾友，则必敌也！",
 };
 
 export const characterTitle = {

@@ -11,4 +11,6 @@ export const character = {
 
 export const translate = {
 	"#weiyan:die": "谁敢杀我？！呃啊……",
+	"#kuanggu1": "我会怕你吗！",
+	"#kuanggu2": "真是美味啊！",
 };

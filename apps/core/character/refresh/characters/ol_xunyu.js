@@ -111,6 +111,8 @@ export const translate = {
 	"#oljieming1": "含气在胸，有进无退。",
 	"#oljieming2": "蕴节于形，生死无惧。",
 	"#ol_xunyu:die": "一招不慎，为虎所噬……",
+	"#quhu_ol_xunyu1": "两虎相斗，旁观成败。",
+	"#quhu_ol_xunyu2": "驱兽相争，坐收渔利。",
 };
 
 export const characterTitle = {

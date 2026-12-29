@@ -157,6 +157,8 @@ export const translate = {
 	"#clanhuanghan1": "居天子阶下，故诚惶诚恐。",
 	"#clanhuanghan2": "战战惶惶，汗出如浆。",
 	"#clan_zhongyu:die": "百年钟氏，一朝为尘矣……",
+	"#clanbaozu_clan_zhongyu1": "弟会腹有恶谋，不可不防。",
+	"#clanbaozu_clan_zhongyu2": "会期大祸将至，请晋公恕之。",
 };
 
 export const characterTitle = {

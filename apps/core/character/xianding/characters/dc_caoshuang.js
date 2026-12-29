@@ -12,6 +12,7 @@ export const character = {
 export const translate = {
 	dc_caoshuang: "新杀谋曹爽",
 	dc_caoshuang_prefix: "新杀谋",
+	"#dc_caoshuang:die": "我度太傅之意，不欲伤我兄弟耳……",
 };
 
 export const characterTitle = {

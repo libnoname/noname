@@ -81,6 +81,8 @@ export const translate = {
 	"#clanqiajue1": "汉旗未复，此生不居檐下。",
 	"#clanqiajue2": "蜀川大好，皆可为家。",
 	"#clan_wuqiao:die": "蜀川万里，孤身伶仃……",
+	"#clanmuyin_clan_wuqiao1": "生继汉泽于身，死效忠义于行。",
+	"#clanmuyin_clan_wuqiao2": "吾祖彰汉室之荣，今子孙未敢忘。",
 };
 
 export const characterTitle = {

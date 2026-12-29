@@ -15,6 +15,8 @@ export const character = {
 export const translate = {
 	dc_xiahouba: "新杀夏侯霸",
 	dc_xiahouba_prefix: "新杀",
+	"#rebaobian1": "变可生，不变则死。",
+	"#rebaobian2": "适时而动，穷极则变。",
 };
 
 export const characterTitle = {

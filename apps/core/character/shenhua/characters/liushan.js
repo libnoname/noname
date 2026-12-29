@@ -202,6 +202,8 @@ export const translate = {
 	"#ruoyu1": "不装疯卖傻，岂能安然无恙？",
 	"#ruoyu2": "世人皆错看我，唉！",
 	"#liushan:die": "别打脸，我投降还不行吗？",
+	"#jijiang1_liushan1": "匡扶汉室，谁敢出战！",
+	"#jijiang1_liushan2": "我蜀汉岂无人乎？",
 };
 
 export const characterTitle = {

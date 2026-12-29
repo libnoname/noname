@@ -253,6 +253,13 @@ export const translate = {
 	"#dcsbrushi1": "孤立川上，观逝者如东去之流水。",
 	"#dcsbrushi2": "九州如画，怎可空老人间？",
 	"#dc_sb_jiaxu:die": "辛者抱薪，妄燃烽火以戏诸侯……",
+	"#dcsbsushen_dc_sb_jiaxu_shadow1": "我有三窟之筹谋，不蹈背水之维谷。",
+	"#dcsbsushen_dc_sb_jiaxu_shadow2": "已积千里跬步，欲履万里河山。",
+	"#dcsbfumou_dc_sb_jiaxu_shadow1": "不周之柱已折，这世间当起一阵风，落一场雨。",
+	"#dcsbfumou_dc_sb_jiaxu_shadow2": "善谋者，不与善战者争功。",
+	"#dcsbrushi_dc_sb_jiaxu_shadow1": "曾寄青鸟凌云志，归来城头看王旗。",
+	"#dcsbrushi_dc_sb_jiaxu_shadow2": "烽火照长安，淯水洗枯骨，今日对弈何人？",
+	"#dc_sb_jiaxu_shadow:die": "未见青山草木，枯骨徒付浊流……",
 };
 
 export const dynamicTranslate = {

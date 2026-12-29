@@ -79,6 +79,8 @@ export const translate = {
 	"#refuli1": "未破敌军，岂可轻易服输？",
 	"#refuli2": "看老夫再奋身一战！",
 	"#xin_liaohua:die": "兴复大业，就靠你们了……",
+	"#dangxian_xin_liaohua1": "谁言蜀汉已无大将？",
+	"#dangxian_xin_liaohua2": "老将虽白发，宝刀刃犹锋！",
 };
 
 export const characterTitle = {

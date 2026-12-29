@@ -81,6 +81,8 @@ export const translate = {
 	"#tieji1": "全军突击！",
 	"#tieji2": "（马蹄声，马叫声）",
 	"#machao:die": "（马蹄声远去……）",
+	"#xiaoxi_machao1": "快马突袭！",
+	"#xiaoxi_machao2": "突入敌阵！",
 };
 
 export const characterTitle = {

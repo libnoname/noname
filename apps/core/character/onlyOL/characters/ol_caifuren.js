@@ -114,6 +114,8 @@ export const translate = {
 	"#olqieting1": "好你个刘玄德，敢坏我儿大事。",
 	"#olqieting2": "两个大男人窃窃私语，定没有好事。",
 	"#ol_caifuren:die": "这哪里是青州，分明是黄泉……",
+	"#xianzhou_ol_caifuren1": "今献州以降，请丞相善待我孤儿寡母。",
+	"#xianzhou_ol_caifuren2": "我儿志短才疏，只求方寸之地安享富贵。",
 };
 
 export const characterTitle = {

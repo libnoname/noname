@@ -115,6 +115,8 @@ export const translate = {
 	longdan: "龙胆",
 	longdan_info: "你可以将【杀】当做【闪】，或将【闪】当做【杀】使用或打出。",
 	"#zhaoyun:die": "这，就是失败的滋味吗？",
+	"#longdan_sha1": "能进能退，乃真正法器！",
+	"#longdan_sha2": "吾乃常山赵子龙也！",
 };
 
 export const characterTitle = {

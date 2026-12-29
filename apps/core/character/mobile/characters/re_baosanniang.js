@@ -544,6 +544,8 @@ export const translate = {
 	"#mblisuo2": "套索一出，还不手到擒来。",
 	"#wusheng_re_baosanniang1": "逆贼可识此套刀法! ",
 	"#zhiman_re_baosanniang1": "蛮人亦为百姓，还须以柔制之。",
+	"#xinfu_zhennan1": "镇守南中，夫君无忧。",
+	"#xinfu_zhennan2": "与君携手，定平蛮夷。",
 };
 
 export const characterTitle = {

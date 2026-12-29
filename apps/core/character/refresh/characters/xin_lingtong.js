@@ -445,6 +445,10 @@ export const translate = {
 	yongjin: "勇进",
 	yongjin_info: "限定技，出牌阶段，你可以依次移动场上的至多三张不同的装备牌。",
 	"#xin_lingtong:die": "风萧而力去，风残……而力尽……",
+	"#xuanfeng_xin_lingtong1": "风动扬帆起，枪出敌军溃！",
+	"#xuanfeng_xin_lingtong2": "御风而动，敌军四散！",
+	"#yongjin_xin_lingtong1": "鏖兵卫主，勇足以却敌！",
+	"#yongjin_xin_lingtong2": "勇不可挡，进则无退！",
 };
 
 export const characterTitle = {

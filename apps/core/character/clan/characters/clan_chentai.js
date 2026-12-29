@@ -383,6 +383,8 @@ export const translate = {
 	"#clandongxu1": "吾常佩剑有三，今方示其一。",
 	"#clandongxu2": "伏剑，示之以虚，虚声动天下。",
 	"#clan_chentai:die": "腹蕴忠毅，剑剑诛心泣血，君子唯一死……",
+	"#clanshize_clan_chentai1": "士必行其则，谋士竭虑，智士尽知，勇士轻死。",
+	"#clanshize_clan_chentai2": "为士之人不移节，不可时不可不弘毅。",
 };
 
 export const dynamicTranslate = {

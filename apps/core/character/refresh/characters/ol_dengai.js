@@ -59,6 +59,8 @@ export const translate = {
 	"#olzaoxian1": "良田厚土，足平蜀道之难！",
 	"#olzaoxian2": "效仿五丁开川，赢粮直捣黄龙！",
 	"#ol_dengai:die": "钟会！你为何害我！",
+	"#jixi_ol_dengai1": "良田为济，神兵天降！",
+	"#jixi_ol_dengai2": "明至剑阁，暗袭蜀都！",
 };
 
 export const characterTitle = {

@@ -396,6 +396,8 @@ export const translate = {
 	"#olsbshishou4": "剑来！",
 	"#olsbshishou5": "今秉七尺之躯，不负三尺之剑！",
 	"#olsbshishou6": "拔剑四顾，诸位识得我袁本初？",
+	"#ol_sb_yuanshao1:die": "众人合而无力，徒负大义也……",
+	"#ol_sb_yuanshao2:die": "袁氏凋零，皆我一人之罪……",
 };
 
 export const characterTitle = {

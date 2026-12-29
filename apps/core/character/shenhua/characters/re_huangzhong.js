@@ -149,6 +149,8 @@ export const translate = {
 	xinliegong_info: "①你使用【杀】可以选择你距离不大于此【杀】点数的角色为目标。②当你使用【杀】指定一个目标后，你可以根据下列条件执行相应的效果：1.其手牌数小于等于你的手牌数，此【杀】不可被响应，2.其体力值大于等于你的体力值，此【杀】伤害+1。",
 	liegong_info: "当你使用【杀】时，若目标的手牌数大于等于你的体力值，或小于等于你的攻击范围，你可令此【杀】不能被响应。",
 	"#re_huangzhong:die": "把我的弓，拿来，呃。",
+	"#liegong_re_huangzhong1": "弓不离手，自有转机。",
+	"#liegong_re_huangzhong2": "箭阵开道，所向无敌！",
 };
 
 export const characterTitle = {

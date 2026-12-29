@@ -14,6 +14,8 @@ export const translate = {
 	re_wuyi: "界吴懿",
 	re_wuyi_prefix: "界",
 	"#re_wuyi:die": "终有疲惫之时！休矣！",
+	"#xinbenxi1": "北伐曹魏，以弱制强！",
+	"#xinbenxi2": "引军汉中，以御敌袭！",
 };
 
 export const characterTitle = {

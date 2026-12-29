@@ -381,6 +381,8 @@ export const translate = {
 	"#yue_daqiao:die": "曲终人散，再会奈何桥畔……",
 	"#dcqiqin1": "渔歌唱晚落山月，素琴薄暮声。",
 	"#dcqiqin2": "指上琴音浅，欲听还需抚瑶琴。",
+	"#dcqiqin_yue_daqiao1": "山月栖瑶琴，一曲渔歌和晚音。",
+	"#dcqiqin_yue_daqiao2": "指尖有琴音，何不于君指上听？",
 };
 
 export const characterTitle = {

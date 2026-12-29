@@ -279,6 +279,8 @@ export const translate = {
 	"#rerende1": "施仁布泽，乃我大汉立国之本！",
 	"#rerende2": "同心同德，救困扶危！",
 	"#re_liubei:die": "汉室未兴，祖宗未耀，朕实不忍此时西去……",
+	"#jijiang1_re_liubei1": "哪位将军，替我拿下此贼！",
+	"#jijiang1_re_liubei2": "欺我军无人乎？！",
 };
 
 export const characterTitle = {

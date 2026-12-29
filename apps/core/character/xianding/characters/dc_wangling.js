@@ -13,6 +13,7 @@ export const character = {
 export const translate = {
 	dc_wangling: "新杀谋王凌",
 	dc_wangling_prefix: "新杀谋",
+	"#dc_wangling:die": "曹魏之盛，再难复梦……",
 };
 
 export const characterTitle = {

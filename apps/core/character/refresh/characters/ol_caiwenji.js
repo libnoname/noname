@@ -162,6 +162,10 @@ export const translate = {
 	olbeige: "悲歌",
 	olbeige_info: "当有角色受到渠道为【杀】的伤害后，若你有牌，你可令其进行判定。然后你可弃置一张牌，根据判定结果执行以下的一个选项：♥，其回复1点体力；♦，其摸两张牌；♣，伤害来源弃置两张牌️；♠，伤害来源将武将牌翻面。若你弃置的牌与判定结果：点数相同，则你获得你弃置的牌；花色相同，则你获得判定牌。",
 	"#ol_caiwenji:die": "飘飘外域里，何日能归乡？",
+	"#beige_ol_caiwenji1": "箜篌鸣九霄，闻者心俱伤。",
+	"#beige_ol_caiwenji2": " 琴弹十八拍，听此双泪流。",
+	"#duanchang_ol_caiwenji1": "红颜留塞外，愁思欲断肠。",
+	"#duanchang_ol_caiwenji2": "莫吟苦辛曲，此生谁忍闻。",
 };
 
 export const characterTitle = {

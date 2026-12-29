@@ -171,6 +171,8 @@ export const translate = {
 	"#re_sunyi:die": "功业未成而身先死，惜哉，惜哉！",
 	"#reyingzi_re_sunyi1": "骁悍果烈，威震江东！",
 	"#gzyinghun_re_sunyi1": "兄弟齐心，以保父兄基业！",
+	"#olhunzi_re_sunyi1": "身临绝境，亦当心怀壮志！",
+	"#olhunzi_re_sunyi2": "危难之时，自当振奋以对！",
 };
 
 export const characterTitle = {

@@ -371,6 +371,8 @@ export const translate = {
 	"#clanyichi1": "黎民重迁，动易安难，遑论宗庙社稷！",
 	"#clanyichi2": "捐宗庙，弃园陵，岂是为国事者所为！",
 	"#clan_yangbiao:die": "见华岳松枯，闻五色鸟啼。",
+	"#clanquhuo_clan_yangbiao1": "君子曰，臣治烦去惑者，是以伏死而争。",
+	"#clanquhuo_clan_yangbiao2": "杨氏累世清德，当守家风，去三惑。",
 };
 
 export const characterTitle = {

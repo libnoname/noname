@@ -798,6 +798,22 @@ export const translate = {
 	"#mbxishang7": "宝衣自当示人，然非等闲可观。",
 	"#mbxishang8": "珠以蚌蔽之，衣以箧藏之。",
 	"#mb_cuilingyi:die": "铅华难驻容千载，贵贱同归土一丘。",
+	"#mbweizhuang_guidian1": "出门难得，唯以自妆为乐。",
+	"#mbweizhuang_guidian2": "当择一华服，以尽显妾身之美。",
+	"#mbweizhuang_guidian3": "嘉宴在即，自要盛装以待。",
+	"#mbweizhuang_guidian4": "衣饰岂可复着，当更新衣以庆。",
+	"#mbweizhuang_dongjiao1": "貌美非吾本意，奈何难拒天恩。",
+	"#mbweizhuang_dongjiao2": "沉鱼落雁难参比，质本天然第一流。",
+	"#mbweizhuang_dongjiao3": "固为妾之所得，何来赏赐直说？",
+	"#mbweizhuang_dongjiao4": "此衣妃者所服，贱婢岂敢逾制。",
+	"#mbweizhuang_dongjiao5": "此婢不尊主母，该当何罪？",
+	"#mbweizhuang_dongjiao6": "妾身受屈良久，夫君何以为谢？",
+	"#mbweizhuang_xiuge1": "妾身之美，可入夫君眸中？",
+	"#mbweizhuang_xiuge2": "夫君所选，自是雍容非凡。",
+	"#mbweizhuang_xiuge3": "哼，尔等婢妾，岂配与我相较。",
+	"#mbweizhuang_xiuge4": "景好使人悦，该当小酌一杯。",
+	"#mbweizhuang_xiuge5": "面若春桃，亦需华服来饰。",
+	"#mbweizhuang_xiuge6": "纵我舍得，夫君可否舍得？",
 };
 
 export const dynamicTranslate = {

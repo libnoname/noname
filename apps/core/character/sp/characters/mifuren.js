@@ -216,6 +216,8 @@ export const translate = {
 	fenming_info: "结束阶段开始时，若你处于横置状态，你可以弃置所有处于横置状态的角色的各一张牌。",
 	duanxie_info: "出牌阶段限一次，你可以令至多X名其他角色横置（X为你已损失的体力值且至少为1），然后你横置。",
 	"#mifuren:die": "阿斗被救，妾身再无牵挂……",
+	"#yongjue1": "扶幼主，成霸业！",
+	"#yongjue2": "能救一个是一个！",
 };
 
 export const characterTitle = {

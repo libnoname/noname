@@ -184,6 +184,13 @@ export const translate = {
 	mpmaotao_info: "当其他角色使用基本牌或普通锦囊牌指定唯一目标时，你可以移去1枚“醉”，令此牌的目标改为随机一名合法角色（无距离限制）。若目标角色与原目标相同且你本回合未以此法获得过牌，你从牌堆中随机获得一张锦囊牌。",
 	mpbishi: "避世",
 	mpbishi_info: "锁定技，你不能成为伤害类锦囊牌的目标。",
+	"#mpjiusong1": "大人以天地为一朝，以万期为须臾。",
+	"#mpjiusong2": "以天为幕，以地为席！",
+	"#mpmaotao1": "痛饮酕醄，醉生梦死！",
+	"#mpmaotao2": "杜康既为酒圣，吾定为醉侯！",
+	"#mpbishi1": "往矣！吾将曳尾于涂中。",
+	"#mpbishi2": "仕途多舛，哪有醉卧山野痛快！",
+	"#mp_liuling:die": "哈……呼……（鼾声渐小）",
 };
 
 export const characterTitle = {

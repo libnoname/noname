@@ -107,6 +107,10 @@ export const translate = {
 	"#twlongjin1": "龙烬沙场，以全大汉之荣光！",
 	"#twlongjin2": "长坂龙魂犹在，吟哮万里长安！",
 	"#huan_zhaoyun:die": "转战一生，终得见兴汉之日……",
+	"#longdan_sha_huan_zhaoyun1": "进退有度，百战无伤！",
+	"#longdan_sha_huan_zhaoyun2": "龙魂缠身，虎威犹在！",
+	"#chongzhen_huan_zhaoyun1": "众将士，且随老夫再战一场！",
+	"#chongzhen_huan_zhaoyun2": "出入千军万马，经年横站八方！",
 };
 
 export const characterTitle = {

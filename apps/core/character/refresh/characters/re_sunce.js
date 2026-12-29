@@ -301,6 +301,12 @@ export const translate = {
 	"#olzhiba1": "让将军在此恭候多时了。",
 	"#olzhiba2": "有诸位将军在，此战岂会不胜？",
 	"#re_sunce:die": "汝等，怎能受于吉蛊惑？",
+	"#jiang_re_sunce1": "收合流散，东据吴会。",
+	"#jiang_re_sunce2": "策虽暗稚，窃有微志。",
+	"#reyingzi_re_sunce1": "得公瑾辅助，策必当一战！",
+	"#reyingzi_re_sunce2": "公瑾在此，此战无忧！",
+	"#yinghun_re_sunce1": "东吴繁盛，望父亲可知。",
+	"#yinghun_re_sunce2": "父亲，吾定不负你期望！",
 };
 
 export const characterTitle = {

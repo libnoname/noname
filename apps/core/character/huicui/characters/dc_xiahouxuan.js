@@ -223,6 +223,13 @@ export const translate = {
 	dcyizheng_info: "你的回合开始时，你可与任意名其他角色各展示一张手牌，若展示的牌类型均相同，你可将这些牌交给一名角色，否则，你弃置这些牌。",
 	dcguilin: "归林",
 	dcguilin_info: `限定技，出牌阶段或你进入濒死状态时，你可以将体力回复至体力上限，然后失去${get.poptip("dcyizheng")}并修改${get.poptip("dcboxuan")}。`,
+	"#dcboxuan1": "怪力乱神不可语，死生祸福不可预。",
+	"#dcboxuan2": "日月入我怀，此志通天下。",
+	"#dcyizheng1": "大魏国朝待兴，岂可抱鹤鸣琴？",
+	"#dcyizheng2": "居肉食者之位，理应为天下谋。",
+	"#dcguilin1": "倦飞知还，不如归去。",
+	"#dcguilin2": "式微，式微，胡不归？",
+	"#dc_xiahouxuan:die": "吾当何辞？",
 };
 
 export const dynamicTranslate = {

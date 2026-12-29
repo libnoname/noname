@@ -487,6 +487,10 @@ export const translate = {
 	"#qinyin1": "（急促的琴声、燃烧声）",
 	"#qinyin2": "（舒缓的琴声）",
 	"#shen_zhouyu:die": "逝者不死，浴火……重生……",
+	"#longhun1": "潜龙于渊，涉灵愈伤。",
+	"#longhun2": "千里一怒，红莲灿世。",
+	"#longhun3": "金甲映日，驱邪祛秽。",
+	"#longhun4": "腾龙行云，首尾不见。",
 };
 
 export const characterTitle = {

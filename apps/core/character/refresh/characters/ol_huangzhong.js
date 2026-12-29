@@ -85,6 +85,8 @@ export const translate = {
 	remoshi: "没矢",
 	remoshi_info: "锁定技。①当你使用【杀】对目标角色造成伤害后，若其装备区里有防具牌或坐骑牌，你将此【杀】对应的实体牌置于其武将牌上。②当有“没矢”牌的角色失去防具牌或坐骑牌后，你获得其“没矢”牌。",
 	"#ol_huangzhong:die": "末将，有负主公重托……",
+	"#liegong_ol_huangzhong1": "龙骨成镞，矢破苍穹！",
+	"#liegong_ol_huangzhong2": "凤翎为羽，箭没坚城！",
 };
 
 export const characterTitle = {

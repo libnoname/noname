@@ -136,6 +136,12 @@ export const translate = {
 	reyirang: "揖让",
 	reyirang_info: "出牌阶段开始时，你可以将所有非基本牌交给一名其他角色。若其体力上限大于你，则你将体力上限调整至与其相同并回复X点体力（X为你以此法交给其的牌数）。",
 	"#re_taoqian:die": "原知万事空，谁解托州意？",
+	"#zhaohuo_re_taoqian1": "覆巢之下，安有完卵。",
+	"#zhaohuo_re_taoqian2": "四战之地，兵连祸结。",
+	"#yixiang_re_taoqian1": "阿瞒！你可攻的下这徐州城！",
+	"#yixiang_re_taoqian2": "得道多助，失道寡助！",
+	"#yirang_re_taoqian1": "百万黎庶，尽嘱明公！",
+	"#yirang_re_taoqian2": "徐州之主，舍君其谁！",
 };
 
 export const characterTitle = {

@@ -276,6 +276,8 @@ export const translate = {
 	"#clanjieli1": "子不学难成其材，子不教难筑其器。",
 	"#clanjieli2": "此子顽劣如斯，必当严加管教。",
 	"#clan_zhongyao:die": "幼子得宠而无忌，恐生无妄之祸……",
+	"#clanbaozu_clan_zhongyao1": "立规定矩，教习钟门之材。",
+	"#clanbaozu_clan_zhongyao2": "放任纨绔，于族是祸非福。",
 };
 
 export const characterTitle = {

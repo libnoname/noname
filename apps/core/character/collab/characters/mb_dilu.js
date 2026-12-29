@@ -105,6 +105,8 @@ export const translate = {
 	"#mbyuetan1": "上跃九天之堑，下渡万仞之渊！",
 	"#mbyuetan2": "让这一跃，震惊天地！",
 	"#mb_dilu:die": "我果然，妨主了吗… ",
+	"#mbjiguan_mb_dilu1": "凡间之马，怎能翱翔于天际战场？",
+	"#mbjiguan_mb_dilu2": "全力启动，必为主公拿下胜利！",
 };
 
 export const characterTitle = {

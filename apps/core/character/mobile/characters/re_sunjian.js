@@ -13,6 +13,8 @@ export const translate = {
 	re_sunjian: "手杀界孙坚",
 	re_sunjian_prefix: "手杀界",
 	"#re_sunjian:die": "吾身虽死，忠勇须传……",
+	"#yinghun_re_sunjian1": "义定四野，武匡海内。",
+	"#yinghun_re_sunjian2": "江东男儿，皆胸怀匡扶天下之志。",
 };
 
 export const characterTitle = {

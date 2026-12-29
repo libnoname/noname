@@ -76,6 +76,8 @@ export const translate = {
 	jun_jiang_info: "你使用红色牌时，摸一张牌。",
 	jun_zhiyang: "志扬",
 	jun_zhiyang_info: `你的红色拼点牌视为K；你受到伤害后，可以令伤害来源对你发动两次${get.poptip("zhiba")}。`,
+	"#yingyang1": "此战，我必取胜！",
+	"#yingyang2": "相斗之趣，吾常胜之！",
 };
 
 export const characterTitle = {

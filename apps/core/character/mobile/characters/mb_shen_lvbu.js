@@ -167,6 +167,8 @@ export const translate = {
 	mbwumou_info: "锁定技，你的普通锦囊牌只能当普通【杀】使用或打出，此【杀】的目标改为原锦囊牌的目标。",
 	mbwuqian: "无前",
 	mbwuqian_info: `①出牌阶段，你可以弃置2枚“暴怒”并选择一名其他角色，直到你下次使用伤害牌但未造成伤害，其防具牌失效且你获得${get.poptip("wushuang")}。②你使用【杀】的次数上限+X（X为你〖无前①〗选择的角色数）。③结束阶段，若你的手牌中没有伤害牌，你随机获得一张伤害牌。`,
+	"#wushuang_mb_shen_lvbu1": "盖世无双，何人能挡？",
+	"#wushuang_mb_shen_lvbu2": "承受天神的怒火吧！",
 };
 
 export const characterTitle = {

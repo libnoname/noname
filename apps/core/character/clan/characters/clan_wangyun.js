@@ -321,6 +321,8 @@ export const translate = {
 	"#clanmingjie1": "大公至正，恪忠义于国。",
 	"#clanmingjie2": "此生柱国之志，铭恪于胸。",
 	"#clan_wangyun:die": "获罪于君，当伏大辟以谢天下……",
+	"#clanzhongliu_clan_wangyun1": "国朝汹汹如涌，当如柱石镇之。",
+	"#clanzhongliu_clan_wangyun2": "砥中流之柱，其舍我复谁？",
 };
 
 export const dynamicTranslate = {

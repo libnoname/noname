@@ -121,6 +121,8 @@ export const translate = {
 	"#fenwei1": "哼！敢欺我东吴无人。",
 	"#fenwei2": "奋勇当先，威名远扬！",
 	"#re_ganning:die": "别管我，继续上！",
+	"#qixi_re_ganning1": "弟兄们，准备动手！",
+	"#qixi_re_ganning2": "你用不了这么多了！",
 };
 
 export const characterTitle = {

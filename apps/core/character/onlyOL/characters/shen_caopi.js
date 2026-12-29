@@ -218,6 +218,8 @@ export const translate = {
 	"#olluanji_shen_caopi1": "违逆我的，都该处罚。",
 	"#caopi_xingdong": "此等小事，你们处理即可。",
 	"#shen_caopi:die": "曹魏锦绣，孤还未看尽……",
+	"#rejianxiong_shen_caopi1": "孤之所长，继父之所长。",
+	"#rejianxiong_shen_caopi2": "乱世枭雄，哼，孤亦是。",
 };
 
 export const characterTitle = {

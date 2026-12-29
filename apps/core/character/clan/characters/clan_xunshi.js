@@ -347,6 +347,8 @@ export const translate = {
 	"#clanxsyingxiang1": "风丝寸缕清柔肠，夜雨把盏，屏后萦香。",
 	"#clanxsyingxiang2": "白马簪缨缄数语，明明公议，空留荀香。",
 	"#clan_xunshi:die": "空奁满尘埃，闲愁旧恨一番新。",
+	"#clandaojie_clan_xunshi1": "不慕荣华，唯守初心之节。",
+	"#clandaojie_clan_xunshi2": "寒梅立雪，守此一身清贵。",
 };
 
 export const characterTitle = {

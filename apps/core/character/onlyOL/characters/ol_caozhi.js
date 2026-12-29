@@ -242,6 +242,8 @@ export const translate = {
 	"#oljiushi1": "绿蚁洗墨锋，入喉酒香浓。",
 	"#oljiushi2": "新酒赋旧词，墨香正醉人。",
 	"#ol_caozhi:die": "酒醉不知归路，唯见星河漫天。",
+	"#reluoying_ol_caozhi1": "花落白宣上，秉笔有天工。",
+	"#reluoying_ol_caozhi2": "泼墨染秋意，落花亦有情。",
 };
 
 export const characterTitle = {

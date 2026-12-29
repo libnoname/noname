@@ -62,6 +62,8 @@ export const translate = {
 	ol_lingtong_prefix: "OL界",
 	olxuanfeng: "旋风",
 	olxuanfeng_info: "当你一次性失去至少两张牌后，或失去装备区的牌后，你可以依次弃置一至两名其他角色的共计两张牌。",
+	"#xuanfeng_re_lingtong1": "短兵相接，让敌人丢盔弃甲！",
+	"#xuanfeng_re_lingtong2": "攻敌不备，看他们闻风而逃！",
 };
 
 export const characterTitle = {

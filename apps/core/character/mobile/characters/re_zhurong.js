@@ -52,6 +52,8 @@ export const translate = {
 	"#relieren1": "有我手中飞刀在，何惧蜀军！",
 	"#relieren2": "长矛，飞刀，烈火，都来吧！",
 	"#re_zhurong:die": "这群汉人使诈……",
+	"#juxiang1_re_zhurong1": "今日，就让这群汉人长长见识。",
+	"#juxiang1_re_zhurong2": "我的大象，终于有了用武之地。",
 };
 
 export const characterTitle = {

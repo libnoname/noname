@@ -273,6 +273,8 @@ export const translate = {
 	"#clanyingxiang1": "颖川冲要，不捍大难，冀州虽鄙，堪留余谷。",
 	"#clanyingxiang2": "西山冷冷，众卿莫怀守土依依。",
 	"#clanyingxiang3": "遣骑迎乡人，则韩氏不来唯荀姓独往。",
+	"#clanxumin_clan_hanfu1": "不恤袁门恩举，馥无以至今日，况牧一州之民乎？",
+	"#clanxumin_clan_hanfu2": "民尽主兴袁氏，我又怎能不恤此民意？",
 };
 
 export const characterTitle = {

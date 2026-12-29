@@ -173,6 +173,8 @@ export const translate = {
 	"#clangaobian1": "帝髦召甲士带兵，欲图不轨。",
 	"#clangaobian2": "晋公何在？君上欲谋反作乱！",
 	"#clan_wangshen:die": "我有从龙之志，何惧万世骂名。",
+	"#clanzhongliu_clan_wangshen1": "活水驱沧海，天下大势不可违。",
+	"#clanzhongliu_clan_wangshen2": "志随中流之水，可济沧海之云帆。",
 };
 
 export const characterTitle = {

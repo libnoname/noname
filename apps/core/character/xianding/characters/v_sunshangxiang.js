@@ -199,6 +199,11 @@ export const translate = {
 	"#dcsaran1": "愈创愈狂愈烈，越伤越战越凶！",
 	"#dcsaran2": "阵前女儿怒，一步一杀一雷霆！",
 	"#v_sunshangxiang:die": "荷残风住时，无物可赠君。",
+	"#dcshuren_v_sunshangxiang_shadow1": "南雁忽啼王孙去，唯闻故园捣衣声。",
+	"#dcshuren_v_sunshangxiang_shadow2": "褪得绫罗去，清风渡我怀。",
+	"#dcsaran_v_sunshangxiang_shadow1": "赤焰烧云我裁舟，敢教江水逆弓流！",
+	"#dcsaran_v_sunshangxiang_shadow2": "娥眉贯弓，大江作炉熔，千帆成冢，滴铁如红！",
+	"#v_sunshangxiang_shadow:die": "终未成藏剑鞘，倒做了隔岸火。",
 };
 
 export const characterTitle = {

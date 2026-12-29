@@ -211,6 +211,10 @@ export const translate = {
 	rehuomo: "活墨",
 	rehuomo_info: "每种牌名每回合限一次。当你需要使用一张基本牌时，你可以将一张黑色非基本牌置于牌堆顶，视为使用此基本牌。",
 	"#re_zhongyao:die": "人有寿终日，笔有墨尽时……",
+	"#huomo_re_zhongyao1": "笔墨抒胸臆，妙手成汗青。",
+	"#huomo_re_zhongyao2": "胸蕴大家之行，则下笔如有神助。",
+	"#zuoding_re_zhongyao1": "腹有大才，可助阁下成事。",
+	"#zuoding_re_zhongyao2": "胸有良策，可济将军之危。",
 };
 
 export const characterTitle = {

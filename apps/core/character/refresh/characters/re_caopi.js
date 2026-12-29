@@ -230,6 +230,8 @@ export const translate = {
 	"#refangzhu2": "将军征战辛苦，孤当赠以良宅。",
 	"#re_caopi:die": "建平所言八十，谓昼夜也，吾其决矣……",
 	"#repolu1": "斩敌复城，扬我江东军威！",
+	"#songwei2_re_caopi1": "藩屏大宗，御侮厌难！",
+	"#songwei2_re_caopi2": "朕，承符运，终受革命！",
 };
 
 export const characterTitle = {

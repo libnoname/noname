@@ -236,6 +236,8 @@ export const translate = {
 	"#clangaoshi1": "听风仰德，省览建安辞章。",
 	"#clangaoshi2": "杨宗显迹，高视魏京群英。",
 	"#clan_yangxiu:die": "空晓事而未见老，枉少作而愧对君……",
+	"#clanquhuo_clan_yangxiu1": "非鱼非我，惟知君侯心意而已。",
+	"#clanquhuo_clan_yangxiu2": "依我所教，答记方能无有疑惑。",
 };
 
 export const characterTitle = {

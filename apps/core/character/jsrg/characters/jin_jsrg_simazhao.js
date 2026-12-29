@@ -193,6 +193,8 @@ export const translate = {
 	"#jsrgdangyi1": "哼！斩首示众，以儆效尤。",
 	"#jsrgdangyi2": "汝等仍存异心，可见心存魏阙。",
 	"#jin_jsrg_simazhao:die": "愿我晋祚，万世不易，国运永昌。",
+	"#jsrgxiezheng_jin_jsrg_simazhao1": "既得众将之力，何愁贼不得平？",
+	"#jsrgxiezheng_jin_jsrg_simazhao2": "逆贼起兵作乱，诸位无心报国乎？",
 };
 
 export const characterTitle = {

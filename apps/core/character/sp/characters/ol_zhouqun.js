@@ -451,6 +451,10 @@ export const translate = {
 	"#olchenshuo1": "命数玄奥，然吾可言之。",
 	"#olchenshuo2": "天地神鬼之辩，在吾唇舌之间。",
 	"#ol_zhouqun:die": "知万物而不知己命，大谬也……",
+	"#oltianhou_spade": "月离于毕，俾滂沱矣。",
+	"#oltianhou_heart": "七月流火，涸我山泽。",
+	"#oltianhou_club": "雪瀑寒霜落，霜下可折竹。",
+	"#oltianhou_diamond": "云雾弥野，如夜之幽。",
 };
 
 export const characterTitle = {

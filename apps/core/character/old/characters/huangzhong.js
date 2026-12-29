@@ -11,6 +11,8 @@ export const character = {
 
 export const translate = {
 	"#huangzhong:die": "不得不服老啦~",
+	"#liegong1": "百步穿杨！",
+	"#liegong2": "中！",
 };
 
 export const rank = "bm";

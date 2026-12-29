@@ -318,6 +318,8 @@ export const translate = {
 	"#clanshengmo1": "挥毫纵墨，诸君可见砚底之春秋。",
 	"#clanshengmo2": "余墨染青山，墨尽颜色存。",
 	"#clan_wangmingshan:die": "一人之罪，王门何辜？",
+	"#clanzhongliu_clan_wangmingshan1": "既敢居于中流，何惧水漫之厄。",
+	"#clanzhongliu_clan_wangmingshan2": "往昔门庭若洪，府内俱藏乾坤。",
 };
 
 export const characterTitle = {

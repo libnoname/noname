@@ -109,6 +109,8 @@ export const translate = {
 	"#stronglianwu1": "爱笑的人，运气都不会差！",
 	"#stronglianwu2": "这是，爱笑的大哥哥！",
 	"#strong_caochong:die": "哎呀！闪到腰了……",
+	"#olchengxiang_strong_caochong1": "大象，大象，你过来呀。",
+	"#olchengxiang_strong_caochong2": "那我问你，象重几何？",
 };
 
 export const characterTitle = {

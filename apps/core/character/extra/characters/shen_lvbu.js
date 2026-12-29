@@ -292,6 +292,8 @@ export const translate = {
 	"#ol_shenfen1": "凡人们，颤抖吧！这是神之怒火！",
 	"#ol_shenfen2": "这，才是活生生的地狱！",
 	"#shen_lvbu:die": "我在修罗炼狱，等着你们，呃哈哈哈哈哈~",
+	"#wushuang_shen_lvbu1": "燎原千里，凶名远扬！",
+	"#wushuang_shen_lvbu2": "铁蹄奋进，所向披靡！",
 };
 
 export const characterTitle = {

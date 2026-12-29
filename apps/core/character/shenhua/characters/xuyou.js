@@ -269,6 +269,8 @@ export const translate = {
 	"#nzry_cunmu1": "哼！目光所及，短寸之间。",
 	"#nzry_cunmu2": "狭目之见，只能窥底。",
 	"#xuyou:die": "阿瞒，没有我你得不到冀州啊！",
+	"#nzry_shicai_21": "吾才满腹，袁本初竟不从之。",
+	"#nzry_shicai_22": "阿瞒有我良计，取冀州便是易如反掌。",
 };
 
 export const dynamicTranslate = {

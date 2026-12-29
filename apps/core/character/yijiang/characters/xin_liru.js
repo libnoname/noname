@@ -318,6 +318,7 @@ export const translate = {
 	"#mieji2": "你能逃得出我的手掌心吗？",
 	"#xinfencheng1": "我得不到的，你们也别想得到！",
 	"#xinfencheng2": "让这一切都灰飞烟灭吧！哼哼哼哼……",
+	"#liru:die": "如遇明主，大业必成……",
 };
 
 export const characterTitle = {

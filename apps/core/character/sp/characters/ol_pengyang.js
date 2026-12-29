@@ -291,6 +291,8 @@ export const translate = {
 	"#oltuishi1": "备者，久居行伍之丘八，何知礼仪？",
 	"#oltuishi2": "老革荒悖，可复道邪？",
 	"#ol_pengyang:die": "羕酒后失言，主公勿怪……",
+	"#nzry_cunmu_ol_pengyang1": "腹有锦绣千里，奈何偏居一隅。",
+	"#nzry_cunmu_ol_pengyang2": "心大志广之人，必难以保安。",
 };
 
 export const characterTitle = {

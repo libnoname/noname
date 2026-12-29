@@ -506,6 +506,13 @@ export const translate = {
 	"#twliyuan1": "虽九死之地，亦当搏一线生机！",
 	"#twliyuan2": "吾志在天下万方，岂能困亡于此！",
 	"#huan_caoang:die": "漫漫长夜，何时可见光明……",
+	"#twchihui_huan_caoang_shadow1": "欲成王业，蜡炬成灰终无悔！",
+	"#twchihui_huan_caoang_shadow2": "但为大魏社稷，又何顾此身！",
+	"#twhuangzhu_huan_caoang_shadow1": "赤心所念，只愿天下清明！",
+	"#twhuangzhu_huan_caoang_shadow2": "魏室初兴，长夜终尽。",
+	"#twliyuan_huan_caoang_shadow1": "退临深意，幡然腾空！",
+	"#twliyuan_huan_caoang_shadow2": "爪甲碎尽，引灵显辉！",
+	"#huan_caoang_shadow:die": "纵天予再造之恩，然恨吾亦未能成业……",
 };
 
 export const characterTitle = {

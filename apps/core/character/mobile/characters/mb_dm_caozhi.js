@@ -401,6 +401,8 @@ export const translate = {
 	"#mbshuli6": "圣人愚怯，奚恕余彰？",
 	"#mbshuli7": "前梦萦回，且饮流光。",
 	"#mbshuli8": "泉下故骨，各尽杯觞。",
+	"#mb_dm_caozhi1:die": "凫归……宓归……伏归……",
+	"#mb_dm_caozhi2:die": "未感怆心绝肠苦，徒觉醉客衣含霜……",
 };
 
 export const characterTitle = {

@@ -207,6 +207,8 @@ export const translate = {
 	"#yuri_wangxi1": "賢明ね。これでようやくあなたにも戦線で戦う目的が生まれたってわけね",
 	"#yuri_wangxi2": "落ち着いて…ここは地獄なんかじゃないわ",
 	"#key_yuri:die": "ひどい…リーダーね",
+	"#yuri_xingdong_gain1": "…さすがね、あたしの勘",
+	"#yuri_xingdong_gain2": "あたしの予想ではね",
 };
 
 export const rank = "s";

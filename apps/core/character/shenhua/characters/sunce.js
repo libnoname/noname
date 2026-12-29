@@ -224,6 +224,10 @@ export const translate = {
 	"#zhiba1": "是友是敌，一探便知。",
 	"#zhiba2": "我若怕你，非孙伯符也！",
 	"#sunce:die": "内事不决问张昭，外事不决问周瑜……",
+	"#yinghun_sunce1": "父亲，助我背水一战！",
+	"#yinghun_sunce2": "孙氏英烈，庇佑江东！",
+	"#reyingzi_sunce1": "尔等看好了！",
+	"#reyingzi_sunce2": "公瑾，助我决一死战！",
 };
 
 export const characterTitle = {

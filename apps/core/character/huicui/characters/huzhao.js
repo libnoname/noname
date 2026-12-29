@@ -185,6 +185,8 @@ export const translate = {
 	"#xianwang1": "浩气长存，以正压邪。",
 	"#xianwang2": "名彰千里，盗无敢侵。",
 	"#huzhao:die": "纵有清名，无益于世也……",
+	"#huomo_huzhao1": "行文挥毫，得心应手。",
+	"#huomo_huzhao2": "泼墨走笔，挥洒自如。",
 };
 
 export const characterTitle = {

@@ -317,6 +317,9 @@ export const translate = {
 	"#olsbtuisheng4": "前儿个奉侍我等的奴才，今儿就想要反主吗？",
 	"#olsbtuisheng5": "我等愿尽献家财，唯乞太后怜悯。",
 	"#olsbtuisheng6": "众常侍如缚豕待宰，惟待大将军……前来。",
+	"#ol_sb_zhangrang1:die": "尔以此始，必以此终。",
+	"#ol_sb_zhangrang2:die": "天下愦愦，非独我罪。",
+	"#ol_sb_zhangrang3:die": "我等虽死，却也享尽这富贵荣华！",
 };
 
 export const characterTitle = {

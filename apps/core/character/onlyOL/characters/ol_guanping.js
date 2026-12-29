@@ -35,6 +35,8 @@ export const translate = {
 	"#oljieyong1": "杀！杀！杀！",
 	"#oljieyong2": "退！退！退！",
 	"#ol_guanping:die": "父亲……",
+	"#longyin_ol_guanping1": "鼠辈怎敢？",
+	"#longyin_ol_guanping2": "吴狗何在！",
 };
 
 export const characterTitle = {

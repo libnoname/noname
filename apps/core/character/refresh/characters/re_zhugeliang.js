@@ -48,6 +48,10 @@ export const translate = {
 	reguanxing: "观星",
 	reguanxing_info: `准备阶段，你可以观看牌堆顶的五张牌（存活角色小于4时改为三张），并将其以任意顺序置于牌堆顶或牌堆底，若你此次将观看的牌都置于牌堆底，则你可以在结束阶段再次发动此技能。`,
 	"#re_zhugeliang:die": "穷尽毕生，有憾无悔……",
+	"#guanxing_re_zhugeliang1": "天星之变，吾窥探一二。",
+	"#guanxing_re_zhugeliang2": "星途莫测，细细推敲。",
+	"#kongcheng1_re_zhugeliang1": "淡然相对，转危为安。",
+	"#kongcheng1_re_zhugeliang2": "绝处逢生，此招慎用。",
 };
 
 export const characterTitle = {

@@ -84,6 +84,8 @@ export const translate = {
 	"#mingluan1": "鸾笺寄情，笙歌动心。",
 	"#mingluan2": "鸾鸣轻歌，声声悦耳。",
 	"#wangyue:die": "这次比试不算，再来……",
+	"#huguan_wangyue1": "此战虽险，悦亦可助之。",
+	"#huguan_wangyue2": "葭萌关外，同君携手。",
 };
 
 export const characterTitle = {

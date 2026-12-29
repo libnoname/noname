@@ -306,6 +306,10 @@ export const translate = {
 	"#reyiji1": "锦囊妙策，终定社稷。",
 	"#reyiji2": "依此计行，辽东可定。",
 	"#re_guojia:die": "咳，咳咳咳……",
+	"#reyiji_yj_sb_guojia_shadow1": "今生不借此身度，更向何生度此身？",
+	"#reyiji_yj_sb_guojia_shadow2": "胸怀丹心一颗，欲照山河万朵。",
+	"#tiandu_re_guojia1": "天意如此。",
+	"#tiandu_re_guojia2": "那，就这样吧。",
 };
 
 export const characterTitle = {

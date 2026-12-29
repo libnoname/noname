@@ -541,6 +541,8 @@ export const translate = {
 	"#jianhui1": "一箭之仇，十年不忘！",
 	"#jianhui2": "此仇不报，怨恨难消！",
 	"#jin_jiachong:die": "任元褒，吾与汝势不两立！",
+	"#weishu1": "水来土掩，兵来将挡。",
+	"#weishu2": "吴人来犯，当用心戒备。",
 };
 
 export const characterTitle = {

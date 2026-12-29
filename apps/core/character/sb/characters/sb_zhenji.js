@@ -108,6 +108,8 @@ export const translate = {
 	"#sbluoshen1": "凌波荡兮微步，香罗袜兮生尘。",
 	"#sbluoshen2": "辛夷展兮修裙，紫藤舒兮绣裳。",
 	"#sb_zhenji:die": "秀目回兮难得，徒逍遥兮莫离……",
+	"#qingguo_sb_zhenji1": "商灵缤兮恭迎，伞盖纷兮若云。",
+	"#qingguo_sb_zhenji2": "晨张兮细帷，夕茸兮兰櫋。",
 };
 
 export const characterTitle = {

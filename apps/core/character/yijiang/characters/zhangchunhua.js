@@ -299,6 +299,8 @@ export const translate = {
 	"#shangshi1": "无情者伤人，有情者自伤。",
 	"#shangshi2": "自损八百，可伤敌一千。",
 	"#zhangchunhua:die": "怎能如此对我！",
+	"#reshangshi1": "半生韶华随流水，思君不见撷落花。",
+	"#reshangshi2": "西风知我意，送我三尺秋。",
 };
 
 export const characterTitle = {

@@ -510,6 +510,7 @@ export const translate = {
 	"#potdaozhuan3": "不学无求贤，不耕无求收，子知之乎？",
 	"#potdaozhuan4": "哀哉，有志之士，早计早计，无负今言。",
 	"#pot_yuji:die": "子为愚者，尚迷不信道，堕卑贱苦，岂不哀哉!",
+	"#pot_yuji_shadow:die": "子思其意无邪倾，积德累行道自成。",
 };
 
 export const characterTitle = {

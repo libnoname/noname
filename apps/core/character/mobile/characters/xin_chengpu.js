@@ -78,6 +78,8 @@ export const translate = {
 	"#relihuo1": "此火只为全歼敌寇，无需妇人之仁。",
 	"#relihuo2": "战胜攻取，以火修功。",
 	"#xin_chengpu:die": "以暴讨贼，竟遭报应么……",
+	"#chunlao_xin_chengpu1": "备下佳酿，以做庆功之用。",
+	"#chunlao_xin_chengpu2": "饮此壮行酒，当立先头功。",
 };
 
 export const characterTitle = {

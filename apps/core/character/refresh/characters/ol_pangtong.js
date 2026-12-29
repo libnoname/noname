@@ -173,6 +173,14 @@ export const translate = {
 	"#olniepan1": "烈火脱胎，涅槃重生。",
 	"#olniepan2": "破而后立，方有大成。",
 	"#ol_pangtong:die": "骥飞羽落，坡道归尘……",
+	"#xinlianhuan_ol_pangtong1": "连环之策，攻敌之计。",
+	"#xinlianhuan_ol_pangtong2": "锁链连舟，困步难行。",
+	"#bazhen_ol_pangtong1": "八卦四象，阴阳运转。",
+	"#bazhen_ol_pangtong2": "离火艮山，皆随我用。",
+	"#rehuoji_ol_pangtong1": "火烧赤壁，曹贼必败。",
+	"#rehuoji_ol_pangtong2": "火计诱敌，江水助势。",
+	"#rekanpo_ol_pangtong1": "这些小伎俩，逃不出我的眼睛！",
+	"#rekanpo_ol_pangtong2": "卧龙之才，吾也略懂。",
 };
 
 export const characterTitle = {

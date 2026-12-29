@@ -539,6 +539,7 @@ export const translate = {
 	"#sbguanxing2": "冷夜孤星，正如时局啊。",
 	"#sbkongcheng1": "城下千军万马，我亦谈笑自若。",
 	"#sbkongcheng2": "仲达可愿与我城中一叙？",
+	"#sb_zhugeliang:die": "琴焚身陨，功败垂成啊！",
 };
 
 export const characterTitle = {

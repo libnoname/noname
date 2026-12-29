@@ -207,6 +207,8 @@ export const translate = {
 	"#clanfenchai1": "钗同我心，奈何分之？",
 	"#clanfenchai2": "夫妻分钗，天涯陌路。",
 	"#clan_xuncan:die": "此钗，今日可合乎？",
+	"#clandaojie_clan_xuncan1": "君子持节，何移情乎？",
+	"#clandaojie_clan_xuncan2": "我心慕鸳，从一而终。",
 };
 
 export const characterTitle = {

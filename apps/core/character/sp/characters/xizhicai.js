@@ -256,6 +256,8 @@ export const translate = {
 	"#chouce1": "一筹一划，一策一略。",
 	"#chouce2": "主公之忧，吾之所思也。",
 	"#xizhicai:die": "为何……不再给我……一点点时间……",
+	"#tiandu_xizhicai1": "既是如此。",
+	"#tiandu_xizhicai2": "天意，不可逆。",
 };
 
 export const characterTitle = {

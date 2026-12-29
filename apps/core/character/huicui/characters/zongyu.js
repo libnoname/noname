@@ -11,6 +11,10 @@ export const character = {
 
 export const translate = {
 	"#zongyu:die": "吾年逾七十，唯少一死耳……",
+	"#zyqiao1": "吾六十何为不受兵邪？",
+	"#zyqiao2": "芝性骄傲，吾独不为屈。",
+	"#chengshang1": "嘉其抗直，甚爱待之。",
+	"#chengshang2": "为国鞠躬，必受封赏。",
 };
 
 export const characterTitle = {

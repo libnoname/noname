@@ -3,7 +3,6 @@ import cards from "./card.js";
 import pinyins from "./pinyin.js";
 import translates from "./translate.js";
 import characterTitles from "./characterTitle.js";
-import voices from "./voices.js";
 import { characterSort, characterSortTranslate } from "./sort.js";
 
 const characterContributions = Object.values(import.meta.glob("./characters/*.js", { eager: true }));
@@ -31,7 +30,7 @@ game.import("character", function () {
 		card: { ...cards },
 		skill: { ...collectCharacterData("skill") },
 		perfectPair: { ...collectCharacterData("perfectPair") },
-		translate: { ...collectCharacterData("translate"), ...translates, ...voices, ...characterSortTranslate },
+		translate: { ...collectCharacterData("translate"), ...translates, ...characterSortTranslate },
 		pinyins: { ...pinyins },
 	};
 });

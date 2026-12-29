@@ -58,6 +58,8 @@ export const translate = {
 	rexiansi2: "陷嗣",
 	rexiansi_info: "①准备阶段开始时，你可以将一至两名角色的各一张牌置于你的武将牌上，称为“逆”。②当一名角色需要对你使用【杀】时，其可以移去两张“逆”，然后视为对你使用一张【杀】。③若你的“逆”数大于体力值，则你可以移去一张“逆”并视为使用一张【杀】。",
 	"#re_liufeng:die": "父亲，儿实无异心……",
+	"#xiansi_re_liufeng1": "此皆孟达之过也！",
+	"#xiansi_re_liufeng2": "非我不救，实乃孟达谗言。",
 };
 
 export const characterTitle = {

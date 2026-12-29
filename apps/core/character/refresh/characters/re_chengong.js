@@ -102,6 +102,8 @@ export const translate = {
 	"#remingce1": "阁下若纳此谋，则大业可成也！",
 	"#remingce2": "形势如此，将军可按计行事。",
 	"#re_chengong:die": "一步迟，步步迟啊！",
+	"#zhichi_re_chengong1": "不若先行退避，再做打算。",
+	"#zhichi_re_chengong2": "敌势汹汹，不宜与其交锋。",
 };
 
 export const characterTitle = {

@@ -150,6 +150,8 @@ export const translate = {
 	dcnuchen_info: "出牌阶段限一次。你可以展示一名其他角色的一张手牌，然后选择一项：1.弃置任意张该花色的牌，对其造成等量伤害；2.获得该角色手牌中所有此花色的牌。",
 	"#dcnuchen1": "触关某之逆鳞者，杀无赦！",
 	"#dcnuchen2": "天下碌碌之辈，安敢小觑关某？！",
+	"#wusheng_dc_jsp_guanyu1": "以义传魂，以武入圣！",
+	"#wusheng_dc_jsp_guanyu2": "义击逆流，武安黎庶。",
 };
 
 export const characterTitle = {

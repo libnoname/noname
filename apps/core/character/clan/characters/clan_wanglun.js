@@ -261,6 +261,8 @@ export const translate = {
 	"#clanjianyuan1": "我视天地为三，其为众妙之门。",
 	"#clanjianyuan2": "昔年孔明有言，宁静方能致远。",
 	"#clan_wanglun:die": "人间多锦绣，奈何我云不喜……",
+	"#clanzhongliu_clan_wanglun1": "上善若水，中流而引全局。",
+	"#clanzhongliu_clan_wanglun2": "泽物无声，此真名士风流。",
 };
 
 export const characterTitle = {

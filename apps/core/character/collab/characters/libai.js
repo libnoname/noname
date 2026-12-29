@@ -165,6 +165,8 @@ export const translate = {
 	"#dclbjiuxian2": "天若不爱酒，酒星不在天。",
 	"#dcshixian1": "鱼水三顾合，风云四海生。",
 	"#dcshixian2": "武侯立岷蜀，壮志吞咸京。",
+	"#libai1:die": "谁识卧龙客，长吟愁鬓斑……",
+	"#libai2:die": "再来一杯吧！",
 };
 
 export const characterTitle = {

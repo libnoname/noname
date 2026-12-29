@@ -264,6 +264,13 @@ export const translate = {
 	y_dc_zhenyi_info: `锁定技，你因${get.poptip("y_dc_falu")}而移除：三个相同花色时，令你本局游戏使用该花色的牌无距离限制且不可被响应；三个不同花色时，令你本局游戏发动${get.poptip("y_dc_dianhua")}观看牌数+1（至多+4）。`,
 	y_dc_dianhua: "点化",
 	y_dc_dianhua_info: "准备阶段或结束阶段，你可以观看牌堆顶一张牌，然后获得其中一张牌，将其余牌以任意顺序放回牌堆顶。",
+	"#xinfu_falu1": "求法之道，以司箓籍。",
+	"#xinfu_falu2": "取舍有法，方得其法。",
+	"#xinfu_dianhua1": "大道无形，点化无为。",
+	"#xinfu_dianhua2": "得此点化，必得大道。",
+	"#xinfu_zhenyi1": "紫薇星辰，斗数之仪。",
+	"#xinfu_zhenyi2": "不疾不徐，自爱自重。",
+	"#zhangqiying:die": "米碎面散，我心欲绝……",
 };
 
 export const dynamicTranslate = {
