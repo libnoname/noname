@@ -64,8 +64,8 @@ async function main() {
 	// 将单独构建的包体全部复制到dist/src中
 	for (const [type, content] of Object.entries(individuals)) {
 		for (const { source } of content) {
-			const dest = `src/${type}`;
-			staticModules.push({ src: source, dest });
+			// vite-plugin-static-copy v4 默认保留 src 前导目录（如 character/xxx）
+			staticModules.push({ src: source, dest: "src" });
 		}
 	}
 
@@ -87,7 +87,8 @@ async function main() {
 				continue;
 			}
 
-			copies.push({ src: `${type}/${file}`, dest: "" });
+			// vite-plugin-static-copy v4 默认保留 src 前导目录，需剥离 `${type}/`
+			copies.push({ src: `${type}/${file}`, dest: "", rename: { stripBase: 1 } });
 		}
 
 		await buildIndividual(type, target, input, importMap, copies);
@@ -114,7 +115,9 @@ async function buildSelf(target: string | string[], importMap: Record<string, st
 			rollupOptions: {
 				preserveEntrySignatures: "strict",
 				treeshake: false,
-				external: ["vue"],
+				// Vite 8 (Rolldown) 会将未声明为 external 的 Node 内建模块 require() 改写为空对象，
+				// 并拦截 electron/@electron/remote；显式 externalize 以保留 Electron 渲染进程运行时 require()
+				external: ["vue", "@electron/remote", "electron", "fs", "path", "http", "https", "url", "os", "ws"],
 				input: {
 					index: "index.html",
 					noname: "noname.js",

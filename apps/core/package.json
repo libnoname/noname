@@ -72,7 +72,7 @@
         "cross-env": "^10.1.0",
         "fs-extra": "^11.4.1",
         "glob": "^15.0.17",
-        "vite": "^7.3.8",
-        "vite-plugin-static-copy": "^3.2.0"
+        "vite": "^8.4.6",
+        "vite-plugin-static-copy": "^4.1.1"
     }
 }
