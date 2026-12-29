@@ -78,8 +78,8 @@ importers:
         specifier: ^2.1.4
         version: 2.1.4
       eslint-linter-browserify:
-        specifier: ^9.39.2
-        version: 9.39.2
+        specifier: ^10.17.0
+        version: 10.17.0
       jszip:
         specifier: ^2.7.0
         version: 2.7.0
@@ -691,8 +691,8 @@ packages:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
 
-  eslint-linter-browserify@9.39.2:
-    resolution: {integrity: sha512-X4oD9ymZLMaNcSRZkNyDEcwObLPTg9QsQM/YHnfWJbnqUJpmmgicXtgi9UGgk+ntC9Aydnp3RW7+uWrkoUbWbg==}
+  eslint-linter-browserify@10.17.0:
+    resolution: {integrity: sha512-0/11wcCftzYHGC/uz/RUVE1RYac0oLtERaGezbiOij6A5Lu6JqQRHSr0l6Il5wp0PuVN1i+9rnHPs4+Ygw0AoQ==}
 
   estree-walker@2.0.2:
     resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
@@ -1537,7 +1537,7 @@ snapshots:
 
   escalade@3.2.0: {}
 
-  eslint-linter-browserify@9.39.2: {}
+  eslint-linter-browserify@10.17.0: {}
 
   estree-walker@2.0.2: {}
 

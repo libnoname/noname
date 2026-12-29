@@ -12,12 +12,12 @@
         "lint": "pnpm -r lint"
     },
     "devDependencies": {
-        "@eslint/js": "^9.39.5",
+        "@eslint/js": "^10.0.1",
         "@types/minimist": "^1.2.5",
         "@types/node": "^26.6.12",
         "concurrently": "^10.1.0",
         "cross-env": "^10.1.0",
-        "eslint": "^9.39.5",
+        "eslint": "^10.17.0",
         "eslint-plugin-vue": "^10.14.0",
         "globals": "^17.15.1",
         "minimist": "^1.2.8",
