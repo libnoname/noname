@@ -19,8 +19,9 @@
         "./package.json": "./package.json"
     },
     "scripts": {
-        "dev": "pnpm vite dev",
+        "dev": "tsx scripts/generateCharacterRank.ts && vite dev",
         "build": "tsx scripts/build.ts",
+        "generateRank": "tsx scripts/generateCharacterRank.ts",
         "build:types": "tsc -p tsconfig.types.json",
         "generateAsset": "tsx scripts/generateAsset.ts",
         "lint": "pnpm eslint noname/**",
