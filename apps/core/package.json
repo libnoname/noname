@@ -68,10 +68,10 @@
         "@types/fs-extra": "^11.0.4",
         "@types/ws": "^8.18.2",
         "@vitejs/plugin-vue": "^6.1.2",
-        "concurrently": "^9.2.5",
+        "concurrently": "^10.1.0",
         "cross-env": "^10.1.0",
         "fs-extra": "^11.4.1",
-        "glob": "^13.0.3",
+        "glob": "^15.0.17",
         "vite": "^7.3.8",
         "vite-plugin-static-copy": "^3.2.0"
     }
