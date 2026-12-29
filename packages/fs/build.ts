@@ -1,6 +1,6 @@
 import { spawnSync } from "child_process";
 import { copyFileSync, existsSync } from "fs";
-import { build } from "tsup";
+import { build } from "tsdown";
 
 type Platform = "darwin" | "linux" | "win32";
 
@@ -25,10 +25,12 @@ async function main(platform) {
 			format: "cjs",
 			outDir: "output",
 			platform: "node",
-			bundle: true,
-			noExternal: ["minimist", "fastify", "@fastify/static", "@fastify/cors"],
-			minify: "terser",
-			outExtension({ format }) {
+			deps: {
+				alwaysBundle: ["minimist", "fastify", "@fastify/static", "@fastify/cors"],
+			},
+			minify: true,
+			dts: false,
+			outExtensions() {
 				return {
 					js: `.bundle.cjs`,
 				};
