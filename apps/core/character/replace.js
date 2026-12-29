@@ -26,7 +26,7 @@ window.noname_character_replace = {
 	buzhi: ["buzhi", "ty_buzhi"],
 	caifuren: ["caifuren", "ol_caifuren", "re_caifuren", "xin_caifuren"],
 	caimao: ["caimao", "ns_caimao"],
-	caiwenji: ["caiwenji", "sp_caiwenji", "ol_caiwenji", "re_caiwenji", "yue_caiwenji", "ylyg_caiwenji"],
+	caiwenji: ["caiwenji", "sp_caiwenji", "ol_caiwenji", "re_caiwenji", "yue_caiwenji", "ylyg_caiwenji", "wxdl_caiwenji"],
 	caiyong: ["caiyong", "re_caiyong", "yue_caiyong"],
 	caizhenji: ["caizhenji", "ol_caizhenji"],
 	caoang: ["caoang", "dc_sb_caoang", "tw_caoang", "huan_caoang", "yj_caoang"],
