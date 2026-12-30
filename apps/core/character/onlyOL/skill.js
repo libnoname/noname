@@ -1714,6 +1714,7 @@ const skills = {
 	oljieyong: {
 		audio: 2,
 		enable: ["chooseToUse", "chooseToRespond"],
+		position: "h",
 		viewAsFilter(player) {
 			return player.countCards("h", { color: "red" }) == 1;
 		},
