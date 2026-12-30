@@ -6,7 +6,6 @@ import { extensionMenu } from "./menu/pages/exetensionMenu.js";
 import { optionsMenu } from "./menu/pages/optionsMenu.js";
 import { otherMenu } from "./menu/pages/otherMenu.js";
 import { startMenu } from "./menu/pages/startMenu.js";
-import { createEditor } from "./editorOverlay.js";
 import { Pagination } from "@/util/pagination.js";
 
 export class Create {
@@ -88,7 +87,8 @@ export class Create {
 	 * @param {{ value?: string, language?: string, title?: string, saveInput?: (code: string) => unknown }} [config]
 	 * @returns {Promise<import("@codemirror/view").EditorView | undefined>}
 	 */
-	editor(config = {}) {
+	async editor(config = {}) {
+		const { createEditor } = await import("./editor.js");
 		return createEditor(config);
 	}
 	/**
