@@ -523,7 +523,10 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			const result = await player.chooseToCompare(event.targets).setContent("chooseToCompareMeanwhile").forResult();
-			if (!result?.winner || result.winner !== player) {
+			if (!result || result.cancelled) {
+				return;
+			}
+			if (result.winner !== player) {
 				await player.damage();
 				const { targets: cards, num1, num2 } = result;
 				const list = cards.filter((cardx, i) => get.position(cardx) === "d" && num2[i] < num1[i]);

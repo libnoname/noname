@@ -50,6 +50,9 @@ export default defineConfig(globalIgnores(["**/dist/", "**/output/", "**/node_mo
 		"no-unused-vars": 0,
 		"require-yield": 0,
 		"no-fallthrough": ["error", { commentPattern: "\\[falls[\\s\\w]*through\\]" }],
+		"no-useless-assignment": 0,
+		"no-unassigned-vars": 0,
+		"preserve-caught-error": 0,
 		// curly: "error",
 	},
 	languageOptions: {

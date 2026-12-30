@@ -1,5 +1,5 @@
 import { lib, game, ui, get, ai, _status } from "noname";
-import { broadcastAll } from "./patch/game.js";
+import yingbian from "./character/yingbian.js";
 
 const qunlangRevisions = {
 	gz_caocao: "gz_jiubian_caocao",
@@ -21,15 +21,25 @@ const qunlangRevisions = {
 	gz_ganfuren: "gz_jiubian_ganfuren",
 };
 
-const applyQunlangRevisions = pack => {
+const getQunlangConfig = () => {
 	const enabled = _status.connectMode ? lib.configOL.qunlangCharacters : get.config("qunlangCharacters");
-	if (enabled) {
-		for (const [origin, revision] of Object.entries(qunlangRevisions)) {
-			if (!pack[origin] || !pack[revision]) continue;
-			pack[origin] = new lib.element.Character(pack[revision]);
+	// 应变武将优先于群狼修订，重连时也要按最终房间配置读取对应的晋将版本。
+	const overrides = {};
+	if (_status.connectMode && (!enabled || lib.configOL.guozhan_mode === "yingbian")) {
+		for (const name of Object.keys(qunlangRevisions)) {
+			if (name in yingbian) overrides[name] = yingbian[name];
 		}
 	}
-	for (const revision of Object.values(qunlangRevisions)) {
+	return { enabled, revisions: qunlangRevisions, overrides };
+};
+
+const applyQunlangRevisions = (pack, { enabled, revisions, overrides }) => {
+	for (const [origin, revision] of Object.entries(revisions)) {
+		if (overrides[origin]) {
+			pack[origin] = new lib.element.Character(overrides[origin]);
+		} else if (enabled && pack[origin] && pack[revision]) {
+			pack[origin] = new lib.element.Character(pack[revision]);
+		}
 		delete pack[revision];
 	}
 };
@@ -120,8 +130,8 @@ export const start = async (event, trigger, player) => {
 		game.fixedPile = true;
 
 		// 向其他玩家广播当前模式
-		broadcastAll(
-			(mode, separatism) => {
+		game.broadcastAll(
+			(mode, separatism, applyRevisions, config) => {
 				_status.mode = mode;
 				if (separatism) {
 					// @ts-expect-error 祖宗之法就是这么写的
@@ -137,6 +147,7 @@ export const start = async (event, trigger, player) => {
 						pack[i] = pack2[i];
 					}
 				}
+				applyRevisions(pack, config);
 				for (let i = 0; i < game.players.length; ++i) {
 					game.players[i].node.name.hide();
 					game.players[i].node.name2.hide();
@@ -164,7 +175,9 @@ export const start = async (event, trigger, player) => {
 			},
 			_status.mode,
 			// @ts-expect-error 祖宗之法就是这么写的
-			_status.separatism
+			_status.separatism,
+			applyQunlangRevisions,
+			getQunlangConfig()
 		);
 
 		await game.randomMapOL();
@@ -309,7 +322,7 @@ export const start = async (event, trigger, player) => {
 		playerFirst = game.players[Math.floor(Math.random() * game.players.length)];
 	}
 
-	broadcastAll(player => {
+	game.broadcastAll(player => {
 		_status.seatNumSettled = true;
 		for (let seat = 1; seat <= game.players.length; seat++) {
 			player.seatNum = seat;
@@ -320,7 +333,7 @@ export const start = async (event, trigger, player) => {
 	await event.trigger("gameStart");
 
 	await game.gameDraw(playerFirst);
-	broadcastAll(() => {
+	game.broadcastAll(() => {
 		for (let i = 0; i < game.players.length; ++i) {
 			var seatNum = game.players[i].getSeatNum() - 1;
 			game.players[i].name = `unknown${seatNum}`;
@@ -365,19 +378,23 @@ export const start = async (event, trigger, player) => {
 
 export const startBefore = () => {
 	const playback = localStorage.getItem(lib.configprefix + "playback");
-
 	// @ts-expect-error 祖宗之法就是这么写的
-	applyQunlangRevisions(lib.characterPack.mode_guozhan);
+	const pack = lib.characterPack.mode_guozhan;
 
-	// @ts-expect-error 祖宗之法就是这么写的
-	for (let character in lib.characterPack.mode_guozhan) {
+	// 联机等待期间仍可修改房间设置，保留修订数据到选将前统一处理。
+	if (!_status.connectMode) {
+		applyQunlangRevisions(pack, getQunlangConfig());
+	}
+	const revisions = new Set(Object.values(qunlangRevisions));
+
+	for (let character in pack) {
+		if (revisions.has(character)) continue;
 		if (!get.config("onlyguozhan") && !playback) {
-			if (lib.character[character.slice(3)] && (!get.config("guozhanSkin") || !lib.characterPack.mode_guozhan[character].hasSkinInGuozhan)) {
+			if (lib.character[character.slice(3)] && (!get.config("guozhanSkin") || !pack[character].hasSkinInGuozhan)) {
 				lib.character[character.slice(3)].isUnseen = true;
 			}
 		}
-		// @ts-expect-error 祖宗之法就是这么写的
-		lib.character[character] = lib.characterPack.mode_guozhan[character];
+		lib.character[character] = pack[character];
 		if (!lib.translate["#" + character + ":die"] && !lib.character[character].dieAudios?.length) {
 			let list = lib.character?.[character.slice(3)]?.dieAudios;
 			lib.character[character].dieAudios = list?.length ? list : [character.slice(3)];
@@ -400,7 +417,7 @@ export const startBefore = () => {
 export const onreinit = () => {
 	// @ts-expect-error 祖宗之法就是这么写的
 	const pack = lib.characterPack.mode_guozhan;
-	applyQunlangRevisions(pack);
+	applyQunlangRevisions(pack, getQunlangConfig());
 
 	for (const character in pack) {
 		lib.character[character] = pack[character];

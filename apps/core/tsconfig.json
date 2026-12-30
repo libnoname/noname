@@ -8,6 +8,7 @@
 			"noname": ["./noname.js"]
 		},
 		"typeRoots": ["./typings", "./node_modules/@types"],
+		"types": ["cordova"],
 		"allowJs": true,
 		"allowImportingTsExtensions": true,
 		"checkJs": true,

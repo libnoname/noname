@@ -181,7 +181,7 @@ const skills = {
 			await player.loseToDiscardpile(cards);
 			const result = await player
 				.chooseControl({
-					prompt: `权计：令${get.translation(target)}摸两张牌或对其造成一点伤害`,
+					prompt: `权计：令${get.translation(target)}摸两张牌或对其造成1点伤害`,
 					controls: ["摸牌", "伤害"],
 					choice: get.damageEffect(target, player, player) > 0 ? 1 : 0,
 				})
@@ -695,7 +695,7 @@ const skills = {
 					},
 					cardSavable(card, player) {
 						const source = _status.currentPhase;
-						if (!source.hasSkill("olsbguqu") || source === player || !player.countCards("h", card2 => card2.hasGaintag("olsbguqu_tag"))) {
+						if (!source?.hasSkill("olsbguqu") || source === player || !player.countCards("h", card2 => card2.hasGaintag("olsbguqu_tag"))) {
 							return;
 						}
 						let cards = [];
@@ -756,7 +756,9 @@ const skills = {
 			}
 			return lib.filter.cardDiscardable(card, player, "olsbzuifeng");
 		},
-		filterTarget: () => true,
+		filterTarget(card, player, target) {
+			return target.hasCards("h");
+		},
 		filter(event, player) {
 			return player.hasCard(card => player.countCards("h", card2 => get.suit(card) === get.suit(card2)) === 1 && lib.filter.cardDiscardable(card, player, "olsbzuifeng"), "h");
 		},
@@ -1420,10 +1422,12 @@ const skills = {
 			const {
 				targets: [target],
 			} = event;
-			if (player.countCards("h") <= target.countCards("h")) {
+			const num1 = player.countCards("h"),
+				num2 = target.countCards("h");
+			if (num1 <= num2) {
 				await player.discardPlayerCard({ target, position: "he", forced: true });
 			}
-			if (player.countCards("h") >= target.countCards("h")) {
+			if (num1 >= num2) {
 				await target.draw();
 			}
 			if (_status.currentPhase == target) {
@@ -1710,6 +1714,7 @@ const skills = {
 	oljieyong: {
 		audio: 2,
 		enable: ["chooseToUse", "chooseToRespond"],
+		position: "h",
 		viewAsFilter(player) {
 			return player.countCards("h", { color: "red" }) == 1;
 		},
@@ -3355,7 +3360,7 @@ const skills = {
 		trigger: { target: "useCardToTargeted" },
 		usable: 1,
 		filter(event, player) {
-			return get.is.damageCard(event.card) && player.hasDiscardableCards(player, "he", card => get.is.damageCard(card));
+			return get.is.damageCard(event.card) && player.hasDiscardableCards(player, "h", card => get.is.damageCard(card));
 		},
 		async cost(event, trigger, player) {
 			const { player: source, card } = trigger;
@@ -3363,7 +3368,7 @@ const skills = {
 				.chooseToDiscard({
 					prompt: get.prompt2(event.skill, source),
 					selectCard: [1, Infinity],
-					position: "he",
+					position: "h",
 					chooseonly: true,
 					complexCard: true,
 					filterCard(card) {
@@ -3371,6 +3376,9 @@ const skills = {
 							return get.is.damageCard(card);
 						}
 						return true;
+					},
+					filterOk() {
+						return ui.selected.cards.some(card => get.is.damageCard(card));
 					},
 					ai(card) {
 						const { sourcex, cardx, player } = get.event();

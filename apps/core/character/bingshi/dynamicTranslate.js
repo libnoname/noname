@@ -5,7 +5,7 @@ const dynamicTranslates = {
 		let s1 = player.storage[skill + "1"],
 			s2 = player.storage[skill + "2"],
 			t1 = "1.展示所有与这些牌颜色相同的手牌，你对其造成1点火焰伤害；",
-			t2 = "2.你摸两张牌，其进入连环状态";
+			t2 = "2.你摸两张牌，其进入连环状态且你本回合手牌上限+1";
 		if (s1) {
 			t1 = `<span style="text-decoration: line-through;">${t1}</span>`;
 		}
@@ -38,7 +38,7 @@ const dynamicTranslates = {
 		if (s2) {
 			t2 = `<span style="text-decoration: line-through;">${t2}</span>`;
 		}
-		return `锁定技，有连环状态的其他角色受到火焰伤害时，其选择一项：${t1}${t2}。`;
+		return `锁定技，每回合首次有角色受到火焰伤害时，你摸一张牌；有连环状态的其他角色受到火焰伤害时，其选择一项：${t1}${t2}。`;
 	},
 	mbkechang(player, skill) {
 		if (player.getStorage(skill, false)) {

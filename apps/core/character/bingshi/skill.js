@@ -228,7 +228,7 @@ const skills = {
 				logAudio: () => ["potcuifeng3.mp3", "potcuifeng4.mp3"],
 				trigger: { global: "damageBegin1" },
 				filter(event, player) {
-					return event.card?.storage?.potcuifeng && game.hasPlayer(current => current.hasHistory("respond", evt => evt.card.name == "sha"));
+					return event.card?.storage?.potcuifeng && game.hasPlayer2(current => current.hasHistory("respond", evt => evt.card.name == "sha"));
 				},
 				forced: true,
 				async content(event, trigger, player) {
@@ -382,44 +382,36 @@ const skills = {
 		audio: 2,
 		enable: "phaseUse",
 		usable: 2,
-		filter(event, player) {
-			const skills = player.getSkills(null, false, false).filter(skill => {
+		getEligibleSkills(player) {
+			return player.getSkills(null, false, false).filter(skill => {
 				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
+				const name = lib.translate[skill];
+				if (!info || typeof name !== "string" || name === "invisible" || !get.plainText(name).trim()) {
+					return false;
+				}
+				if (["飞扬", "跋扈", "恃强", "殷富"].includes(name)) {
 					return true;
 				}
-				return info && !info.charlotte;
+				return !info.charlotte && !!get.skillInfoTranslation(skill, player).trim();
 			});
+		},
+		filter(event, player) {
+			const skills = get.info("potheyun").getEligibleSkills(player);
 			return skills.length && game.hasPlayer(current => get.info("potheyun").filterTarget(null, player, current));
 		},
 		filterTarget(card, player, target) {
-			const skills = player.getSkills(null, false, false).filter(skill => {
-				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
-					return true;
-				}
-				return info && !info.charlotte;
-			});
-			return target.getSkills(null, false, false).containsSome(...skills);
+			const skills = get.info("potheyun").getEligibleSkills(player);
+			return get
+				.info("potheyun")
+				.getEligibleSkills(target)
+				.containsSome(...skills);
 		},
 		async content(event, trigger, player) {
 			const target = event.target;
-			const skills = player.getSkills(null, false, false).filter(skill => {
-				const info = get.info(skill);
-				const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-				const t = lib.translate[skill];
-				if (dizhuSkill.includes(t)) {
-					return true;
-				}
-				return info && !info.charlotte;
-			});
+			const skills = get.info("potheyun").getEligibleSkills(player);
 			const list = [];
 			for (const skill of skills) {
-				list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + lib.translate[skill + "_info"] + "</div></div>"]);
+				list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + get.skillInfoTranslation(skill, player, false) + "</div></div>"]);
 			}
 			const result =
 				skills.length > 1
@@ -446,13 +438,7 @@ const skills = {
 			order: 1,
 			result: {
 				player(player, target) {
-					const skills = player.getSkills(null, false, false).filter(skill => {
-						const info = get.info(skill);
-						const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-						const t = lib.translate[skill];
-						if (dizhuSkill.includes(t)) return true;
-						return info && !info.charlotte;
-					});
+					const skills = get.info("potheyun").getEligibleSkills(player);
 					return skills.some(skill => {
 						if (player.additionalSkills?.potyinhui?.includes(skill)) return true;
 						return get.info(skill).ai?.neg;
@@ -473,16 +459,10 @@ const skills = {
 			return game.hasPlayer(target => {
 				if (target === player) return false;
 				return (
-					target.getSkills(null, false, false).filter(skill => {
-						if (player.hasSkill(skill)) return false;
-						const info = get.info(skill);
-						const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-						const t = lib.translate[skill];
-						if (dizhuSkill.includes(t)) {
-							return true;
-						}
-						return info && !info.charlotte;
-					}).length > 0
+					get
+						.info("potheyun")
+						.getEligibleSkills(target)
+						.filter(skill => !player.hasSkill(skill, null, false, false)).length > 0
 				);
 			});
 		},
@@ -526,16 +506,10 @@ const skills = {
 					filterTarget(card, player, target) {
 						if (target === player) return false;
 						return (
-							target.getSkills(null, false, false).filter(skill => {
-								if (player.hasSkill(skill)) return false;
-								const info = get.info(skill);
-								const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-								const t = lib.translate[skill];
-								if (dizhuSkill.includes(t)) {
-									return true;
-								}
-								return info && !info.charlotte;
-							}).length > 0
+							get
+								.info("potheyun")
+								.getEligibleSkills(target)
+								.filter(skill => !player.hasSkill(skill, null, false, false)).length > 0
 						);
 					},
 					ai(target) {
@@ -543,16 +517,10 @@ const skills = {
 						const targets = game.filterPlayer(target => filterTarget(null, player, target));
 						return Math.max(
 							...targets.map(target => {
-								const skills = target.getSkills(null, false, false).filter(skill => {
-									if (player.hasSkill(skill)) return false;
-									const info = get.info(skill);
-									const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-									const t = lib.translate[skill];
-									if (dizhuSkill.includes(t)) {
-										return true;
-									}
-									return info && !info.charlotte;
-								});
+								const skills = get
+									.info("potheyun")
+									.getEligibleSkills(target)
+									.filter(skill => !player.hasSkill(skill, null, false, false));
 								return Math.max(...skills.map(skill => get.skillRank(skill)));
 							})
 						);
@@ -566,24 +534,16 @@ const skills = {
 				get.info("potyinhui").refreshSkill(player, player.additionalSkills[event.name]);
 				await player.removeAdditionalSkills(event.name);
 			}
-			const skills = target
-				.getSkills(null, false, false)
-				.removeArray(player.getSkills(null, false, false))
-				.filter(skill => {
-					const info = get.info(skill);
-					const dizhuSkill = ["飞扬", "跋扈", "恃强", "殷富"];
-					const t = lib.translate[skill];
-					if (dizhuSkill.includes(t)) {
-						return true;
-					}
-					return info && !info.charlotte;
-				});
+			const skills = get
+				.info("potheyun")
+				.getEligibleSkills(target)
+				.filter(skill => !player.hasSkill(skill, null, false, false));
 			if (skills.length) {
 				const list = [];
 				for (let skill of skills) {
 					if (skill == "bahu") skill = "jsrgbahu";
 					if (skill == "feiyang") skill = "jsrgfeiyang";
-					list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + lib.translate[skill + "_info"] + "</div></div>"]);
+					list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + get.skillInfoTranslation(skill, target, false) + "</div></div>"]);
 				}
 				const result =
 					skills.length > 1
@@ -643,6 +603,7 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potchiyun_pot_zhouyu_shadow" + (player.storage.potchiyun1 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
+		derivation: "potchiyun_append",
 		trigger: {
 			player: "gainAfter",
 			global: "loseAsyncAfter",
@@ -742,11 +703,24 @@ const skills = {
 					target.line(player);
 					await player.draw({ num: 2 });
 					await target.link(true);
+					player.addTempSkill(event.name + "_hand");
+					player.addMark(event.name + "_hand", 1, false);
 				}
 			}
 		},
 		subSkill: {
 			pot_zhouyu_shadow: { audio: 4 },
+			hand: {
+				intro: { content: "本回合手牌上限+#" },
+				marktext: "沄",
+				onremove: true,
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("potchiyun_hand");
+					},
+				},
+			},
 		},
 	},
 	potyanhui: {
@@ -993,15 +967,33 @@ const skills = {
 		logAudio2: {
 			pot_zhouyu_shadow: (event, player) => "potfentao_pot_zhouyu_shadow" + (player.storage.potfentao2 ? get.rand(3, 4) : get.rand(1, 2)) + ".mp3",
 		},
-		trigger: { global: "damageBegin4" },
-		filter(event, player) {
+		trigger: { global: ["damageBegin4", "damageBegin3"] },
+		filter(event, player, name) {
 			if ((player.storage.potfentao1 || player.storage.potfentao2) && player != _status.currentPhase) {
 				return false;
+			}
+			if (name == "damageBegin3") {
+				if (!event.hasNature("fire")) return false;
+				return (
+					game
+						.getGlobalHistory(
+							"everything",
+							evt => {
+								return evt.name == "damage" && evt.hasNature("fire");
+							},
+							event
+						)
+						.indexOf(event) == 0
+				);
 			}
 			return event.hasNature("fire") && event.player.isLinked() && player != event.player;
 		},
 		logTarget: "player",
 		async content(event, trigger, player) {
+			if (event.triggername == "damageBegin3") {
+				await player.draw();
+				return;
+			}
 			const target = event.targets[0],
 				bool1 = player.storage[event.name + "1"],
 				bool2 = player.storage[event.name + "2"];
@@ -1102,6 +1094,7 @@ const skills = {
 				player.setStorage(skill + (link === "保留选项一" ? "2" : "1"), true, true);
 			}
 			await player.draw({ num: 2 });
+			await player.recover();
 		},
 	},
 	//势程普
@@ -2531,6 +2524,11 @@ const skills = {
 		},
 		position: "he",
 		check(card) {
+			const player = get.player();
+			//尽量丢用不出去的牌
+			if (!player.hasUseTarget(card)) {
+				return 100 - get.value(card, player);
+			}
 			return 6 - get.value(card);
 		},
 		selectCard: [1, Infinity],
@@ -2607,9 +2605,7 @@ const skills = {
 	},
 	potlulian: {
 		audio: 4,
-		trigger: {
-			player: "useCardAfter",
-		},
+		trigger: { player: "useCardAfter" },
 		forced: true,
 		filter(event, player) {
 			const type = get.type2(event.card);

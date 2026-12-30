@@ -141,13 +141,16 @@ export default {
 		maxHp: 3,
 		skills: ["fakebaoqie", "jyishi", "shiduo"],
 	}),
-	gz_jin_simashi: new Character({
-		sex: "male",
-		group: "jin",
-		hp: bool ? 5 : 4,
-		maxHp: bool ? 5 : 4,
-		skills: bool ? ["gzyimie", "gztairan"] : ["gz_yimie", "gz_ruilve"],
-	}),
+	get gz_jin_simashi() {
+		const jinEx = _status.connectMode ? lib.configOL.jinEx : bool;
+		return new Character({
+			sex: "male",
+			group: "jin",
+			hp: jinEx ? 5 : 4,
+			maxHp: jinEx ? 5 : 4,
+			skills: jinEx ? ["gzyimie", "gztairan"] : ["gz_yimie", "gz_ruilve"],
+		});
+	},
 	gz_duyu: new Character({
 		sex: "male",
 		group: "jin",
@@ -162,13 +165,16 @@ export default {
 		maxHp: 4,
 		skills: bool ? ["fakexijue"] : ["gz_xijue", "gz_lvxian", "gz_yingwei"],
 	}),
-	gz_jin_yanghuiyu: new Character({
-		sex: "female",
-		group: "jin",
-		hp: 3,
-		maxHp: 3,
-		skills: bool ? ["fakeciwei", "fakehuirong"] : ["gz_ciwei", "gz_caiyuan"],
-	}),
+	get gz_jin_yanghuiyu() {
+		const jinEx = _status.connectMode ? lib.configOL.jinEx : bool;
+		return new Character({
+			sex: "female",
+			group: "jin",
+			hp: 3,
+			maxHp: 3,
+			skills: jinEx ? ["fakeciwei", "fakehuirong"] : ["gz_ciwei", "gz_caiyuan"],
+		});
+	},
 	gz_simazhou: new Character({
 		sex: "male",
 		group: "jin",

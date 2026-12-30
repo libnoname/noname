@@ -54,9 +54,10 @@ const skills = {
 			if (result?.cards?.length) {
 				const suits = lib.suit.slice().removeArray(result.cards.map(card => get.suit(card)));
 				if (suits.length) {
+					const pile = Array.from(ui.cardPile.childNodes);
 					const cards = [];
 					for (const suit of suits) {
-						const card = get.cardPile2(card => get.suit(card) == suit);
+						const card = pile.filter(card => get.suit(card) === suit).randomGet();
 						if (card) cards.push(card);
 					}
 					if (cards.length) {

@@ -2,6 +2,148 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//马岱
+	yinfeng: {
+		audio: 4,
+		logAudio: index => (typeof index == "number" ? `yinfeng${index}.mp3` : 2),
+		forced: true,
+		direct: true,
+		trigger: {
+			player: "damageBegin3",
+			source: "damageBegin1",
+		},
+		filter(event, player) {
+			return event.source?.isIn() || event.player?.isIn();
+		},
+		async content(event, trigger, player) {
+			const source2 = trigger.source == player ? "你" : get.translation(trigger.source),
+				player2 = trigger.player == player ? "你" : get.translation(trigger.player);
+			const bool = event.triggername == "damageBegin3";
+			const cards = trigger.cards?.filterInD();
+			const result = trigger.player?.isIn()
+				? await player
+						.chooseControl({
+							controls: ["选项一", "选项二"],
+							choiceList: [`令${trigger.source?.isIn() ? source2 : ""}${trigger.player?.isIn() ? (trigger.source == trigger.player ? "" : `与${player2}`) : ""}本回合无法回复体力`, `令${player2}${cards?.length ? `获得${get.translation(cards)}，并` : ""}于伤害结算后减1点体力上限`],
+							ai() {
+								const { player, source2, player2, bool, cards } = get.event();
+								if (bool) {
+									if (player.maxHp > 2 && cards?.length) {
+										return "选项二";
+									}
+									if (player.getHp() <= 2) {
+										return "选项二";
+									}
+									return "选项一";
+								}
+								if (get.attitude(player, player2) > 0 && cards?.length) {
+									return "选项二";
+								}
+								if (get.attitude(player, player2) < 0 && player2.maxHp <= 2) {
+									return "选项二";
+								}
+								return "选项一";
+							},
+							cards,
+							bool,
+							source2: trigger.source,
+							player2: trigger.player,
+						})
+						.forResult()
+				: { control: "选项一" };
+			if (typeof result?.control == "string") {
+				const control = result.control;
+				player.logSkill(event.name, control == "选项一" ? [trigger.source, trigger.player] : [trigger.player], null, null, [control == "选项一" ? get.rand(1, 2) : get.rand(3, 4)]);
+				if (control == "选项一") {
+					if (trigger.source?.isIn()) {
+						trigger.source.addTempSkill(event.name + "_effect");
+					}
+					if (trigger.player?.isIn()) {
+						trigger.player.addTempSkill(event.name + "_effect");
+					}
+				} else {
+					trigger.player.gain({ cards, animate: "gain2" });
+					trigger.player
+						.when({ player: "damageAfter" })
+						.filter(evt => evt == trigger)
+						.step(async (event, trigger, player) => await player.loseMaxHp());
+				}
+			}
+		},
+		subSkill: {
+			effect: {
+				mark: true,
+				charlotte: true,
+				intro: { content: "本回合不能回复体力" },
+				trigger: { player: "recoverBefore" },
+				forced: true,
+				firstDo: true,
+				async content(event, trigger, player) {
+					trigger.cancel();
+				},
+				ai: {
+					effect: {
+						target(card, player, target) {
+							if (get.tag(card, "recover")) {
+								return "zeroplayertarget";
+							}
+						},
+					},
+				},
+			},
+		},
+	},
+	longxiao: {
+		audio: 2,
+		forced: true,
+		trigger: { global: ["gainMaxHpEnd", "loseMaxHpEnd"] },
+		filter(event, player) {
+			return event.player?.isIn();
+		},
+		async content(event, trigger, player) {
+			await player.draw();
+		},
+		mod: {
+			cardUsableTarget(card, player, target) {
+				if (target.getDamagedHp() < player.getDamagedHp()) {
+					return true;
+				}
+			},
+		},
+	},
+	juechou: {
+		audio: 2,
+		enable: "phaseUse",
+		limited: true,
+		skillAnimation: true,
+		animationColor: "wood",
+		filterTarget(card, player, target) {
+			return get.distance(player, target) <= 1 && target.isDamaged();
+		},
+		selectTarget: -1,
+		manualConfirm: true,
+		multiline: true,
+		multitarget: true,
+		async content(event, trigger, player) {
+			player.awakenSkill(event.name);
+			const targets = event.targets.sortBySeat();
+			await game.doAsyncInOrder(targets, async target => {
+				const num = target.maxHp - target.getHp();
+				if (num > 0) {
+					await target.loseMaxHp({ num });
+				}
+			});
+		},
+		ai: {
+			order: 13,
+			result: {
+				target(player, target) {
+					if (game.hasPlayer(current => current.isDamaged() && get.distance(player, current) <= 1 && get.attitude(player, current) < 0)) return -1;
+					return 0;
+				},
+			},
+		},
+	},
 	//于毒
 	jianlei: {
 		audio: 2,
@@ -134,7 +276,7 @@ const skills = {
 		filter(event, player) {
 			if (!player.hasCards("h", card => !player.getStorage("juzhi_used").includes(get.suit(card, player)))) return false;
 			for (let i = 0; i <= 5; i++) {
-				if (player.hasEquipableSlot(i)) {
+				if (player.hasEmptySlot(i)) {
 					return true;
 				}
 			}
@@ -142,12 +284,12 @@ const skills = {
 		},
 		chooseButton: {
 			dialog(event, player) {
-				return ui.create.dialog("###踞峙###你可将一张手牌置于你的任意装备栏内（可替换原装备牌），然后视为对攻击范围内的一名角色视为使用一张【杀】");
+				return ui.create.dialog("###踞峙###你可将一张手牌置入你的空置装备栏，然后视为对攻击范围内的一名角色使用一张【杀】");
 			},
 			chooseControl(event, player) {
 				const choices = [];
 				for (let i = 0; i <= 5; i++) {
-					if (player.hasEquipableSlot(i)) {
+					if (player.hasEmptySlot(i)) {
 						choices.push(`equip${i}`);
 					}
 				}
@@ -197,7 +339,7 @@ const skills = {
 						if (!targets.length) return;
 						const result = await player
 							.chooseTarget({
-								prompt: "距峙：视为对攻击范围内的一名角色视为使用一张【杀】",
+								prompt: "踞峙：视为对攻击范围内的一名角色使用一张【杀】",
 								filterTarget(card, player, target) {
 									return get.event().targets.includes(target);
 								},
@@ -252,19 +394,18 @@ const skills = {
 					player.removeSkill(event.name);
 					const card = get.autoViewAs({ name: "sha", isCard: true }, "unsure");
 					await game.doAsyncInOrder(targets, async target => {
-						if (target?.isIn() && target.hasDiscardableCards(target, "he") && target.inRange(player)) {
+						if (target?.isIn() && target.hasDiscardableCards(target, "he") && target.inRange(player) && target.canUse(card, player, false, false)) {
 							const result = await target
 								.chooseToDiscard({
 									position: "he",
 									prompt: `弃置一张牌视为对${get.translation(player)}视为一张【杀】`,
 									ai(card) {
-										const { player, target, cardx } = get.event();
-										if (get.attitude(player, target) > 0 || !player.canUse(cardx, target, false)) return 0;
+										const { player, target } = get.event();
+										if (get.attitude(player, target) > 0) return 0;
 										return 7 - get.value(card);
 									},
 								})
 								.set("target", player)
-								.set("cardx", card)
 								.forResult();
 							if (result?.cards?.length) {
 								await target.useCard({ card, targets: [player] });
@@ -2908,7 +3049,8 @@ const skills = {
 						return 0;
 					}
 					if (get.number(hs[0]) > get.number(ts[0]) || get.number(hs[0]) - ts.length >= 9 + Math.min(2, player.hp / 2)) {
-						return get.sgnAttitude(player, target);
+						const att = get.sgnAttitude(player, target);
+						return att > 0 ? 0.85 : att;
 					}
 					return 0;
 				},
@@ -3451,7 +3593,7 @@ const skills = {
 		logTarget: "player",
 		prompt2(event, player) {
 			const goon = event.player === player;
-			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(4, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
+			return (goon ? "" : "令其") + "摸" + get.cnNumber(Math.min(3, Math.max(1, player.getDamagedHp()))) + "张牌，本回合的弃牌阶段开始时，" + (goon ? "弃置所有非基本牌" : "其弃置所有基本牌");
 		},
 		async content(event, trigger, player) {
 			const target = trigger.player;
@@ -3462,16 +3604,13 @@ const skills = {
 			player.storage.xiongjin_effect_target ??= [];
 			player.storage.xiongjin_effect_target.add(target);
 			target.markAuto("xiongjin_effect", [goon ? "nobasic" : "basic"]);
-			target.draw(Math.min(4, Math.max(1, player.getDamagedHp())));
+			target.draw(Math.min(3, Math.max(1, player.getDamagedHp())));
 			if (target != player) {
 				player.addExpose(0.2);
 			}
 		},
 		subSkill: {
-			used: {
-				charlotte: true,
-				onremove: true,
-			},
+			used: { charlotte: true, onremove: true },
 			effect: {
 				charlotte: true,
 				onremove(player, skill) {
@@ -3539,7 +3678,6 @@ const skills = {
 			if (player.getStorage("zhenbian").length >= 4 && player.maxHp < 8) {
 				player.unmarkSkill("zhenbian");
 				await player.gainMaxHp();
-				await player.draw();
 			}
 		},
 		intro: {
@@ -3556,10 +3694,7 @@ const skills = {
 		audio: 2,
 		group: ["baoxi_juedou", "baoxi_sha"], //同时机沟槽技能改个翻译方便区分
 		subSkill: {
-			used: {
-				charlotte: true,
-				onremove: true,
-			},
+			used: { charlotte: true, onremove: true },
 			backup: {
 				filterCard: card => get.itemtype(card) === "card",
 				filterTarget: lib.filter.targetEnabled,

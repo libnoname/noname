@@ -1,71 +1,5 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
-const jiubianQizhenNames = ["zhanshejian", "yangsuiqiang", "huohuanyi", "baiqilin", "tianlu", "yingwubei", "dunjiatianshu", "jiuzhouding"];
-const isJiubianQizhen = card => get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen");
-const markJiubianQizhen = card => {
-	if (!card || !jiubianQizhenNames.includes(card.name)) return;
-	if (!Array.isArray(card.cardtags)) card.cardtags = [];
-	if (!card.cardtags.includes("qizhen")) card.cardtags.push("qizhen");
-	if (!card.cardtags.includes("gz_qizhen")) card.cardtags.push("gz_qizhen");
-};
-const syncJiubianQizhenTags = () => {
-	for (const node of [ui.cardPile, ui.discardPile, ui.ordering]) {
-		if (!node) continue;
-		for (const card of Array.from(node.childNodes)) {
-			markJiubianQizhen(card);
-		}
-	}
-	for (const player of game.players || []) {
-		for (const card of player.getCards("hej")) {
-			markJiubianQizhen(card);
-		}
-	}
-};
-const guozhanAozhanEvents = ["_aozhan_event_bujinzetui", "_aozhan_event_shengzheweiwang", "_aozhan_event_jili", "_aozhan_event_huoqi", "_aozhan_event_luoshi", "_aozhan_event_jianli"];
-const initGuozhanAozhanEvents = () => {
-	if (!Array.isArray(_status.gzAozhanEventDeck)) {
-		_status.gzAozhanEventDeck = guozhanAozhanEvents.slice().randomSort();
-	}
-	if (!Array.isArray(_status.gzAozhanEventDiscard)) {
-		_status.gzAozhanEventDiscard = [];
-	}
-};
-const drawGuozhanAozhanEvent = () => {
-	initGuozhanAozhanEvents();
-	if (_status.gzAozhanCurrentEvent) {
-		_status.gzAozhanEventDiscard.add(_status.gzAozhanCurrentEvent);
-		delete _status.gzAozhanCurrentEvent;
-	}
-	if (!_status.gzAozhanEventDeck.length) {
-		_status.gzAozhanEventDeck = _status.gzAozhanEventDiscard.slice().randomSort();
-		_status.gzAozhanEventDiscard.length = 0;
-	}
-	if (!_status.gzAozhanEventDeck.length) {
-		return null;
-	}
-	return (_status.gzAozhanCurrentEvent = _status.gzAozhanEventDeck.shift());
-};
-const getGuozhanAozhanMode = () => {
-	const config = _status.connectMode ? lib.configOL.aozhan : get.config("aozhan");
-	if (config === true) return "normal";
-	if (config === false || config == "off" || config == "disabled") return "off";
-	return config || "off";
-};
-const isJiubianAozhan = () => _status._aozhan && _status._aozhanMode == "jiubian";
-const isJiubianCardRuleActive = () => _status.mode == "jiubian" || isJiubianAozhan() || (get.mode() == "guozhan" && jiubianQizhenNames.some(name => lib.card[name]));
-const isGuozhanAozhanEvent = name => isJiubianAozhan() && _status.gzAozhanCurrentEvent == name;
-const guozhanZhenfaEnabled = () => game.players.length >= (_status.mode == "jiubian" ? 3 : 4);
-const getGuozhanAozhanTreasureCards = () => {
-	const cards = [];
-	for (let i = 0; i < ui.discardPile.childElementCount; i++) {
-		const card = ui.discardPile.childNodes[i];
-		if (isJiubianQizhen(card)) {
-			cards.push(card);
-		}
-	}
-	return cards;
-};
-
 export default {
 	//马云騄
 	gzfengpo: {
@@ -16219,7 +16153,8 @@ export default {
 			if (get.mode() !== "guozhan") {
 				return false;
 			}
-			if (getGuozhanAozhanMode() == "off") {
+			const aozhanConfig = _status.connectMode ? lib.configOL.aozhan : get.config("aozhan");
+			if (!aozhanConfig || aozhanConfig == "off" || aozhanConfig == "disabled") {
 				return false;
 			}
 			if (_status._aozhan) {
@@ -16248,7 +16183,21 @@ export default {
 			player.$fullscreenpop("鏖战模式", color);
 			const config = _status.connectMode ? lib.configOL.aozhan : get.config("aozhan");
 			const mode = config === true ? "normal" : config === false || config == "off" || config == "disabled" ? "off" : config || "off";
-			game.broadcastAll(function (mode) {
+			game.broadcastAll(initAozhan, mode);
+			if (_status.connectMode) {
+				_status.postReconnect.gzAozhan = [initAozhan, mode];
+			}
+			if (mode == "jiubian") {
+				lib.skill._aozhan_event_round.initEvents();
+			}
+
+			function initAozhan(mode) {
+				_status._aozhan = true;
+				_status._aozhanMode = mode;
+				game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
+				if (ui.aozhanInfo) {
+					return;
+				}
 				const getAozhanBox = () => {
 					if (!ui.aozhan) ui.aozhan = ui.create.div("", ui.window);
 					ui.aozhan.classList.remove("touchinfo", "left");
@@ -16345,8 +16294,6 @@ export default {
 						"</div>" +
 						(info ? '<div style="position:static;margin-top:5px;font-size:13px;line-height:1.45;white-space:normal;">' + info + "</div>" : "");
 				};
-				_status._aozhan = true;
-				_status._aozhanMode = mode;
 				getAozhanBox().innerHTML = '<div style="position:static;margin:0;font-weight:bold;color:#ffe0a0;text-align:center;line-height:1.35;">' + (mode == "jiubian" ? "九变鏖战" : "鏖战模式") + "</div>";
 				if (mode == "jiubian" || _status.gzAozhanCurrentEvent) {
 					setInfo(_status.gzAozhanCurrentEvent);
@@ -16391,10 +16338,6 @@ export default {
 						}
 					`);
 				}
-			}, mode);
-			game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
-			if (mode == "jiubian") {
-				lib.skill._aozhan_event_round.initEvents();
 			}
 		},
 	},
@@ -16404,12 +16347,44 @@ export default {
 		forced: true,
 		popup: false,
 		filter(event) {
-			return isJiubianAozhan() && !event._aozhan_event_round_effected;
+			return _status._aozhan && _status._aozhanMode == "jiubian" && !event._aozhan_event_round_effected;
 		},
-		initEvents: initGuozhanAozhanEvents,
-		drawEvent: drawGuozhanAozhanEvent,
-		isEvent: isGuozhanAozhanEvent,
-		getTreasureCards: getGuozhanAozhanTreasureCards,
+		initEvents() {
+			if (!Array.isArray(_status.gzAozhanEventDeck)) {
+				_status.gzAozhanEventDeck = ["_aozhan_event_bujinzetui", "_aozhan_event_shengzheweiwang", "_aozhan_event_jili", "_aozhan_event_huoqi", "_aozhan_event_luoshi", "_aozhan_event_jianli"].randomSort();
+			}
+			if (!Array.isArray(_status.gzAozhanEventDiscard)) {
+				_status.gzAozhanEventDiscard = [];
+			}
+		},
+		drawEvent() {
+			lib.skill._aozhan_event_round.initEvents();
+			if (_status.gzAozhanCurrentEvent) {
+				_status.gzAozhanEventDiscard.add(_status.gzAozhanCurrentEvent);
+				delete _status.gzAozhanCurrentEvent;
+			}
+			if (!_status.gzAozhanEventDeck.length) {
+				_status.gzAozhanEventDeck = _status.gzAozhanEventDiscard.slice().randomSort();
+				_status.gzAozhanEventDiscard.length = 0;
+			}
+			if (!_status.gzAozhanEventDeck.length) {
+				return null;
+			}
+			return (_status.gzAozhanCurrentEvent = _status.gzAozhanEventDeck.shift());
+		},
+		isEvent(name) {
+			return _status._aozhan && _status._aozhanMode == "jiubian" && _status.gzAozhanCurrentEvent == name;
+		},
+		getTreasureCards() {
+			const cards = [];
+			for (let i = 0; i < ui.discardPile.childElementCount; ++i) {
+				const card = ui.discardPile.childNodes[i];
+				if (get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen")) {
+					cards.push(card);
+				}
+			}
+			return cards;
+		},
 		async content(event, trigger, player) {
 			if (trigger._aozhan_event_round_effected) return;
 			trigger._aozhan_event_round_effected = true;
@@ -16418,7 +16393,21 @@ export default {
 				return;
 			}
 			game.log("鏖战事件", "#y" + get.translation(name));
-			game.broadcastAll(name => {
+			game.broadcastAll(syncAozhanEvent, name);
+			if (_status.connectMode) {
+				// 重连只恢复已翻开的场景，不重新抽牌或执行场景效果。
+				_status.postReconnect.gzAozhanEvent = [syncAozhanEvent, name];
+			}
+			await game.delayx();
+			if (name == "_aozhan_event_luoshi") {
+				const targets = game.filterPlayer(current => current.isAlive() && !current.isUnseen());
+				for (const target of targets) {
+					await target.changeVice().set("repeat", true);
+				}
+			}
+
+			function syncAozhanEvent(name) {
+				_status.gzAozhanCurrentEvent = name;
 				const eventInfo = lib.translate[name + "_info"] || "";
 				const getAozhanBox = () => {
 					if (!ui.aozhan) ui.aozhan = ui.create.div("", ui.window);
@@ -16513,19 +16502,12 @@ export default {
 					ui.aozhan.style.display = "";
 				}
 				setInfo(name);
-			}, name);
-			await game.delayx();
-			if (name == "_aozhan_event_luoshi") {
-				const targets = game.filterPlayer(current => current.isAlive() && !current.isUnseen());
-				for (const target of targets) {
-					await target.changeVice().set("repeat", true);
-				}
 			}
 		},
 	},
 	_aozhan_event_bujinzetui_effect: {
 		ruleSkill: true,
-		trigger: { global: "phaseJieshuBegin" },
+		trigger: { global: "phaseEnd" },
 		forced: true,
 		filter(event, player) {
 			return lib.skill._aozhan_event_round.isEvent("_aozhan_event_bujinzetui") && event.player.isAlive() && !event.player.hasHistory("sourceDamage") && !event._aozhan_event_bujinzetui_effected;
@@ -19815,7 +19797,7 @@ export default {
 		enable: "phaseUse",
 		usable: 1,
 		getConfig(player, target) {
-			if (!guozhanZhenfaEnabled()) {
+			if (game.players.length < (_status.mode == "jiubian" ? 3 : 4)) {
 				return false;
 			}
 			if (target === player || !target.isUnseen()) {
@@ -20389,8 +20371,10 @@ export default {
 		async content(event, trigger, player) {
 			const result = await player
 				.chooseToDiscard({ position: "h", prompt: `是否弃置一张手牌，对${get.translation(trigger.player)}造成1点火焰伤害？` })
+				.set("target", trigger.player)
 				.set("ai", card => {
-					if (get.damageEffect(trigger.player, player, player, "fire") <= 0) {
+					const { target, player } = get.event();
+					if (get.damageEffect(target, player, player, "fire") <= 0) {
 						return 0;
 					}
 					return 6 - get.value(card);
@@ -20413,7 +20397,7 @@ export default {
 				await player.recover();
 			}
 			if (trigger.player?.isIn() && (get.is.jun(trigger.player.name1) || trigger.player.identity == "ye")) {
-				await trigger.player.die(player);
+				await trigger.player.die(trigger);
 			}
 		},
 	},
@@ -20474,7 +20458,7 @@ export default {
 		forced: true,
 		trigger: { player: "equipAfter" },
 		filter(event, player) {
-			return _status.mode == "jiubian" && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", card => isJiubianQizhen(card)) >= 4;
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && !_status.overing && player.hasCard(card => card.name == "jiuzhouding", "e") && player.countCards("e", lib.skill._gz_jiubian_qizhen_rule.isQizhen) >= 4;
 		},
 		async content(event, trigger, player) {
 			game.broadcastAll(id => {
@@ -20508,7 +20492,7 @@ export default {
 			gz_jiaping: "bahuangsishiling",
 		},
 		getLordSkill(player) {
-			if (_status.mode != "jiubian" || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
+			if (!lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() || !player?.isIn?.() || !player.hasCard(card => card.name == "tianlu", "e")) {
 				return null;
 			}
 			const group = player.identity;
@@ -20545,7 +20529,7 @@ export default {
 			lib.skill.tianlu_skill.clear(player);
 		},
 		filter(event, player) {
-			return _status.mode == "jiubian";
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive();
 		},
 		async content(event, trigger, player) {
 			const skill = lib.skill.tianlu_skill.getLordSkill(player);
@@ -20572,26 +20556,26 @@ export default {
 		forced: true,
 		silent: true,
 		filter(event, player) {
-			return _status.mode == "jiubian" && player.storage.tianlu_skill && !player.hasCard(card => card.name == "tianlu", "e");
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && player.storage.tianlu_skill && !player.hasCard(card => card.name == "tianlu", "e");
 		},
 		async content(event, trigger, player) {
 			lib.skill.tianlu_skill.clear(player);
 		},
 	},
 	_jiuzhouding_place: {
-		trigger: { global: ["gameStart", "washCard"] },
+		trigger: { global: "gameStart" },
 		forced: true,
 		silent: true,
 		filter(event, player) {
-			return isJiubianCardRuleActive() && Array.from(ui.cardPile.childNodes).some(card => card.name == "jiuzhouding");
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && Array.from(ui.cardPile.childNodes).some(card => card.name == "jiuzhouding");
 		},
 		async content(event, trigger, player) {
-			syncJiubianQizhenTags();
+			lib.skill._gz_jiubian_qizhen_rule.syncQizhenTags();
 			const cards = Array.from(ui.cardPile.childNodes).filter(card => card.name == "jiuzhouding");
 			if (cards.length) {
 				await game.cardsDiscard(cards);
 			}
-			syncJiubianQizhenTags();
+			lib.skill._gz_jiubian_qizhen_rule.syncQizhenTags();
 		},
 	},
 	_jiubian_qizhen_viewer: {
@@ -20599,10 +20583,10 @@ export default {
 		forced: true,
 		silent: true,
 		filter(event, player) {
-			return _status.mode == "jiubian" || (get.mode() == "guozhan" && jiubianQizhenNames.some(name => lib.card[name])) || ui.gzQizhenButton || ui.gzQizhenFloatButton;
+			return _status.mode == "jiubian" || (get.mode() == "guozhan" && lib.skill._gz_jiubian_qizhen_rule.qizhenNames.some(name => lib.card[name])) || ui.gzQizhenButton || ui.gzQizhenFloatButton;
 		},
 		async content(event, trigger, player) {
-			if (_status.mode != "jiubian" && !(get.mode() == "guozhan" && jiubianQizhenNames.some(name => lib.card[name]))) {
+			if (_status.mode != "jiubian" && !(get.mode() == "guozhan" && lib.skill._gz_jiubian_qizhen_rule.qizhenNames.some(name => lib.card[name]))) {
 				if (ui.gzQizhenButton?.close) {
 					ui.gzQizhenButton.close();
 				} else {
@@ -20613,10 +20597,10 @@ export default {
 				delete ui.gzQizhenFloatButton;
 				return;
 			}
-			syncJiubianQizhenTags();
+			lib.skill._gz_jiubian_qizhen_rule.syncQizhenTags();
 			const openQizhen = () => {
-				syncJiubianQizhenTags();
-				const cards = Array.from(ui.discardPile.childNodes).filter(card => isJiubianQizhen(card));
+				lib.skill._gz_jiubian_qizhen_rule.syncQizhenTags();
+				const cards = Array.from(ui.discardPile.childNodes).filter(card => lib.skill._gz_jiubian_qizhen_rule.isQizhen(card));
 				const dialog = ui.create.dialog("弃牌堆中的奇珍牌", "peaceDialog");
 				if (cards.length) {
 					dialog.add(cards, true);
@@ -20748,7 +20732,7 @@ export default {
 	_jiubian_lveshan_mod: {
 		mod: {
 			cardname(card, player) {
-				if (isJiubianCardRuleActive() && card.name == "lveshan") {
+				if (lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && card.name == "lveshan") {
 					return "shan";
 				}
 			},
@@ -20769,7 +20753,7 @@ export default {
 			const respondTo = Array.isArray(event.respondTo) ? event.respondTo : [];
 			const source = respondTo[0];
 			const card = respondTo[1];
-			return isJiubianCardRuleActive() && Array.isArray(event.cards) && event.cards.some(cardx => lib.skill._jiubian_lveshan_gain.isLveshanCard(cardx)) && card?.name == "sha" && source?.isIn?.() && source.countCards("e", cardx => isJiubianQizhen(cardx)) > 0;
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && Array.isArray(event.cards) && event.cards.some(cardx => lib.skill._jiubian_lveshan_gain.isLveshanCard(cardx)) && card?.name == "sha" && source?.isIn?.() && source.countCards("e", cardx => lib.skill._gz_jiubian_qizhen_rule.isQizhen(cardx)) > 0;
 		},
 		async content(event, trigger, player) {
 			const respondTo = trigger.respondTo;
@@ -20794,7 +20778,16 @@ export default {
 				await player.gain({ cards: [currentCards[0]], source: source, animate: "giveAuto" });
 				return;
 			}
-			await player.gainPlayerCard({ target: source, position: "e", forced: true }).set("filterButton", button => currentCards.includes(button.link) || isQizhen(button.link));
+			await player
+				.gainPlayerCard({
+					target: source,
+					position: "e",
+					forced: true,
+					filterButton(button) {
+						return get.event().qizhenCards.includes(button.link);
+					},
+				})
+				.set("qizhenCards", currentCards);
 		},
 	},
 	_gz_jiubian_qizhen_rule: {
@@ -20802,8 +20795,35 @@ export default {
 		forced: true,
 		silent: true,
 		priority: -10,
+		qizhenNames: ["zhanshejian", "yangsuiqiang", "huohuanyi", "baiqilin", "tianlu", "yingwubei", "dunjiatianshu", "jiuzhouding"],
+		isQizhen(card) {
+			return get.cardtag(card, "qizhen") || get.cardtag(card, "gz_qizhen");
+		},
+		syncQizhenTags() {
+			const qizhenNames = lib.skill._gz_jiubian_qizhen_rule.qizhenNames;
+			const markQizhen = card => {
+				if (!card || !qizhenNames.includes(card.name)) return;
+				if (!Array.isArray(card.cardtags)) card.cardtags = [];
+				if (!card.cardtags.includes("qizhen")) card.cardtags.push("qizhen");
+				if (!card.cardtags.includes("gz_qizhen")) card.cardtags.push("gz_qizhen");
+			};
+			for (const node of [ui.cardPile, ui.discardPile, ui.ordering]) {
+				if (!node) continue;
+				for (const card of Array.from(node.childNodes)) {
+					markQizhen(card);
+				}
+			}
+			for (const player of game.players || []) {
+				for (const card of player.getCards("hej")) {
+					markQizhen(card);
+				}
+			}
+		},
+		isCardRuleActive() {
+			return _status.mode == "jiubian" || (_status._aozhan && _status._aozhanMode == "jiubian") || (get.mode() == "guozhan" && lib.skill._gz_jiubian_qizhen_rule.qizhenNames.some(name => lib.card[name]));
+		},
 		filter(event, player) {
-			return isJiubianCardRuleActive() && event.source?.isIn() && event.card?.name == "sha" && player.countCards("e", card => isJiubianQizhen(card)) > 0;
+			return lib.skill._gz_jiubian_qizhen_rule.isCardRuleActive() && event.source?.isIn() && event.card?.name == "sha" && player.countCards("e", card => lib.skill._gz_jiubian_qizhen_rule.isQizhen(card)) > 0;
 		},
 		async content(event, trigger, player) {
 			const source = trigger.source;
@@ -20823,7 +20843,16 @@ export default {
 			if (!currentCards.length) {
 				return;
 			}
-			await source.gainPlayerCard({ target: player, position: "e", forced: true }).set("filterButton", button => isQizhen(button.link));
+			await source
+				.gainPlayerCard({
+					target: player,
+					position: "e",
+					forced: true,
+					filterButton(button) {
+						return get.event().qizhenCards.includes(button.link);
+					},
+				})
+				.set("qizhenCards", currentCards);
 		},
 	},
 };

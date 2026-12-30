@@ -42,6 +42,7 @@ const characters = {
 		group: "wei",
 		hp: 3,
 		skills: ["potfaen", "potdingpin"],
+		clans: ["颍川陈氏"],
 	},
 	pot_caozhen: {
 		sex: "male",

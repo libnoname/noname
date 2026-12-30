@@ -38,7 +38,7 @@ const cards = {
 			if (typeof card.storage?.extraCardsNum === "number") num += card.storage.extraCardsNum;
 			let cards = Array.from({ length: num }).map(() => {
 				const card = game.createCard("mashiro", " ", " ");
-				game.broadcastAll(card => (card.isGood = Math.random() > 0.5), card);
+				game.broadcastAll((card, isGood) => (card.isGood = isGood), card, Math.random() > 0.5);
 				return card;
 			});
 			const orderingEvent = game.cardsGotoOrdering(cards);

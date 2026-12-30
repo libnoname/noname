@@ -183,10 +183,11 @@ const skills = {
 								game.log(trigger.card, "的目标被改为", targets);
 							}
 							break;
-						case 4:
+						case 4: {
 							const card = player.getCards("h", card => player.canRecast(card)).randomGet();
-							if (card.length) await player.recast(card);
+							if (card) await player.recast(card);
 							break;
+						}
 						case 5:
 							let skills = lib.skill[event.name].skillList.filter(skill => !player.hasSkill(skill, null, false, false));
 							if (skills.length) await player.addTempSkills(skills.randomGet());
@@ -340,10 +341,10 @@ const skills = {
 				}
 			}
 			if (card) {
-				let hs = [card, ...player.getCards("h", cardx => cardx !== card)].reverse();
-				player.sortHandcardOL(hs, true);
+				player.sortHandcardOL([card, ...player.getCards("h", cardx => cardx !== card)], true);
 			}
 		},
+		ai: { noSortCard: true },
 		mod: {
 			cardEnabled2(card, player) {
 				if (get.itemtype(card) == "card" && card === player.getCards("h", card => card.name === "chitu")[0]) return false;
@@ -373,17 +374,16 @@ const skills = {
 		},
 		forced: true,
 		async content(event, trigger, player) {
-			let card = player.getCards("h", card => card.name === "chitu")[0];
 			if (trigger.name === "useCard") {
-				let cards = player.getCards("h").slice();
-				let index = cards.indexOf(card) + 1;
-				if (cards[index]) {
-					let hs = cards.slice();
-					hs[index] = card;
-					hs[index - 1] = cards[index];
-					player.sortHandcardOL(hs.reverse(), true);
+				const cards = player.getCards("h");
+				const index = cards.findIndex(card => card.name === "chitu");
+				const overtaken = cards[index + 1];
+				if (index >= 0 && overtaken) {
+					cards[index + 1] = cards[index];
+					cards[index] = overtaken;
+					player.sortHandcardOL(cards, true);
 					player.addSkill(`${event.name}_sha`);
-					player.addGaintag([cards[index]], `${event.name}_sha`);
+					player.addGaintag([overtaken], `${event.name}_sha`);
 				}
 			} else player.insertPhase();
 		},
@@ -473,7 +473,7 @@ const skills = {
 			const target = trigger.player;
 			event.result = await player
 				.chooseCard({
-					prompt: `亢掌：将一张♠️手牌当做【杀】对${get.translation(target)}使用或将一张♥️手牌当做【桃】对自己使用`,
+					prompt: `亢掌：将一张♠️手牌当做无次数限制的【杀】对${get.translation(target)}使用或将一张♥️手牌当做【桃】对自己使用`,
 					position: "h",
 					filterCard(card, player) {
 						const { target } = get.event();
@@ -501,7 +501,7 @@ const skills = {
 				cards: [card],
 			} = event;
 			const cardx = get.autoViewAs({ name: get.suit(card, player) == "spade" ? "sha" : "tao", cards: [card] }, [card]);
-			await player.useCard({ card: cardx, targets, cards: [card] });
+			await player.useCard({ card: cardx, targets, cards: [card], addCount: false });
 		},
 	},
 	conghui: {
@@ -510,19 +510,26 @@ const skills = {
 			player: "useCard",
 			global: "phaseEnd",
 		},
+		getSuits() {
+			return game
+				.getGlobalHistory("useCard")
+				.map(evt => get.suit(evt.card, evt.player))
+				.filter(suit => lib.suit.includes(suit));
+		},
 		filter(event, player) {
-			const suits = game.getGlobalHistory("useCard").reduce((list, evt) => {
-				list.push(get.suit(evt.card, evt.player));
-				return list;
-			}, []);
-			return (event.name == "useCard" && suits.filter(suit => get.suit(event.card, player) == suit).length == 1) || (event.name == "phase" && suits.unique().length >= 4);
+			const suits = lib.skill.conghui.getSuits();
+			if (event.name == "useCard") {
+				const suit = get.suit(event.card, player);
+				return suits.filter(value => value === suit).length === 1;
+			}
+			return event.name == "phase" && suits.unique().length >= 4;
 		},
 		frequent: true,
 		async cost(event, trigger, player) {
 			if (trigger.name == "useCard") {
 				event.result = await player
 					.chooseBool({
-						prompt: "聪慧：你可以摸两张牌",
+						prompt: "聪慧：你可以摸一张牌",
 						ai: () => true,
 						frequentSkill: event.skill,
 					})
@@ -549,10 +556,7 @@ const skills = {
 				firstDo: true,
 				trigger: { global: "useCard" },
 				init(player, skill) {
-					const suits = game
-						.getGlobalHistory("useCard")
-						.reduce((list, evt) => list.add(get.suit(evt.card, evt.player)), [])
-						.unique();
+					const suits = lib.skill.conghui.getSuits().unique();
 					if (suits.length) {
 						suits.sort((a, b) => lib.suit.indexOf(b) - lib.suit.indexOf(a));
 						player.addTip(skill, `${get.translation(skill)}${suits.map(suit => get.translation(suit)).join("")}`, "phaseAfter");
@@ -623,10 +627,10 @@ const skills = {
 			if (num >= 2 && game.hasPlayer(current => !targets.includes(current) && player.canUse(card, current))) {
 				const result = await player
 					.chooseTarget({
-						prompt: `舞棒：你可为${get.translation(card)}额外选择一共目标`,
+						prompt: `舞棒：你可为${get.translation(card)}额外选择一个目标`,
 						filterTarget(card, player, target) {
 							const trigger = get.event().getTrigger();
-							return !trigger.targets.includes(target) && player.canUse(trigger.card, target);
+							return !trigger.targets.includes(target) && player.canUse(trigger.card, target, false);
 						},
 						ai(target) {
 							const trigger = get.event().getTrigger();
@@ -1091,6 +1095,15 @@ const skills = {
 											continue;
 										}
 										node.querySelectorAll(":scope > .oljuhun-label").forEach(label => label.remove());
+										for (const label of node.querySelectorAll(":scope > .tempname, :scope > .temp-name")) {
+											const name = label.tempname ?? label.textContent.trim();
+											if (name === "oljuhun_poker" || name === get.translation("oljuhun_poker")) {
+												label.remove();
+												if (node._tempName === label) {
+													delete node._tempName;
+												}
+											}
+										}
 										node.classList.remove("oljuhun");
 										delete node.dataset.pokerSuit;
 										delete node.dataset.pokerSource;
@@ -9403,8 +9416,8 @@ const skills = {
 					list = Object.keys(map);
 				if (list.length > 0) {
 					const skill = list.randomGet(),
-						voiceMap = get.Audio.skill({ skill, player: map[skill] }).audioList;
-					player.storage.dcbenxi_pending = skill;
+						voiceMap = get.Audio.skill({ skill, player: map[skill] }).audioList.randomSort();
+					player.setStorage("dcbenxi_pending", skill, true);
 					findaudio: for (let data of voiceMap) {
 						if (!data.text) {
 							continue;
@@ -9433,14 +9446,14 @@ const skills = {
 					} else {
 						await player.addTempSkills([skill], { player: "phaseBegin" });
 					}
-					delete player.storage.dcbenxi_pending;
+					player.removeStorage("dcbenxi_pending");
 				}
 			}
 			player.markSkill(event.name);
 		},
-		onremove(player) {
-			delete player.storage.dcbenxi;
-			delete player.storage.dcbenxi_pending;
+		onremove(player, skill) {
+			player.removeStorage(skill, true);
+			player.removeStorage("dcbenxi_pending");
 		},
 		mark: true,
 		marktext: "☯",

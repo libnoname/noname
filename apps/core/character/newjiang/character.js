@@ -1,4 +1,10 @@
 const characters = {
+	yj_madai: {
+		sex: "male",
+		group: "qun",
+		hp: 4,
+		skills: ["yinfeng", "longxiao", "juechou", "mashu"],
+	},
 	yudu: {
 		sex: "male",
 		group: "qun",
@@ -78,7 +84,7 @@ const characters = {
 	yj_sb_guojia: {
 		sex: "male",
 		group: "wei",
-		hp: 4,
+		hp: 3,
 		skills: ["xianmou", "lunshi"],
 	},
 	xunyuxunyou: {
@@ -270,7 +276,7 @@ const characters = {
 		sex: "male",
 		group: "qun",
 		hp: 3,
-		maxHp: 5,
+		maxHp: 4,
 		skills: ["xiongjin", "zhenbian", "baoxi"],
 	},
 	fj_peixiu: {

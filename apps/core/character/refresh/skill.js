@@ -6891,7 +6891,7 @@ const skills = {
 			if (list.length) {
 				const max = Math.min(list.length, cards.length);
 				const result = await target
-					.chooseTarget(true, [1, max], "对至多" + get.cnNumber(max) + "名范围内的角色各造成1点伤害", function (card, player, target) {
+					.chooseTarget([1, max], "对至多" + get.cnNumber(max) + "名范围内的角色各造成1点伤害", function (card, player, target) {
 						return _status.event.list.includes(target);
 					})
 					.set("list", list)
@@ -6900,11 +6900,11 @@ const skills = {
 						return get.damageEffect(target, player, player);
 					})
 					.forResult();
-				if (result.bool) {
+				if (result?.bool && result.targets?.length) {
 					const targets = result.targets.sortBySeat();
 					player.line(targets, "green");
 					for (const i of targets) {
-						i.damage("nocard");
+						i.damage({ source: target, nocard: true });
 					}
 				}
 			} else {

@@ -1,6 +1,6 @@
 const characterSort = {
 	extra_tw: ["tw_shen_guanyu", "tw_shen_lvmeng"],
-	tw_sp: ["tw_zhenji", "tw_yj_fazheng", "tw_zhangyun", "tw_simashi", "tw_qiaozhou", "old_jiakui", "tw_jsp_guanyu", "tw_mazhong", "simafu", "tw_fuwan", "tw_yujin", "tw_zhaoxiang", "tw_hucheer", "tw_mayunlu", "tw_re_caohong", "tw_furong", "tw_yangyi", "tw_daxiaoqiao", "tw_dengzhi", "tw_fanchou", "tw_haomeng", "tw_qiaorui", "tw_weixu", "tw_dengzhi", "tw_yangyi", "tw_baosanniang"],
+	tw_sp: ["tw_zhenji", "tw_yj_fazheng", "tw_zhangyun", "tw_simashi", "tw_qiaozhou", "old_jiakui", "tw_jsp_guanyu", "tw_mazhong", "simafu", "tw_fuwan", "tw_yujin", "tw_zhaoxiang", "tw_hucheer", "tw_mayunlu", "tw_re_caohong", "tw_furong", "tw_yangyi", "tw_daxiaoqiao", "tw_dengzhi", "tw_fanchou", "tw_haomeng", "tw_qiaorui", "tw_weixu", "tw_dengzhi", "tw_yangyi", "tw_baosanniang", "tw_yj_dongzhuo"],
 	tw_canghai_gui: ["tw_liuhong", "tw_hejin", "tw_caozhao", "tw_yuantan", "tw_wangchang"],
 	tw_canghai_zun: ["tw_zhanghong", "tw_zhangzhao", "tw_zhangji", "tw_tianyu", "tw_jiangji"],
 	tw_canghai_ye: ["tw_gexuan", "tw_zhugejun", "tw_bingyuan"],
@@ -17,7 +17,7 @@ const characterSort = {
 	tw_yunchouyong: ["tw_zongyu", "tw_chendong", "tw_sunyi"],
 	tw_yunchouyan: ["tw_jiangqing", "tw_huangfusong"],
 	tw_sbcharacter: ["tw_sb_sp_zhugeliang", "tw_sb_caopi", "tw_sb_xiahoudun", "tw_sb_yl_luzhi"],
-	tw_bingshi: ["tw_pot_huanjie"],
+	tw_bingshi: ["tw_pot_huanjie", "tw_pot_sunchen"],
 	tw_swordsman: ["xia_yuzhenzi", "xia_shie", "xia_shitao", "xia_guanyu", "xia_liubei", "xia_xiahousone", "xia_xiahoudun", "xia_zhangwei", "xia_xushu", "xia_wangyue", "xia_liyàn", "xia_tongyuan", "xia_lusu", "xia_dianwei", "xia_zhaoe", "xia_xiahouzie"],
 	tw_beiding: ["huan_luxun", "huan_liushan", "huan_zhugeliang", "huan_jiangwei", "huan_zhanghe", "huan_zhugeguo", "huan_weiyan", "huan_simayi", "huan_zhaoyun"],
 	tw_weiang: ["huan_liufeng", "huan_caoang", "huan_huanggai", "huan_dingshangwan", "huan_dianwei", "huan_caopi", "huan_caozhi", "huan_caochong"],

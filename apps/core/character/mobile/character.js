@@ -1,4 +1,26 @@
 const characters = {
+	re_zhugezhan: {
+		sex: "male",
+		group: "shu",
+		hp: 3,
+		skills: ["rezuilun", "refuyin"],
+		names: "诸葛|瞻",
+		clans: ["琅琊诸葛氏"],
+	},
+	mb_guohuanghou: {
+		sex: "female",
+		group: "wei",
+		hp: 3,
+		skills: ["mbjiaozhao", "mbdanxin"],
+		names: "郭|null",
+	},
+	mb_dm_caozhi: {
+		sex: "male",
+		group: "devil",
+		hp: 3,
+		skills: ["mbweiqing", "mbshiwei", "mbshuli"],
+		dieAudios: ["2"],
+	},
 	mb_mayunlu: {
 		sex: "female",
 		group: "shu",

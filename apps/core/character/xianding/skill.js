@@ -5,6 +5,380 @@ import { CacheContext } from "../../noname/library/cache/cacheContext.js";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//新鲍三娘
+	dcheming: {
+		audio: "xinfu_xushen",
+		forced: true,
+		locked: false,
+		trigger: {
+			player: "enterGame",
+			global: "phaseBefore",
+		},
+		filter(event, player) {
+			if (!game.hasPlayer(current => current.hasSex("male"))) return false;
+			return event.name != "phase" || game.phaseNumber == 0;
+		},
+		async content(event, trigger, player) {
+			const targets = game.filterPlayer(current => current.hasSex("male"));
+			if (!targets.length) return;
+			const result =
+				targets.length > 1
+					? await player
+							.chooseTarget({
+								prompt: "和鸣：请选择一名男性角色作为伴侣",
+								forced: true,
+								filterTarget(card, player, target) {
+									return target.hasSex("male");
+								},
+								ai: target => get.attitude(get.player(), target) > 0,
+							})
+							.forResult()
+					: { bool: true, targets };
+			if (result?.bool && result.targets?.length) {
+				const target = result.targets[0];
+				player.line(target, "green");
+				player.markAuto(event.name, [target]);
+			}
+		},
+		intro: { content: "已与$结为伴侣" },
+		group: "dcheming_wushuo",
+		subSkill: {
+			wushuo: {
+				audio: "dcheming",
+				forced: true,
+				locked: false,
+				round: 1,
+				trigger: { player: "dcwushuoAfter" },
+				filter(event, player) {
+					return player.getStorage("dcheming").some(target => target.getAttackRange() == player.getAttackRange() && target.isIn());
+				},
+				logTarget(event, player) {
+					return player
+						.getStorage("dcheming")
+						.filter(target => target.getAttackRange() == player.getAttackRange() && target.isIn())
+						.sortBySeat();
+				},
+				async content(event, trigger, player) {
+					const { targets } = event;
+					await game.asyncDraw([player].concat(targets), 2);
+					await game.doAsyncInOrder(targets, async target => {
+						if (target.isIn()) {
+							await get.info("dcwushuo").wushuo(target, target.getAttackRange());
+						}
+					});
+				},
+			},
+		},
+	},
+	dcwushuo: {
+		audio: "xinfu_wuniang",
+		trigger: {
+			player: "useCardToPlayered",
+			target: "useCardToTargeted",
+		},
+		filter(event, player, name) {
+			if (event.card.name != "sha") return false;
+			return name == "useCardToPlayered" || event.player?.isIn();
+		},
+		async cost(event, trigger, player) {
+			const target = event.triggername == "useCardToPlayered" ? player : trigger.player;
+			const result = await player
+				.chooseControl({
+					prompt: get.prompt(event.skill, target),
+					controls: ["+1", "-1", "cancel2"],
+					//插眼等ai大手子
+					ai: () => ["+1", "-1"].randomGet(),
+				})
+				.forResult();
+			if (typeof result?.control == "string" && result.control != "cancel2") {
+				event.result = {
+					bool: true,
+					cost_data: result.control,
+				};
+			}
+		},
+		logTarget(event, player, name) {
+			return name == "useCardToPlayered" ? player : event.player;
+		},
+		async content(event, trigger, player) {
+			const {
+				cost_data,
+				targets: [target],
+			} = event;
+			get.info(event.name).attack(target, cost_data == "+1" ? 1 : -1);
+			await get.info(event.name).wushuo(player, target.getAttackRange());
+		},
+		attack(player, num) {
+			if (!player.hasSkill("dcwushuo_attack")) player.addTempSkill("dcwushuo_attack");
+			const count = player.getStorage("dcwushuo_attack", 0) + num;
+			player.setStorage("dcwushuo_attack", count, true);
+			game.log(player, "的攻击范围", `${num > 0 ? "+1" : "-1"}`);
+		},
+		async wushuo(player, num) {
+			if (num < 1) {
+				await player.recover();
+				player.tempBanSkill("dcwushuo");
+			} else {
+				switch (num) {
+					case 1:
+						await player.draw(2);
+						break;
+					case 2:
+						const card = get.cardPile2(card => card.name == "sha");
+						if (card) {
+							player.addSkill("dcwushuo_tag");
+							await player.gain({ cards: [card], animate: "gain2", gaintag: ["dcwushuo_tag"] });
+						} else {
+							player.popup("我杀呢！");
+						}
+						break;
+					case 3:
+						if (player.canMoveCard()) {
+							await player.moveCard();
+						}
+						break;
+					default:
+						const result = await player
+							.chooseTarget({
+								prompt: "舞槊：对一名角色造成1点火焰伤害",
+								forced: true,
+								ai: target => get.damageEffect(target, get.player(), get.player(), "fire"),
+							})
+							.forResult();
+						if (result?.bool && result.targets?.length) {
+							const target = result.targets[0];
+							player.line(target, "fire");
+							await target.damage({ source: player, num: 1, nature: "fire" });
+						}
+						player.tempBanSkill("dcwushuo");
+						break;
+				}
+			}
+		},
+		subSkill: {
+			attack: {
+				charlotte: true,
+				marktext: "舞",
+				onremove: true,
+				mod: {
+					attackRange(player, num) {
+						return num + player.getStorage("dcwushuo_attack", 0);
+					},
+				},
+				intro: {
+					content(storage = 0, player) {
+						return `攻击范围${storage >= 0 ? "+" : ""}${storage}`;
+					},
+				},
+			},
+			tag: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.removeGaintag(skill);
+				},
+				mod: {
+					cardUsable(card) {
+						if (get.number(card) === "unsure" || card.cards?.some(card => card.hasGaintag("dcwushuo_tag"))) {
+							return Infinity;
+						}
+					},
+					ignoredHandcard(card, player) {
+						if (card.hasGaintag("dcwushuo_tag")) return true;
+					},
+					cardDiscardable(card, player, name) {
+						if (name === "phaseDiscard" && card.hasGaintag("dcwushuo_tag")) return false;
+					},
+				},
+				inherit: "nocount",
+				filter(event, player) {
+					return (
+						event.addCount !== false &&
+						player.hasHistory("lose", evt => {
+							return (evt.relatedEvent || evt.getParent()) === event && evt.hs.length && Object.values(evt.gaintag_map).flat().includes("dcwushuo_tag");
+						})
+					);
+				},
+			},
+		},
+	},
+	//羊徽瑜
+	dcguqing: {
+		audio: 2,
+		enable: "phaseUse",
+		usable: 1,
+		filter(event, player) {
+			return game.countPlayer() > 1;
+		},
+		filterTarget(card, player, target) {
+			if (!ui.selected.targets?.length) {
+				return target != player;
+			}
+			return target != ui.selected.targets[0];
+		},
+		selectTarget: 2,
+		targetprompt: ["交给牌", "获得牌"],
+		multiline: true,
+		multitarget: true,
+		async content(event, trigger, player) {
+			const {
+				targets: [give, gain],
+			} = event;
+			const result = give.hasCards("h")
+				? await give
+						.chooseToGive({
+							target: gain,
+							position: "h",
+							selectCard: [1, 2],
+							prompt: `固请：交给${get.translation(gain)}至多两张手牌，你每少给一张，你失去1点体力且${get.translation(player)}回复1点体力`,
+							ai(card) {
+								//AI写AI
+								const { player: give, gain, source } = get.event();
+								const attGain = get.attitude(give, gain);
+								const attSource = get.attitude(give, source);
+								const hand = give.getCards("h");
+								const handCount = hand.length;
+								const selectedCount = ui.selected?.cards?.length || 0;
+								// 手牌给出去对 give 的收益：友方尽量给对其有用且自己不太需要的牌；敌方则是负收益。
+								function cardScore(c) {
+									const own = get.value(c, give);
+									const other = get.value(c, gain);
+									if (attGain > 0) return 10 + other - own;
+									if (attGain < 0) return -other - own;
+									return -own;
+								}
+								const hpCost = give.hp <= 2 ? 100 : 8;
+								const healValue = source.isDamaged() ? Math.sign(attSource) * 8 : 0;
+								const wuxieValue = handCount > 0 ? Math.min(handCount, 4) * 3 : 0;
+								const sorted = hand.slice().sort((a, b) => cardScore(b) - cardScore(a));
+								// 0 张：失去2体力 + 回复 source 2体力 + 所有手牌当无懈可击
+								// 1 张：失去1体力 + 回复 source 1体力 + 给1张
+								// 2 张：不失去体力、不回复，给2张
+								function totalValue(giveCount) {
+									let value = 0;
+									for (let i = 0; i < giveCount; i++) value += cardScore(sorted[i]);
+									const missing = 2 - giveCount;
+									value += missing * (healValue - hpCost);
+									if (giveCount === 0) value += wuxieValue;
+									return value;
+								}
+								const maxGive = Math.min(2, handCount);
+								let want = 0;
+								let bestValue = totalValue(0);
+								for (let n = 1; n <= maxGive; n++) {
+									const currentValue = totalValue(n);
+									if (currentValue > bestValue) {
+										bestValue = currentValue;
+										want = n;
+									}
+								}
+								if (want === 0) return -1;
+								if (selectedCount >= want) return -1;
+								// 正数保证 AI 会选牌，排序由 cardScore 决定；超过 want 后再返回负数停止。
+								return 100 + cardScore(card);
+							},
+							gain,
+							source: player,
+						})
+						.forResult()
+				: { bool: false, cards: [] };
+			const cards = result?.cards ?? [];
+			const num = 2 - cards.length;
+			if (num > 0) {
+				await give.loseHp(num);
+				await player.recover(num);
+			}
+			if (num == 2 && give.hasCards("h")) {
+				give.addTempSkill(event.name + "_wuxie", { player: "phaseEnd" });
+				give.addGaintag(give.getCards("h"), event.name + "_wuxie");
+			}
+		},
+		subSkill: {
+			wuxie: {
+				charlotte: true,
+				onremove: (player, skill) => player.removeGaintag(skill),
+				mod: {
+					cardname(card) {
+						if (get.itemtype(card) !== "card" || get.position(card) !== "h") {
+							return;
+						}
+						if (card.hasGaintag("dcguqing_wuxie")) {
+							return "wuxie";
+						}
+					},
+					cardnature(card) {
+						if (get.itemtype(card) !== "card" || get.position(card) !== "h") {
+							return;
+						}
+						if (card.hasGaintag("dcguqing_wuxie")) {
+							return false;
+						}
+					},
+				},
+			},
+		},
+		ai: {
+			order: 9,
+			result: {
+				target(player, target) {
+					if (!ui.selected.targets?.length) {
+						return -1;
+					}
+					return 1;
+				},
+			},
+		},
+	},
+	dczunhou: {
+		audio: 2,
+		forced: true,
+		trigger: {
+			target: "useCardToTarget",
+			player: ["phaseEnd", "damageBegin3"],
+		},
+		filter(event, player) {
+			if (["phase", "damage"].includes(event.name)) return player.hasExpansions("dczunhou");
+			const num = get.number(event.card);
+			return typeof num == "number" && num > 0 && !player.getExpansions("dczunhou").some(card => get.number(card) == num);
+		},
+		async content(event, trigger, player) {
+			if (["phase", "damage"].includes(trigger.name)) {
+				const cards = player.getExpansions(event.name);
+				if (!cards.length) return;
+				const result = await player
+					.chooseTarget({
+						forced: true,
+						prompt: `尊后：请将${get.translation(cards)}交给一名角色`,
+						ai: target => get.attitude(get.player(), target),
+					})
+					.forResult();
+				if (result?.bool && result.targets?.length) {
+					const target = result.targets[0];
+					player.line(target, "green");
+					await target.gain({ cards, animate: "gain2", give: player });
+				}
+			} else {
+				const num = get.number(trigger.card);
+				const card = get.cardPile2(card => get.number(card) == num);
+				if (card) {
+					await player.addToExpansion({ cards: [card], animate: "gain2", gaintag: [event.name] });
+				} else {
+					player.popup("杯具");
+				}
+			}
+		},
+		marktext: "尊",
+		intro: {
+			name: "尊（尊后）",
+			markcount: "expansion",
+			content: "expansion",
+		},
+		onremove(player, skill) {
+			const cards = player.getExpansions(skill);
+			if (cards.length) {
+				player.loseToDiscardpile(cards);
+			}
+		},
+	},
 	//威曹彰
 	dckuipan: {
 		audio: 2,
@@ -30,8 +404,6 @@ const skills = {
 			}
 			return get.type(evt.card) == "equip";
 		},
-		locked: false,
-		forced: true,
 		async content(event, trigger, player) {
 			trigger.set(event.name, true);
 			const targets = trigger.targets.sortBySeat();
@@ -146,7 +518,7 @@ const skills = {
 			const { cards, targets } = event;
 			await game.asyncDraw(targets.sortBySeat(), cards.length);
 			player.addTempSkill(event.name + "_effect", { player: "phaseBegin" });
-			player.setStorage(event.name + "_effect", targets, true);
+			player.markAuto(event.name + "_effect", targets);
 		},
 		ai: {
 			order: 13,
@@ -202,7 +574,7 @@ const skills = {
 						await player.discard({ cards: result.cards });
 						player.logSkill(event.name, targets);
 						await game.asyncDraw(targets, result.cards.length);
-						player.setStorage(event.name, targets, true);
+						player.markAuto(event.name, targets);
 					}
 				},
 			},
@@ -525,7 +897,7 @@ const skills = {
 			}
 			const result = await player
 				.chooseBool({
-					prompt: "绝殉：是否对自己造成一点火焰伤害？",
+					prompt: "绝殉：是否对自己造成1点火焰伤害？",
 					ai() {
 						const player = get.player();
 						return player.hp > 2 && game.hasPlayer(current => current.isLinked() && get.attitude(player, current) < 0) && player.isLinked();
@@ -718,9 +1090,7 @@ const skills = {
 	dcsbjianwei: {
 		audio: 2,
 		forced: true,
-		trigger: {
-			global: "gameDrawBegin",
-		},
+		trigger: { global: "gameDrawBegin" },
 		async content(event, trigger, player) {
 			const me = player;
 			const numx = trigger.num;
@@ -734,9 +1104,7 @@ const skills = {
 		subSkill: {
 			draw: {
 				forced: true,
-				trigger: {
-					player: "phaseDrawBegin2",
-				},
+				trigger: { player: "phaseDrawBegin2" },
 				filter(event, player) {
 					return player.countCards("h") < 2;
 				},
@@ -748,29 +1116,27 @@ const skills = {
 	},
 	dcsbjuzhan: {
 		audio: 2,
-		usable: 1,
 		trigger: {
 			player: "useCardToPlayered",
 			global: "useCardAfter",
 		},
+		usable: 1,
 		filter(event, player, name) {
 			const card = event.card;
 			if (get.name(card) !== "sha" && get.type(card) !== "trick") {
 				return false;
 			}
 			if (name === "useCardToPlayered") {
-				return event.isFirstTarget && player.countCards("h") >= player.hp && player.countDiscardableCards(player, "h");
+				return event.isFirstTarget && player.countCards("h") >= player.getHp() && player.hasDiscardableCards(player, "h");
 			} else {
 				if (!event.targets?.includes(player) || event.player === player) {
 					return false;
 				}
-				return (
-					player.countCards("h") <= player.hp &&
-					player.countCards("h", card0 => {
-						return player.canUse(get.autoViewAs({ name: card.name, nature: card.nature }, [card0]), event.player, false, false);
-					})
-				);
+				return player.countCards("h") <= player.getHp() && player.hasCards("h");
 			}
+		},
+		logTarget(event, player, name) {
+			return name == "useCardAfter" ? event.player : player;
 		},
 		async cost(event, trigger, player) {
 			if (event.triggername === "useCardToPlayered") {
@@ -805,7 +1171,13 @@ const skills = {
 						position: "h",
 						filterCard(card, player) {
 							const trigger = get.event().triggerx;
-							return player.canUse(get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]), trigger.player, false, false);
+							const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards: [card] }, [card]);
+							const info = get.info(cardx);
+							if (info.multicheck && !info.multicheck(cardx, player)) return false;
+							if (!lib.filter.cardEnabled(cardx, player)) return false;
+							const mod2 = game.checkMod(card, player, "unchanged", "cardEnabled2", player);
+							if (mod2 !== "unchanged" && !mod2) return false;
+							return lib.filter.targetEnabled2(cardx, player, trigger.player);
 						},
 						ai: card => {
 							const player = get.player();
@@ -819,17 +1191,18 @@ const skills = {
 			}
 		},
 		async content(event, trigger, player) {
-			const { cards } = event;
+			const {
+				cards,
+				targets: [target],
+			} = event;
 			if (event.triggername === "useCardToPlayered") {
 				await player.discard(cards);
 				trigger.getParent().effectCount++;
 				game.log(`${get.translation(player)}令${get.translation(trigger.card)}额外结算一次`);
 			} else {
-				const cardx = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards }, cards);
-				if (!player.canUse(cardx, trigger.player, false, false)) {
-					return;
-				}
-				await player.useCard(cardx, cards, trigger.player, false);
+				const card = get.autoViewAs({ name: trigger.card.name, nature: trigger.card.nature, cards }, cards);
+				if (!lib.filter.targetEnabled2(card, player, target)) return;
+				await player.useCard({ card, cards, targets: [target], addCount: false });
 			}
 		},
 	},
@@ -934,7 +1307,7 @@ const skills = {
 		trigger: { player: "damageEnd" },
 		prompt2: "摸三张牌并弃置其中的【杀】",
 		async content(event, trigger, player) {
-			const { cards } = await player.draw(3).forResult();
+			const { cards = [] } = await player.draw(3).forResult();
 			const sha = cards.filter(card => get.name(card, player) === "sha");
 			if (sha.length) {
 				player.discard(sha);
@@ -956,7 +1329,7 @@ const skills = {
 							selectCard: 1,
 							logSkill: "dcsbzaoji",
 							target: trigger.player,
-							filterCard(card) {
+							filterCard(card, player) {
 								return get.name(card, player) === "sha";
 							},
 							ai(card) {
@@ -5263,12 +5636,12 @@ const skills = {
 				charlotte: true,
 				mod: {
 					cardname(card, player) {
-						if (card.hasGaintag("eternal_dcsbshedao_global")) {
+						if (get.itemtype(card) === "card" && card.hasGaintag("eternal_dcsbshedao_global")) {
 							return "sha";
 						}
 					},
 					cardnature(card, player) {
-						if (card.hasGaintag("eternal_dcsbshedao_global")) {
+						if (get.itemtype(card) === "card" && card.hasGaintag("eternal_dcsbshedao_global")) {
 							return "thunder";
 						}
 					},
@@ -6236,6 +6609,7 @@ const skills = {
 			}
 			await player.recoverTo(1);
 			player.addTempSkill([`${event.name}_effect`, `${event.name}_clear1`], { player: "dieAfter" });
+			player.setStorage(`${event.name}_clear1`, trigger.getParent("phase", true));
 			player.removeSkill(`${event.name}_clear2`);
 			const toAdd = [];
 			game.checkAllGlobalHistory("everything", evt => {
@@ -6293,14 +6667,17 @@ const skills = {
 			},
 			clear1: {
 				charlotte: true,
+				onremove: true,
 				trigger: {
 					player: "phaseBegin",
 				},
 				silent: true,
+				filter(event, player) {
+					return event !== player.storage.dcmingding_clear1;
+				},
 				async content(event, trigger, player) {
 					player.removeSkill(event.name);
-					player.addTempSkill("dcmingding_die", { player: "dieAfter" });
-					player.addSkill("dcmingding_clear2");
+					player.addTempSkill(["dcmingding_die", "dcmingding_clear2"], { player: "dieAfter" });
 				},
 			},
 			clear2: {
@@ -11721,6 +12098,7 @@ const skills = {
 		group: ["dcsbyinmou_change"],
 		subSkill: {
 			effect: {
+				charlotte: true,
 				trigger: {
 					player: "loseAfter",
 					global: ["gainAfter", "loseAsyncAfter", "addJudgeAfter", "equipAfter", "addToExpansionAfter"],
@@ -15855,7 +16233,7 @@ const skills = {
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseTarget(get.prompt2(event.skill), (card, player, target) => {
-					return target.countDiscardableCards(player, "he");
+					return target.hasCards("he");
 				})
 				.set("ai", target => {
 					const trigger = get.event().getTrigger();
@@ -15876,7 +16254,7 @@ const skills = {
 				} else if (["basic", "trick"].includes(get.type(trigger.card))) {
 					const resultx = await player
 						.chooseBool({
-							prompt: `是否令你下次〖酖毒〗使用牌可以视为使用${get.translation(trigger.card)}`,
+							prompt: `清冷：是否令你下次〖酖毒〗使用牌可以视为使用${get.translation(trigger.card)}`,
 							choice: player.hasValueTarget(trigger.card, false, false),
 						})
 						.forResult();
@@ -15891,13 +16269,14 @@ const skills = {
 		audio: 2,
 		trigger: { player: "phaseUseEnd" },
 		filter(event, player) {
-			return player.countCards("he", card => ["basic", "trick"].includes(get.type(card, player)));
+			return player.hasCards("he", card => ["basic", "trick"].includes(get.type(card, player)));
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
 				.chooseCard(get.prompt2(event.skill), [1, 5], (card, player) => {
 					return ["basic", "trick"].includes(get.type(card, player));
 				})
+				.set("allowChooseAll", true)
 				.set("ai", card => {
 					return get.player().hasValueTarget(card, false, false);
 				})
@@ -24761,7 +25140,7 @@ const skills = {
 		enable: "phaseUse",
 		usable: 1,
 		filter(event, player) {
-			return player.countCards("he") > 0 && game.hasPlayer(current => lib.skill.dcshangyi.filterTarget(null, player, current));
+			return game.hasPlayer(current => lib.skill.dcshangyi.filterTarget(null, player, current));
 		},
 		filterTarget(card, player, target) {
 			return target !== player;
@@ -35066,26 +35445,23 @@ const skills = {
 		},
 		subSkill: {
 			help: {
+				audio: "dcctjiuxian",
 				trigger: { global: "damageSource" },
 				filter(event, player) {
 					return event.card && event.card.storage && event.card.storage.dcctjiuxian && event.player.isIn() && event.getParent(2).targets.includes(event.player) && game.hasPlayer(current => current !== player && event.player.inRange(current) && current.isDamaged());
 				},
-				direct: true,
-				forced: true,
 				charlotte: true,
-				async content(event, trigger, player) {
-					const result = await player
+				async cost(event, trigger, player) {
+					event.result = await player
 						.chooseTarget({
 							prompt: "救陷：是否令其攻击范围内的一名其他角色回复1点体力？",
 							filterTarget: (card, player, target) => player !== target && target.isDamaged() && trigger.player.inRange(target),
-							ai: target => get.recoverEffect(target, player, player),
+							ai: target => get.recoverEffect(target, get.player(), get.player()),
 						})
 						.forResult();
-					if (!result.bool) {
-						return;
-					}
-					const target = result.targets[0];
-					player.logSkill("dcctjiuxian_help", target);
+				},
+				async content(event, trigger, player) {
+					const target = event.targets[0];
 					await target.recover({ source: player });
 				},
 			},
@@ -44912,9 +45288,12 @@ const skills = {
 						return;
 					}
 					player.popup("杯具");
+					const choose = event.getParent();
 					delete event.result;
-					if (!event.getParent().lvli_damage) {
-						event.getParent().goto(0);
+					if (choose.lvli_damage) {
+						choose.result = { bool: false };
+					} else {
+						choose.result.cancel = true;
 					}
 					game.broadcastAll(
 						str => {

@@ -71,7 +71,13 @@ export class Client {
 	 * @type {boolean | undefined}
 	 */
 	inited;
+	/** @type {number | undefined} */
+	initTimeout;
 	close() {
+		if (this.closed) {
+			return this;
+		}
+		clearTimeout(this.initTimeout);
 		lib.node.clients.remove(this);
 		lib.node.observing.remove(this);
 		if (ui.removeObserve && !lib.node.observing.length) {
@@ -84,6 +90,7 @@ export class Client {
 				if (game.connectPlayers[i].playerid == this.id) {
 					game.connectPlayers[i].uninitOL();
 					delete game.connectPlayers[i].playerid;
+					delete game.connectPlayers[i].ws;
 				}
 			}
 			if (game.onlinezhu == this.id) {

@@ -230,8 +230,8 @@ const translates = {
 	tuxing_info: "锁定技，当你废除一个装备栏时，你加1点体力上限并回复1点体力。然后若你所有的装备栏均已被废除，则你减4点体力上限，且本局游戏内造成的伤害+1。",
 	re_hejin: "新杀何进",
 	re_hejin_prefix: "新杀",
-	xin_baosanniang: "新杀鲍三娘",
-	xin_baosanniang_prefix: "新杀",
+	xin_baosanniang: "新杀牢鲍三娘",
+	xin_baosanniang_prefix: "新杀|牢",
 	decadexushen: "许身",
 	decadexushen2: "许身",
 	decadexushen_info: `限定技，当你进入濒死状态后，你可以回复1点体力并获得技能${get.poptip("decadezhennan")}，然后如果你脱离濒死状态且${get.poptip({

@@ -154,9 +154,21 @@ export default {
 				player,
 				color
 			);
-			game.broadcastAll(function (mode) {
+			game.broadcastAll(initAozhan, mode);
+			if (_status.connectMode) {
+				_status.postReconnect.gzAozhan = [initAozhan, mode];
+			}
+			if (mode == "jiubian") {
+				lib.skill._aozhan_event_round.initEvents();
+			}
+
+			function initAozhan(mode) {
 				_status._aozhan = true;
 				_status._aozhanMode = mode;
+				game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
+				if (ui.aozhanInfo) {
+					return;
+				}
 				ui.aozhan = ui.create.div(".touchinfo.left", ui.window);
 				ui.aozhan.innerHTML = mode == "jiubian" ? "九变鏖战" : "鏖战模式";
 				if (mode == "jiubian") {
@@ -203,10 +215,6 @@ export default {
 						}
 					`);
 				}
-			}, mode);
-			game.addGlobalSkill(mode == "jiubian" ? "aozhan_jiubian" : "aozhan");
-			if (mode == "jiubian") {
-				lib.skill._aozhan_event_round.initEvents();
 			}
 		},
 	},

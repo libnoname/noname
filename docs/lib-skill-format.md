@@ -493,5 +493,7 @@ skillName: {
 - `content` 推荐使用 `async content(event, trigger, player)` 写法。
 - `subSkill` 会被展开到顶层 `lib.skill`，命名规则是 `主技能名_子技能名`。
 - `viewAs` 若是字符串，初始化时会被规范成 `{ name: 字符串 }`。
+- 需要指定手牌顺序时，向 `player.sortHandcard(cards)` 传入按最终顺序排列的手牌数组，无需反转。联机技能使用 `player.sortHandcardOL(cards)`，由主机同步牌序。
+- `ai: { noSortCard: true }` 禁止手动整理手牌。技能本身需要强制调整牌序时，在主机调用 `player.sortHandcardOL(cards, true)`。
 - `limited: true` 会自动补充部分限定技默认字段，如 `mark`、`intro`、`skillAnimation`、`init`。
 - `ai` 字段非常影响电脑行为；规则正确但 AI 缺失时，电脑可能不会合理发动。

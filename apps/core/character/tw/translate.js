@@ -1,6 +1,18 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	tw_yj_dongzhuo: "TW☆董卓",
+	tw_yj_dongzhuo_prefix: "TW|☆",
+	twxiongjin: "雄进",
+	twxiongjin_info: "每轮每项各限一次。①出牌阶段开始时，你可以摸X张牌，然后本回合的弃牌阶段开始时，你弃置所有非基本牌。②其他角色的出牌阶段开始时，你可以令其摸X张牌，然后本回合的弃牌阶段开始时，其弃置所有基本牌（X为你已损失的体力值，至少为1，至多为4）。",
+	twzhenbian: "镇边",
+	twzhenbian_info: "锁定技。①你的手牌上限等于体力上限。②有牌非因使用进入弃牌堆后，你记录这些牌的花色，然后若你因此记录了至少四种花色且你的体力上限小于8，则你清除记录，增加1点体力上限并摸一张牌。",
+	tw_pot_sunchen: "TW势孙綝",
+	tw_pot_sunchen_prefix: "TW|势",
+	twnigu: "逆固",
+	twnigu_info: "出牌阶段限一次，你可以弃置任意张花色不同的牌，令攻击范围内的角色同时选择是否交给你一张牌。",
+	twlulian: "戮连",
+	twlulian_info: `锁定技，你使用手牌结算后，若你没有此类别的手牌，且有目标角色：体力值小于等于你，横置此牌所有目标；装备区牌数小于等于你，你摸一张牌。${get.poptip("rule_chengshi")}：你对一名角色造成1点火焰伤害。`,
 	tw_jushou: "TW界沮授",
 	tw_jushou_prefix: "TW|界",
 	twjianying: "渐营",
@@ -1047,7 +1059,7 @@ const translates = {
 	tw_sxrm_huatuo: "TW疑华佗",
 	tw_sxrm_huatuo_prefix: "TW|疑",
 	twmiehai: "灭害",
-	twmiehai_info: "每回合限三次，你可以将两张牌当作无距离次数限制的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌的角色各回复1点体力，你可以令其中任意名角色摸两张牌。",
+	twmiehai_info: "每回合限三次，你可以将两张牌当作无距离次数限制且不计入次数的刺【杀】使用。此【杀】结算完成后，此过程中正面失去♠牌的角色各回复1点体力，你可以令其中任意名角色摸两张牌。",
 	tw_sxrm_liubei: "TW疑刘备",
 	tw_sxrm_liubei_prefix: "TW|疑",
 	twchengbian: "乘变",

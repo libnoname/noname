@@ -680,6 +680,8 @@ gameStart
 
 - `lib.config.mode === "connect"` 会设置 `_status.connectMode`
 - 模式 start 中可能调用 `game.waitForPlayer`
+- 等待期间，主机通过 `game.hasLoadingPlayer()` 判断是否有已占座但尚未发送 `inited` 的客机。占座、就绪或离房时，`game.updateWaiting()` 会刷新主机座位并向已就绪客机同步状态。座位数组的第 4 项保留房主标记 `"zhu"`，第 5 项为 `"loading"` 时表示加载中，缺省时视为已就绪。
+- 联机等待时，`player.setConnectLoading(true)` 将座位内容设为半透明并显示「加载中…」，保留座位点击操作。`player.setConnectLoading(false)` 或 `player.uninitOL()` 会清除提示并恢复样式。
 - `randomMapOL()` 负责客户端座位映射
 - 玩家选择事件可能通过 `event.send()` 发给客户端
 - `_status.connectMode` 下部分错误处理、触发、同步逻辑不同

@@ -627,11 +627,16 @@ export default {
 	gz_jiubian_yuejian: {
 		audio: "yuejian",
 		forced: true,
-		mod: {
-			maxHandcard(player, num) {
-				if (game.hasPlayer(current => current.hasSkill("gz_jiubian_yuejian") && current.isFriendOf(player))) {
-					return num + player.getDamagedHp();
-				}
+		global: "gz_jiubian_yuejian_global",
+		subSkill: {
+			global: {
+				mod: {
+					maxHandcard(player, num) {
+						if (game.hasPlayer(current => current.hasSkill("gz_jiubian_yuejian") && current.isFriendOf(player))) {
+							return num + player.getDamagedHp();
+						}
+					},
+				},
 			},
 		},
 	},

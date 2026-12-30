@@ -1,6 +1,198 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const cards = {
+	//魔曹植的“酒”
+	mbchouli: {
+		audio(card, sex) {
+			const player = get.player();
+			if (_status.mbyousijing?.includes(player)) {
+				return ["mbchouli3", "mbchouli4"].randomGet();
+			}
+			return ["mbchouli1", "mbchouli2"].randomGet();
+		},
+		fullskin: true,
+		derivation: "mb_dm_caozhi",
+		global: ["mbchouli"],
+		type: "basic",
+		toself: true,
+		enable(event, player) {
+			return true;
+		},
+		lianheng: true,
+		logv: false,
+		savable(card, player, dying) {
+			return dying === player || player.hasSkillTag("jiuOther", null, dying, true);
+		},
+		usable: 1,
+		selectTarget: -1,
+		modTarget: true,
+		filterTarget(card, player, target) {
+			return target === player;
+		},
+		async content(event, trigger, player) {
+			const target = event.target;
+			const targets = event.targets;
+			const cards = event.cards;
+			let card = event.card;
+			if (typeof event.baseDamage !== "number") {
+				event.baseDamage = 1;
+			}
+			if (target.isDying() || event.getParent(2).type === "dying") {
+				target.recover();
+
+				const useEvent = event.getParent();
+				const stat = player.getStat().card;
+				// 引擎实际记入 stat.card 的牌名：使用愁醴时是 mbchouli，使用酒时是 jiu
+				const usedName = useEvent?.card?.name;
+
+				if (useEvent?.name === "useCard" && useEvent.addCount !== false && !useEvent._jiuCountRefunded && usedName && stat[usedName] > 0) {
+					stat[usedName]--;
+					useEvent._jiuCountRefunded = true;
+				}
+			} else {
+				game.addVideo("jiuNode", target, true);
+				if (cards && cards.length) {
+					card = cards[0];
+				}
+				if (!target.storage.jiu) {
+					target.storage.jiu = 0;
+				}
+				target.storage.jiu += event.baseDamage;
+				game.broadcastAll(
+					(target, card, gain2) => {
+						target.addSkill("jiu");
+						if (!target.node.jiu && lib.config.jiu_effect) {
+							target.node.jiu = ui.create.div(".playerjiu", target.node.avatar);
+							target.node.jiu2 = ui.create.div(".playerjiu", target.node.avatar2);
+						}
+						if (gain2 && card.clone && (card.clone.parentNode === target.parentNode || card.clone.parentNode === ui.arena)) {
+							card.clone.moveDelete(target);
+						}
+					},
+					target,
+					card,
+					target === targets[0] && cards.length === 1
+				);
+				if (target === targets[0] && cards.length === 1) {
+					if (card.clone && (card.clone.parentNode === target.parentNode || card.clone.parentNode === ui.arena)) {
+						game.addVideo("gain2", target, get.cardsInfo([card]));
+					}
+				}
+			}
+		},
+		ai: {
+			basic: {
+				useful: (card, i) => {
+					if (_status.event.player.hp > 1) {
+						if (i === 0) {
+							return 4;
+						}
+						return 1;
+					}
+					if (i === 0) {
+						return 7.3;
+					}
+					return 3;
+				},
+				value: (card, player, i) => {
+					if (player.hp > 1) {
+						if (i === 0) {
+							return 5;
+						}
+						return 1;
+					}
+					if (i === 0) {
+						return 7.3;
+					}
+					return 3;
+				},
+			},
+			order(item, player) {
+				if (_status.event.dying) {
+					return 9;
+				}
+				const sha = get.order({ name: "sha" });
+				if (sha <= 0) {
+					return 0;
+				}
+				let usable = player.getCardUsable("sha");
+				if (usable < 2 && player.hasCard(i => get.name(i, player) === "zhuge", "hs")) {
+					usable = Infinity;
+				}
+				const shas = Math.min(usable, player.mayHaveSha(player, "use", item, "count"));
+				if (shas !== 1 || (lib.config.mode === "stone" && !player.isMin() && player.getActCount() + 1 >= player.actcount)) {
+					return 0;
+				}
+				return sha + 0.2;
+			},
+			result: {
+				target: (player, target, card) => {
+					if (target && target.isDying()) {
+						return 2;
+					}
+					if (!target || target._jiu_temp || !target.isPhaseUsing()) {
+						return 0;
+					}
+					let effs = { order: 0 };
+					let temp;
+					target.getCards("hs", i => {
+						if (get.name(i) !== "sha" || ui.selected.cards.includes(i)) {
+							return false;
+						}
+						temp = get.order(i, target);
+						if (temp < effs.order) {
+							return false;
+						}
+						if (temp > effs.order) {
+							effs = { order: temp };
+						}
+						effs[i.cardid] = {
+							card: i,
+							target: null,
+							eff: 0,
+						};
+					});
+					delete effs.order;
+					for (const i in effs) {
+						if (!lib.filter.filterCard(effs[i].card, target)) {
+							continue;
+						}
+						game.filterPlayer(current => {
+							if (get.attitude(target, current) >= 0 || !target.canUse(effs[i].card, current, null, true) || current.hasSkillTag("filterDamage", null, { player: target, card: effs[i].card, jiu: true })) {
+								return false;
+							}
+							temp = get.effect(current, effs[i].card, target, player);
+							if (temp <= effs[i].eff) {
+								return false;
+							}
+							effs[i].target = current;
+							effs[i].eff = temp;
+							return false;
+						});
+						if (!effs[i].target) {
+							continue;
+						}
+						if (
+							target.hasSkillTag("directHit_ai", true, { target: effs[i].target, card: i }, true) ||
+							//(Math.min(target.getCardUsable("sha"), target.mayHaveSha(player, "use", item, "count")) === 1 && (
+							target.needsToDiscard() > Math.max(0, 3 - target.hp) ||
+							!effs[i].target.mayHaveShan(player, "use")
+							//))
+						) {
+							delete target._jiu_temp;
+							return 1;
+						}
+					}
+					delete target._jiu_temp;
+					return 0;
+				},
+			},
+			tag: {
+				save: 1,
+				recover: 0.1,
+			},
+		},
+	},
 	//神肘不疑的五灵卡牌
 	//何意味，不是手刹神华佗吗
 	wuqinxi_hu: {

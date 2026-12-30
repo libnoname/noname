@@ -45,7 +45,7 @@ const skills = {
 				targets.length > 1
 					? player
 							.chooseTarget({
-								prompt: `附敌：对${get.translation(targets)}中的一名角色造成一点伤害`,
+								prompt: `附敌：对${get.translation(targets)}中的一名角色造成1点伤害`,
 								filterTarget(card, player, target) {
 									return get.event().targets.includes(target);
 								},

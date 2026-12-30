@@ -2936,7 +2936,7 @@ const skills = {
 			},
 		},
 		trigger: {
-			player: "useCard",
+			player: "useCardToPlayered",
 			target: "useCardToTargeted",
 		},
 		filter(event, player) {
@@ -3340,7 +3340,8 @@ const skills = {
 				await game.delay();
 			}
 			let result,
-				gains = [];
+				gains = [],
+				link;
 			if (list.length) {
 				result = await player
 					.chooseButtonTarget({
@@ -3443,17 +3444,17 @@ const skills = {
 				if (!result?.links?.length) {
 					return;
 				}
-				const [link] = result.links;
+				[link] = result.links;
 				if (link == 0) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项一");
 					gains = list.flatMap(([cards, target]) => {
-						return cards.filter(card => lib.filter.canBeGained(card, target, player));
+						return cards.filter(card => lib.filter.canBeGained(card, player, target));
 					});
 				} else if (link == 1 && result?.targets?.length) {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => !list.flatMap(i => i[0]).includes(card) && lib.filter.canBeGained(card, player, target));
 				}
 			} else if (game.hasPlayer(target => target != player)) {
 				const targets = game.filterPlayer(target => target != player);
@@ -3471,11 +3472,22 @@ const skills = {
 					game.log(player, "选择了", "#g【枯心】", "的", "#y选项二");
 					const [target] = result.targets;
 					player.line(target);
-					gains = target.getCards("h", card => lib.filter.canBeGained(card, target, player));
+					gains = target.getCards("h", card => lib.filter.canBeGained(card, player, target));
 				}
 			}
 			if (gains.length) {
-				await player.gain(gains, "gain2");
+				if (link == 0) {
+					for (const [cards, target] of list) {
+						const cardsx = cards.filter(card => lib.filter.canBeGained(card, player, target));
+						if (cardsx.length) {
+							target.$give(cardsx, player);
+						}
+					}
+				} else {
+					const [target] = result.targets;
+					target.$giveAuto(gains, player);
+				}
+				await player.gain(gains);
 				await player.showCards(gains);
 			}
 			if (!gains.some(card => get.suit(card, false) === "heart")) {
@@ -3882,6 +3894,7 @@ const skills = {
 		},
 		prompt: "将两张牌当刺【杀】使用或打出",
 		async precontent(event, trigger, player) {
+			event.getParent().addCount = false;
 			player
 				.when("useCardAfter")
 				.filter(evt => evt.getParent() == event.getParent())

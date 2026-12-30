@@ -4162,6 +4162,9 @@ const skills = {
 		check(event, player) {
 			return get.attitude(player, event.player) <= 0 && get.damageEffect(event.player, event.source, player, event.nature) > 0;
 		},
+		prompt2(event, player) {
+			return `令${get.translation(event.source)}对${get.translation(event.player)}造成的伤害+1(当前伤害值：${event.num})`;
+		},
 		async content(event, trigger, player) {
 			trigger.num++;
 		},

@@ -407,9 +407,7 @@ export default {
 							return 5;
 						}
 					}
-					if (
-						player.countCards("h", card => get.color(card) === "black" && ["wuxie", "caochuan"].includes(card))
-					) {
+					if (player.countCards("h", card => get.color(card) === "black" && ["wuxie", "caochuan"].includes(card))) {
 						return 5;
 					}
 					return 2;
@@ -617,7 +615,7 @@ export default {
 						if (num === 0) {
 							return 0;
 						}
-						return 4 / num;
+						return (num > 4 ? -1 : 1) * (4 / num);
 					}
 					return 1;
 				},

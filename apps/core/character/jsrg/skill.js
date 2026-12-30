@@ -8610,7 +8610,7 @@ const skills = {
 					player.setStorage(skill, null, true);
 				},
 				intro: {
-					content: "你已表召$<br>其以外的角色对其使用牌无次数限制，这些角色使用的牌对你造成的伤害+1",
+					content: "你已表召$<br>其以外的角色对其使用牌无次数限制，表召角色使用的牌对你造成的伤害+1",
 				},
 				trigger: {
 					global: "useCard",

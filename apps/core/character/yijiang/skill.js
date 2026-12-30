@@ -7192,7 +7192,7 @@ const skills = {
 						return target !== get.event().source;
 					},
 					ai(target) {
-						const att = get.attitude(get.player(), target);
+						let att = get.attitude(get.player(), target);
 						const cards = target.getCards("h");
 						if (cards.length >= 2 && cards.some(card => card.name === "shan")) {
 							att /= 1.5;
@@ -15260,7 +15260,7 @@ const skills = {
 			const card = cards[0];
 			const target = targets[0];
 
-			switch (type) {
+			switch (get.type(card)) {
 				case "basic":
 				case "trick":
 					await player.give(card, target, "give");

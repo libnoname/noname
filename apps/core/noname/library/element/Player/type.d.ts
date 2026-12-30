@@ -11,6 +11,9 @@ import type { Card, VCard, Player, Button, Dialog, GameEvent } from "..";
  */
 export type BroadSelect = number | Select;
 
+/** 整理手牌时使用的比较函数，或按最终顺序排列的实体牌。 */
+export type HandcardSort = ((a: Card, b: Card) => number) | Card[];
+
 /**
  * 可传进`get.filter`作为卡牌过滤参数的对象
  */

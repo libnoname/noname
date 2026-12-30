@@ -3,19 +3,33 @@
 import { lib, game, ui, get, Get, ai, _status } from "noname";
 import { showYexingsContent, chooseCharacterContent, chooseCharacterOLContent } from "./content.js";
 
-// 模式补丁可能直接覆盖原型，提前保存基础翻译以避免递归调用自身。
-const baseTranslation = Get.prototype.translation;
-const baseNodeIntro = Get.prototype.nodeintro;
-const baseCardsetion = Get.prototype.cardsetion;
-
 export class GetGuozhan extends Get {
+	// 模式补丁可能直接覆盖原型，提前保存基础翻译以避免递归调用自身。
+	static #baseTranslation = Get.prototype.translation;
+	static #baseNodeIntro = Get.prototype.nodeintro;
+	static #baseCardsetion = Get.prototype.cardsetion;
+	static #baseZhu = Get.prototype.zhu;
+
+	/** 天禄只提供指定的君主技，不改变君主身份及胜负判定。 */
+	zhu(player, skill, group) {
+		const zhu = GetGuozhan.#baseZhu.call(this, player, skill, group);
+		if (typeof player === "string") {
+			skill = player;
+			player = null;
+		}
+		if (zhu || !skill) {
+			return zhu;
+		}
+		return game.findPlayer(current => current.hasSkill(skill) && lib.skill.tianlu_skill.isTianluZhu(current, skill, group || player?.identity));
+	}
+
 	cardsetion(player, sourceEvent) {
-		const result = baseCardsetion.call(this, player, sourceEvent);
+		const result = GetGuozhan.#baseCardsetion.call(this, player, sourceEvent);
 		return typeof result === "string" ? result.replace(/^.*?<br\s*\/?>\s*<span\b[^>]*>/is, () => (player || game.me).getName(true)) : result;
 	}
 
 	nodeintro(node, simple, evt, uiintro) {
-		const result = baseNodeIntro.call(this, node, simple, evt, uiintro);
+		const result = GetGuozhan.#baseNodeIntro.call(this, node, simple, evt, uiintro);
 		const player = node.linkplayer ? node.link : node;
 		if (!result || node._customintro || player._nointro || get.itemtype(player) !== "player" || !player.name) {
 			return result;
@@ -66,7 +80,7 @@ export class GetGuozhan extends Get {
 		if (str && typeof str === "object" && get.itemtype(str) === "player") {
 			return str.getName();
 		}
-		return baseTranslation.call(this, str, arg);
+		return GetGuozhan.#baseTranslation.call(this, str, arg);
 	}
 
 	/**
