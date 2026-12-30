@@ -686,15 +686,17 @@ const skills = {
 		ai: {
 			effect: {
 				target: (card, player, target) => {
-					if (player.hasSkillTag("jueqing", false, target)) {
-						return [1, -2];
+					if ((!get.tag(card, "damage") && card.name !== "damage") || player.hasSkillTag("jueqing", false, target) || get.attitude(target, player) > 0) {
+						return;
 					}
-					if (card.cards?.length > 0) {
-						return [1, -2];
+					const usedCards = get.autoViewAs(card).cards;
+					const handCount = player.countCards("h", current => !usedCards.includes(current));
+					const hp = player.getHp();
+					if (handCount === hp || hp <= 0) {
+						return;
 					}
-					if (get.tag(card, "damage") || card.name === "damage") {
-						return [1, 10];
-					}
+					const hpLoss = handCount < hp ? hp - handCount : hp;
+					return [1, 0, 1, -2 * hpLoss];
 				},
 			},
 		},
