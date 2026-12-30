@@ -83,7 +83,8 @@ async function main() {
 		// 获取需要单独复制的文件
 		const copies: Target[] = [];
 		for (const file of readdirSync(join(root, type)).sort()) {
-			if (getEntryName(file) in input) {
+			// 排除入口包体及 AGENTS.md 等 Markdown 文档，避免开发文档混入构建产物
+			if (getEntryName(file) in input || file.toLowerCase().endsWith(".md")) {
 				continue;
 			}
 
@@ -212,7 +213,7 @@ function getEntryName(file: string): string {
  */
 function collectIndividuals(type: IndividualType): IndividualContent[] {
 	return readdirSync(join(root, type), { withFileTypes: true })
-		.filter(entry => entry.isDirectory() || type !== "character")
+		.filter(entry => entry.isDirectory() || (type !== "character" && /\.(js|ts)$/.test(entry.name)))
 		.sort((a, b) => a.name.localeCompare(b.name))
 		.map(entry => {
 			const index = entry.isDirectory() ? getDirectoryEntry(type, entry.name) : `${type}/${entry.name}`;
