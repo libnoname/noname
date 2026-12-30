@@ -2394,6 +2394,16 @@ export default {
 						return 0.53 * max;
 					},
 				},
+				lebuRemovalWeight(player, target, card) {
+					if ((card.viewAs || card.name) !== "lebu" || target.isTurnedOver() || target.skipList.includes("phaseUse")) {
+						return 0;
+					}
+					const lebu = get.autoViewAs({ name: "lebu", cards: [card] }, [card]);
+					if (get.effect(target, lebu, target, player) >= 0) {
+						return 0;
+					}
+					return 1 + Math.min(1, target.needsToDiscard(3) / 4);
+				},
 				button: button => {
 					let player = _status.event.player,
 						target = _status.event.target;
@@ -2416,6 +2426,12 @@ export default {
 					}
 					if (att > 0) {
 						btv = -btv;
+					}
+					if (att > 0 && pos === "j") {
+						const weight = lib.card.shunshou.ai.lebuRemovalWeight(player, target, button.link);
+						if (weight) {
+							btv = Math.max(btv, 1 + weight / 2);
+						}
 					}
 					if (pos !== "e") {
 						if (pos === "h" && !player.hasSkillTag("viewHandcard", null, target, true)) {
@@ -2504,6 +2520,12 @@ export default {
 								})
 								? -1.5
 								: 1.5;
+						}
+						if (!get.is.single()) {
+							const weight = Math.max(0, ...js.map(card => lib.card.shunshou.ai.lebuRemovalWeight(player, target, card)));
+							if (weight) {
+								return 2 + weight / 2;
+							}
 						}
 						return es.some(card => {
 							return get.value(card, target) <= 0;
@@ -2784,6 +2806,12 @@ export default {
 					if (att > 0) {
 						val = -val;
 					}
+					if (att > 0 && pos === "j") {
+						const weight = lib.card.shunshou.ai.lebuRemovalWeight(player, target, button.link);
+						if (weight) {
+							val = Math.max(val, 1 + weight / 2);
+						}
+					}
 					if (pos !== "e") {
 						return val;
 					}
@@ -2822,6 +2850,12 @@ export default {
 							return 0;
 						}
 						if (att > 0) {
+							if (!get.is.single()) {
+								const weight = Math.max(0, ...js.map(card => lib.card.shunshou.ai.lebuRemovalWeight(player, target, card)));
+								if (weight) {
+									return 2.5 + weight;
+								}
+							}
 							if (
 								js.some(card => {
 									const cardj = card.viewAs ? { name: card.viewAs } : card;
