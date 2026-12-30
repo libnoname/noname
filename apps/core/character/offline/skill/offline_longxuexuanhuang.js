@@ -1066,21 +1066,47 @@ const skills = {
 				alllist.removeArray([current.name, current.name1, current.name2]);
 			});
 			const characters = alllist.filter(name => get.characterSurname(name).some(j => j[0] == "曹") && get.character(name, 1) == "wei").randomGets(num);
-			const skills = characters.flatMap(name => get.character(name).skills);
+			const list = characters.flatMap(name => get.character(name).skills.map(skill => [skill, name]));
+			const skills = list.map(([skill]) => skill);
 			if (!characters.length || !skills.length) {
 				player.popup("孩子你都禁了什么将");
 				return;
-			}
-			const list = [];
-			for (const skill of skills) {
-				list.push([skill, `<div class="popup text" style="width:calc(100% - 10px);display:inline-block"><div class="skill">【` + get.translation(skill) + "】</div><div>" + lib.translate[skill + "_info"] + "</div></div>"]);
 			}
 			num = Math.min(5, skills.length);
 			const result =
 				skills.length > num
 					? await player
 							.chooseButton({
-								createDialog: [`潜龙：获得其中任意${num}个技能`, [list, "textbutton"]],
+								createDialog: [
+									`潜龙：获得其中任意${num}个技能`,
+									[list, "skill"],
+									[
+										dialog => {
+											// 在实际创建对话框的客户端读取设置，联机时不依赖房主的配置。
+											const methods = [];
+											if (lib.config.touchscreen) {
+												if (lib.config.longpress_info) {
+													methods.push("长按");
+												}
+											} else {
+												if (lib.config.right_info) {
+													methods.push("右键");
+												}
+												if (lib.config.hover_all && !lib.device) {
+													methods.push("悬停");
+												}
+											}
+											if (methods.length) {
+												dialog.addText(`${methods.join("或")}查看技能说明`);
+											} else {
+												for (const skill of new Set(dialog.buttons.map(button => button.link))) {
+													dialog.addText(`【${get.translation(skill)}】${get.skillInfoTranslation(skill, null, false) || "暂无技能说明"}`, false);
+												}
+											}
+										},
+										"handle",
+									],
+								],
 								selectButton: num,
 								forced: true,
 								ai(button) {
