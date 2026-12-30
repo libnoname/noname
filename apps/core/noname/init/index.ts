@@ -913,7 +913,7 @@ async function loadCss() {
 	ui.css = {};
 	const stylesLoading = {
 		menu: lib.init.promises.css(lib.assetURL + "layout/default", "menu"),
-		newmenu: lib.init.promises.css(lib.assetURL + "layout/default", "newmenu"),
+		// newmenu: lib.init.promises.css(lib.assetURL + "layout/default", "newmenu"),
 		default: lib.init.promises.css(lib.assetURL + "layout/default", "layout"),
 		layout: lib.init.promises.css(lib.assetURL + "layout/" + game.layout, "layout", void 0, true),
 		theme: lib.init.promises.css(lib.assetURL + "theme/" + config.get("theme"), "style", void 0, true),
