@@ -15,7 +15,7 @@
 
 ## 环境与架构
 
-- 使用 pnpm >= 9。核心引擎支持 Node.js `^20.19.0 || >=22.12.0`，桌面端和移动端开发要求 Node.js >= 22.12.0。
+- 使用 pnpm >= 9，Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`。
 - 浏览器端兼容 Chromium >= 91 和 Safari >= 16.4；桌面端支持 Windows、Linux（x64）及 macOS（x64、arm64）；移动端支持 Android 和 iOS。
 - 游戏业务归属 `apps/core/`；`apps/electron/` 和 `apps/mobile/` 仅负责宿主容器与原生能力桥接。
 - 网络传输、文件系统抽象和动态编译等通用能力放在 `packages/`，禁止在业务模块中重复实现。

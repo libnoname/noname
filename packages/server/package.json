@@ -13,7 +13,7 @@
         "dist"
     ],
     "scripts": {
-        "build": "tsup",
+        "build": "tsdown",
         "dev": "tsx src/cli.ts",
         "lint": "pnpm eslint src/**"
     },
@@ -21,8 +21,8 @@
         "ws": "^8.19.0"
     },
     "devDependencies": {
-        "@types/ws": "^8.18.1",
-        "tsup": "^8.5.1",
-        "typescript": "^5.9.3"
+        "@types/ws": "^8.18.2",
+        "tsdown": "^0.23.13",
+        "typescript": "^6.0.3"
     }
 }
