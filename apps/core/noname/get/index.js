@@ -7,7 +7,6 @@ import { Audio } from "./audio.ts";
 import { GeneratorFunction, AsyncFunction, AsyncGeneratorFunction, userAgentLowerCase } from "@/util/index.js";
 import { security, CodeSnippet, ErrorManager } from "@/util/sandbox.js";
 
-import JSZip from "jszip";
 import { HTMLPoptipElement } from "@/library/poptip.js";
 import { CacheContext } from "@/library/cache/cacheContext.js";
 
@@ -1480,10 +1479,11 @@ export class Get {
 		return arr.sortBySeat(target);
 	}
 	/**
-	 * @param { (zip: JSZip) => any } callback
+	 * 按需加载 JSZip，异步调用回调。
+	 * @param { (zip: import("jszip")) => any } callback
 	 */
 	zip(callback) {
-		callback(new JSZip());
+		this.promises.zip().then(callback);
 	}
 	delayx(num, max) {
 		if (typeof num != "number") {
