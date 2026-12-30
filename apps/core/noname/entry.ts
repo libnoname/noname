@@ -28,8 +28,8 @@ import "vue/dist/vue.esm-browser.js";
 				}
 			}
 		});
-		await preload({ lib, game, get, _status, ui, ai });
-		lib.buildInfo = await loadBuildInfo(url => lib.init.promises.json(url));
+		const [buildInfo] = await Promise.all([loadBuildInfo(url => lib.init.promises.json(url)), preload({ lib, game, get, _status, ui, ai })]);
+		lib.buildInfo = buildInfo;
 
 		// GPL确认
 		if (!localStorage.getItem("gplv3_noname_alerted")) {

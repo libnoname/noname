@@ -111,10 +111,9 @@ export async function boot() {
 	}
 	game.layout = layout;
 
-	await loadCss();
+	await Promise.all([loadCss(), lib.init.promises.js("game", "package"), lib.init.promises.js("game", "update")]);
 	initSheet();
 
-	await lib.init.promises.js("game", "package");
 	const pack = window.noname_package;
 	delete window.noname_package;
 	for (const name in pack.character) {
@@ -226,7 +225,6 @@ export async function boot() {
 	}
 
 	// 无名杀更新日志
-	await lib.init.promises.js("game", "update");
 	if (window.noname_update) {
 		lib.version = window.noname_update.version;
 		// 更全面的更新内容
@@ -656,6 +654,7 @@ async function getExtensionList() {
 		const unimportedExtensions = extFolders.filter(folder => !extensions.includes(folder) && !config.get("all").plays.includes(folder));
 		const misnamedExtensions: [dir: string, ext: string][] = [];
 
+		let extensionsChanged = false;
 		const promises = unimportedExtensions.map(async ext => {
 			const path = new URL(`./${ext}/`, extensionPath);
 			const file = new URL("./extension.js", path);
@@ -669,6 +668,7 @@ async function getExtensionList() {
 					return;
 				}
 				extensions.push(ext);
+				extensionsChanged = true;
 				toLoad.push(ext);
 				if (!config.has(`extension_${ext}_enable`)) {
 					await game.promises.saveConfig(`extension_${ext}_enable`, false);
@@ -677,7 +677,9 @@ async function getExtensionList() {
 		});
 		await Promise.allSettled(promises);
 
-		await game.promises.saveConfig("extensions", extensions);
+		if (extensionsChanged) {
+			await game.promises.saveConfig("extensions", extensions);
+		}
 
 		if (misnamedExtensions.length) {
 			const lines = misnamedExtensions.map(([folder, name]) => `${folder} → ${name}${extFolders.includes(name) ? "（已存在同名文件夹）" : ""}`);
