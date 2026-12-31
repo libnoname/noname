@@ -2,7 +2,9 @@
 
 ## 模块边界
 
-- 武将包位于 [character/](character/AGENTS.md)，卡牌属性及使用结算放在 `card/`，模式初始化、胜利条件和专属规则放在 `mode/`。禁止在引擎层硬编码具体业务。
+- 武将包位于 [character/](character/AGENTS.md)，卡牌属性及使用结算位于 [card/](card/AGENTS.md)，模式初始化、胜利条件和专属规则位于 [mode/](mode/AGENTS.md)。禁止在引擎层硬编码具体业务。
+- `card/`、`character/`、`mode/` 与本体 `noname/` 相互独立：前三者只能通过 `"noname"` 入口访问本体（如 `import { lib, game, ui, get, ai, _status } from "noname"`），禁止通过相对路径或子路径导入 `noname/` 内部模块；`card/`、`character/`、`mode/` 之间禁止互相直接导入或访问；`noname/` 禁止直接导入或访问这三个目录。
+- 既有代码中的跨模块引用属于待清理的存量问题，修改时禁止新增或效仿同类依赖，也不要在无关任务中顺手重构。
 - `noname/` 下：`game/` 负责事件调度，`get/` 负责只读查询，`ui/` 负责界面交互，`ai/` 负责决策评估，`library/` 负责基础对象与数据注册。
 - 内置扩展位于 `extension/`，须通过公开 API 接入，禁止直接修改引擎私有状态。
 
