@@ -9,7 +9,9 @@
 | 目标目录 | 必读规范 |
 | --- | --- |
 | `apps/core/` | [游戏核心](apps/core/AGENTS.md) |
+| `apps/core/card/` | [卡牌包](apps/core/card/AGENTS.md) |
 | `apps/core/character/` | [武将包](apps/core/character/AGENTS.md) |
+| `apps/core/mode/` | [模式](apps/core/mode/AGENTS.md) |
 | `packages/fs/` | [本地文件服务](packages/fs/AGENTS.md) |
 | `packages/server/` | [联机服务](packages/server/AGENTS.md) |
 
