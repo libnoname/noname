@@ -2,7 +2,7 @@ import { lib, game, get, _status, ui, ai } from "noname";
 import { boot } from "@/init/index.js";
 import { userAgentLowerCase, device } from "@/util/index.js";
 import { loadBuildInfo } from "@/util/meta.js";
-import "core-js-bundle";
+import "core-js-bundle/minified.js";
 // 保证打包时存在(importmap)
 import "vue/dist/vue.esm-browser.js";
 
@@ -28,8 +28,8 @@ import "vue/dist/vue.esm-browser.js";
 				}
 			}
 		});
-		await preload({ lib, game, get, _status, ui, ai });
-		lib.buildInfo = await loadBuildInfo(url => lib.init.promises.json(url));
+		const [buildInfo] = await Promise.all([loadBuildInfo(url => lib.init.promises.json(url)), preload({ lib, game, get, _status, ui, ai })]);
+		lib.buildInfo = buildInfo;
 
 		// GPL确认
 		if (!localStorage.getItem("gplv3_noname_alerted")) {

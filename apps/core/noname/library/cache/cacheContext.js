@@ -1,5 +1,5 @@
 // import { game, get, lib } from "noname";
-import { MD5 } from "crypto-js";
+import MD5 from "crypto-js/md5";
 
 let cacheEnvironment = false;
 let cacheContext = undefined;

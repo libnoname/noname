@@ -1,6 +1,5 @@
-import StackFrame from "stackframe";
-import ErrorStackParser from "error-stack-parser";
-import StackTraceGPS from "stacktrace-gps";
+import type StackFrame from "stackframe";
+import type StackTraceGPS from "stacktrace-gps";
 import { ErrorManager } from "@/util/sandbox.js";
 
 function getStatusInfo({ lib, get, _status }) {
@@ -82,6 +81,7 @@ function normalizeError(reason: unknown): Error {
  */
 async function fromError(error: Error, opts?: StackTraceGPS.Options): Promise<{ origin: StackFrame; source?: StackFrame }[]> {
 	try {
+		const [{ default: ErrorStackParser }, { default: StackTraceGPS }] = await Promise.all([import("error-stack-parser"), import("stacktrace-gps")]);
 		const gps = new StackTraceGPS(opts);
 		const stackframes = ErrorStackParser.parse(error);
 		return Promise.all(
@@ -94,7 +94,8 @@ async function fromError(error: Error, opts?: StackTraceGPS.Options): Promise<{ 
 				}
 			})
 		);
-	} catch (e) {
+	} catch {
+		const { default: StackFrame } = await import("stackframe");
 		return [{ origin: new StackFrame({}) }];
 	}
 }
@@ -107,7 +108,12 @@ export function setOnError({ lib, game, get, _status }) {
 
 	window.onerror = async (_msg: string | Event, _src?: string, _line?: number, _column?: number, err?: Error) => {
 		if (!err) return;
-		const stackframes = await fromError(err);
+		const stackframes = await fromError(err).catch(() => {
+			const message = err.stack || err.message;
+			alert(message);
+			game.print(message);
+		});
+		if (!stackframes) return;
 		const frame = stackframes[0].source || stackframes[0].origin;
 		const msg = err.message;
 		const src = frame.fileName;

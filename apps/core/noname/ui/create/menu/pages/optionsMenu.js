@@ -1,7 +1,6 @@
 import { menuContainer, popupContainer, updateActive, setUpdateActive, updateActiveCard, setUpdateActiveCard, menux, menuxpages, menuUpdates, openMenu, clickToggle, clickSwitcher, clickContainer, clickMenuItem, createMenu, createConfig } from "../index.js";
 import { ui, game, get, ai, lib, _status } from "noname";
 import { nonameInitialized } from "@/util/index.js";
-import JSZip from "jszip";
 
 export const optionsMenu = function (connectMenu) {
 	if (connectMenu) {
@@ -573,10 +572,10 @@ export const optionsMenu = function (connectMenu) {
 					promptnode.style.display = "";
 					promptnode.firstChild.innerHTML = "正在解压...";
 					var fileReader = new FileReader();
-					fileReader.onload = function (fileLoadedEvent) {
+					fileReader.onload = async function (fileLoadedEvent) {
 						var data = fileLoadedEvent.target.result;
+						const zip = await get.promises.zip();
 						var loadData = function () {
-							var zip = new JSZip();
 							zip.load(data);
 							var images = [],
 								audios = [],
