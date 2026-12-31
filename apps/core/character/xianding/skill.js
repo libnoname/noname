@@ -19341,7 +19341,7 @@ const skills = {
 		usable: 1,
 		position: "he",
 		selectCard: [1, Infinity],
-		complexCard: true,
+		allowChooseAll: true,
 		ignoreMod: true,
 		filter(event, player) {
 			return player.hasCards("he", card => lib.skill.dcjilie.filterCard(card, player));
@@ -19350,13 +19350,8 @@ const skills = {
 			return lib.filter.cardDiscardable(card, player, "dcjilie");
 		},
 		check(card) {
-			const player = get.player();
-			const suit = get.suit(card, player);
 			const value = get.value(card);
-			if (ui.selected.cards.some(selected => get.suit(selected, player) === suit)) {
-				return -value;
-			}
-			return 7 - value;
+			return 8 - value;
 		},
 		async content(event, trigger, player) {
 			let num = event.cards.map(card => get.suit(card, player)).toUniqued().length * 2;
@@ -19379,7 +19374,7 @@ const skills = {
 			order: 9,
 			result: {
 				player(player) {
-					if (!player.hasCards("he", card => get.value(card) < 7 && lib.skill.dcjilie.filterCard(card, player))) {
+					if (!player.hasCards("he", card => get.value(card) < 8 && lib.skill.dcjilie.filterCard(card, player))) {
 						return 0;
 					}
 					return player.hasValueTarget({ name: "sha", isCard: true }, undefined, false) ? 1 : 0;
