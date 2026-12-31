@@ -14933,7 +14933,6 @@ const skills = {
 			if (!player.isPhaseUsing()) {
 				return false;
 			}
-			player.addTip("jianying", "渐营 " + get.translation(get.suit(event.card, player)) + get.translation(get.strNumber(get.number(event.card, player))), true);
 			var evt = player.getLastUsed(1);
 			if (!evt || !evt.card) {
 				return false;
@@ -14950,36 +14949,15 @@ const skills = {
 		group: "jianying_mark",
 		init(player) {
 			if (player.isPhaseUsing()) {
-				var evt = _status.event.getParent("phaseUse");
-				var history = player.getHistory("useCard", function (evt2) {
-					return evt2.getParent("phaseUse") == evt;
-				});
+				const evt = _status.event.getParent("phaseUse");
+				const history = player.getHistory("useCard", evt2 => evt2.getParent("phaseUse") == evt);
 				if (history.length) {
-					var trigger = history[history.length - 1];
-					if (get.suit(trigger.card, player) == "none" || typeof get.number(trigger.card, player) != "number") {
-						return;
-					}
-					player.storage.jianying_mark = trigger.card;
-					player.markSkill("jianying_mark");
-					game.broadcastAll(
-						function (player, suit) {
-							if (player.marks.jianying_mark) {
-								player.marks.jianying_mark.firstChild.innerHTML = get.translation(suit);
-							}
-						},
-						player,
-						get.suit(trigger.card, player)
-					);
-					player.when("phaseUseAfter").step(async () => {
-						player.unmarkSkill("jianying_mark");
-						delete player.storage.jianying_mark;
-					});
+					lib.skill.jianying.subSkill.mark.updateTip(player, history[history.length - 1].card);
 				}
 			}
 		},
 		onremove(player) {
-			player.unmarkSkill("jianying_mark");
-			delete player.storage.jianying_mark;
+			player.removeTip("jianying");
 		},
 		subSkill: {
 			mark: {
@@ -14992,37 +14970,17 @@ const skills = {
 				popup: false,
 				firstDo: true,
 				async content(event, trigger, player) {
-					if (get.suit(trigger.card, player) == "none" || typeof get.number(trigger.card, player) != "number") {
-						player.unmarkSkill("jianying_mark");
-					} else {
-						player.storage.jianying_mark = trigger.card;
-						player.markSkill("jianying_mark");
-						game.broadcastAll(
-							function (player, suit) {
-								if (player.marks.jianying_mark) {
-									player.marks.jianying_mark.firstChild.innerHTML = get.translation(suit);
-								}
-							},
-							player,
-							get.suit(trigger.card, player)
-						);
-						player.when("phaseUseAfter").step(async () => {
-							player.unmarkSkill("jianying_mark");
-							delete player.storage.jianying_mark;
-						});
-					}
+					lib.skill.jianying.subSkill.mark.updateTip(player, trigger.card);
 				},
-				intro: {
-					markcount(card, player) {
-						return get.strNumber(get.number(card, player));
-					},
-					content(card, player) {
-						var suit = get.suit(card, player);
-						var num = get.number(card, player);
-						var str = "<li>上一张牌的花色：" + get.translation(suit);
-						str += "<br><li>上一张牌的点数：" + get.strNumber(num);
-						return str;
-					},
+				updateTip(player, card) {
+					const suit = get.suit(card, player);
+					const number = get.strNumber(get.number(card, player));
+					const text = (lib.suit.includes(suit) ? get.translation(suit) : "") + (number || "");
+					if (text) {
+						player.addTip("jianying", "渐营 " + text, "phaseUseAfter");
+					} else {
+						player.removeTip("jianying");
+					}
 				},
 			},
 		},
