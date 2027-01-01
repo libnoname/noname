@@ -314,44 +314,41 @@ const skills = {
 			game.addVideo("cardDialog", null, videoId);
 			game.broadcastAll("closeDialog", videoId);
 			cards = cards.concat(cardx);
-			//新杀结算，如果被插入结算导致牌少了，后续结算终止
-			if (cards.filterInD("d").length == cards.length) {
-				const card = get.autoViewAs({ name: "wanjian", cards }, cards);
-				if (player.hasUseTarget(card)) {
-					const next = player.chooseUseTarget({ card, forced: true, cards });
-					player
-						.when({ player: "useCardAfter" })
-						.filter(evt => evt.getParent() == next)
-						.step(async (event, trigger, player) => {
-							const cards = trigger.cards.filterInD("o");
-							if (!cards.length) return;
-							const targets = trigger.targets.filter(current => !current.hasHistory("damage", evt => evt.getParent(3) == next)).sortBySeat();
-							if (targets.length) {
-								const num = targets.length;
-								for (const target of targets) {
-									if (!cards.length) return;
-									const result = await target
-										.chooseButton({
-											createDialog: [`倾决：你可以获得其中至多${num}张牌`, cards],
-											selectButton: [1, num],
-											ai: button => get.buttonValue(button),
-										})
-										.forResult();
-									if (result?.bool && result.links?.length) {
-										const cardx = result.links;
-										cards.removeArray(cardx);
-										//一些奇怪的技能可能导致自己也成为了万剑的目标
-										await target.gain({ cards: cardx, animate: "gain2", gaintag: [player == target ? "dcqingjue_tag" : ""] });
-									}
+			const card = get.autoViewAs({ name: "wanjian", cards }, cards);
+			if (player.hasUseTarget(card)) {
+				const next = player.chooseUseTarget({ card, forced: true, cards });
+				player
+					.when({ player: "useCardAfter" })
+					.filter(evt => evt.getParent() == next)
+					.step(async (event, trigger, player) => {
+						const cards = trigger.cards.filterInD("o");
+						if (!cards.length) return;
+						const targets = trigger.targets.filter(current => !current.hasHistory("damage", evt => evt.getParent(3) == next)).sortBySeat();
+						if (targets.length) {
+							const num = targets.length;
+							for (const target of targets) {
+								if (!cards.length) return;
+								const result = await target
+									.chooseButton({
+										createDialog: [`倾决：你可以获得其中至多${num}张牌`, cards],
+										selectButton: [1, num],
+										ai: button => get.buttonValue(button),
+									})
+									.forResult();
+								if (result?.bool && result.links?.length) {
+									const cardx = result.links;
+									cards.removeArray(cardx);
+									//一些奇怪的技能可能导致自己也成为了万剑的目标
+									await target.gain({ cards: cardx, animate: "gain2", gaintag: [player == target ? "dcqingjue_tag" : ""] });
 								}
 							}
-							if (cards.length) {
-								player.addSkill("dcqingjue_tag");
-								await player.gain({ cards, animate: "gain2", gaintag: ["dcqingjue_tag"] });
-							}
-						});
-					await next;
-				}
+						}
+						if (cards.length) {
+							player.addSkill("dcqingjue_tag");
+							await player.gain({ cards, animate: "gain2", gaintag: ["dcqingjue_tag"] });
+						}
+					});
+				await next;
 			}
 		},
 		subSkill: {
