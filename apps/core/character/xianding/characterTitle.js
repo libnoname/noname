@@ -1,4 +1,5 @@
 export default {
+	dc_sb_wutugu: "乌戈罴主",
 	dc_sb_guotu: "才浮志蔽",
 	v_yuanshao: "名重天下",
 	dc_baosanniang: "飒沓绯霜",

@@ -24,7 +24,7 @@ const characterSort = {
 	sp2_youlin: ["dc_sb_hulie", "dc_sb_dengai", "dc_sb_zhonghui", "dc_sb_weiguan"],
 	sp2_boyan: ["dc_sb_huangquan", "dc_sb_luotong", "dc_sb_xusheng", "dc_sb_zhuran"],
 	sp2_fengchu: ["dc_sb_zhangren", "dc_sb_liuzhang", "dc_sb_wuyi", "dc_sb_fazheng"],
-	sp2_wuhou: ["dc_sb_masu", "dc_sb_wangping"],
+	sp2_wuhou: ["dc_sb_masu", "dc_sb_wangping", "dc_sb_wutugu"],
 	sp2_weizhen: ["v_gongsunzan", "v_zhangliao", "v_lvbu", "v_dongzhuo", "v_machao", "v_mateng", "v_caozhang"],
 	sp2_junwei: ["v_caopi", "v_sunquan", "v_caocao", "v_liubei", "v_yuanshao"],
 	sp2_pianyu: ["v_zhangxingcai", "v_sunshangxiang", "v_guanyinping"],

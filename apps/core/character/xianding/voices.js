@@ -1,4 +1,11 @@
 export default {
+	"#dcsbeyuan1": "老兀来了，南疆就太平了！老兀来了，援军就有啦！",
+	"#dcsbeyuan2": "勒格莫吼！你要援兵不要？只要你开金口！",
+	"#dcsbjiwei1": "三万藤甲你能杀我？你能杀光我？",
+	"#dcsbjiwei2": "他孔明烧得曹操夏侯之流，能奈我何！",
+	"#dcsbfenluan1": "速退速退！造反无罪！",
+	"#dcsbfenluan2": "休矣休矣！漫山火起！",
+	"#dc_sb_wutugu:die": "嗷~烫烫烫！",
 	"#dcsbxianhuo1": "若依我计而为，阿瞒已缚堂中！",
 	"#dcsbxianhuo2": "张郃喜于兵败，主公留之何用？",
 	"#dcsbjueji1": "不过略失乌巢之粮，何妨明公饮马颍水！",

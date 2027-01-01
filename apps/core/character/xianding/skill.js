@@ -5,6 +5,168 @@ import { CacheContext } from "../../noname/library/cache/cacheContext.js";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//谋兀突骨 老兀神将
+	dcsbeyuan: {
+		audio: 2,
+		global: "dcsbeyuan_give",
+		subSkill: {
+			used: { charlotte: true, onremove: true },
+			give: {
+				audio: "dcsbeyuan",
+				forceaudio: true,
+				enable: "phaseUse",
+				filter(event, player) {
+					if (!player.hasCards("he")) {
+						return false;
+					}
+					return game.hasPlayer(current => current.hasSkill("dcsbeyuan") && !current.hasSkill("dcsbeyuan_used"));
+				},
+				filterCard: true,
+				selectCard: [1, Infinity],
+				position: "he",
+				chessForceAll: true,
+				filterTarget(card, player, target) {
+					return target.hasSkill("dcsbeyuan") && !target.hasSkill("dcsbeyuan_used");
+				},
+				selectTarget() {
+					const count = game.countPlayer(current => current.hasSkill("dcsbeyuan") && !current.hasSkill("dcsbeyuan_used"));
+					return count > 1 ? 1 : -1;
+				},
+				check(card) {
+					const player = get.player();
+					const hasFriend = game.hasPlayer(current => current.hasSkill("dcsbeyuan") && !current.hasSkill("dcsbeyuan_used") && get.attitude(player, current) > 0);
+					return (hasFriend ? 7 : 1) - get.value(card);
+				},
+				prompt() {
+					const player = get.player();
+					const list = game.filterPlayer(current => current.hasSkill("dcsbeyuan") && !current.hasSkill("dcsbeyuan_used"));
+					const list2 = list.filter(current => current !== player);
+					const moreThanOne = list.length > 1;
+					const includesMe = list.includes(player);
+					let str = "选择任意张牌，";
+					if (includesMe) {
+						str += `点击“确定”，${moreThanOne ? "或" : ""}`;
+					}
+					if (moreThanOne || !includesMe) {
+						str += `将这些牌交给${get.translation(list2)}${list2.length > 1 ? "中的一人" : ""}，`;
+					}
+					str += "然后执行后续效果。";
+					return str;
+				},
+				discard: false,
+				lose: false,
+				delay: false,
+				async content(event, trigger, player) {
+					const { target } = event;
+					target.addTempSkill("dcsbeyuan_used", "phaseUseAfter");
+					const isMe = target === player;
+					let { cards } = event;
+					const num = Math.min(cards.length, game.countPlayer() - 1);
+					const name = cards.filter(card => get.is.damageCard(card)).length > Math.floor(num / 2) ? "sha" : "nanman";
+					if (!isMe) {
+						await player.give(cards, target);
+					}
+					await player.showCards(cards, `${get.translation(player)}对${get.translation(target)}发动了〖${get.translation(event.name)}〗`);
+					if (game.countPlayer() < 2) return;
+					const result =
+						game.countPlayer(current => current != player) > num
+							? await target
+									.chooseTarget({
+										forced: true,
+										prompt: `恶援：视为对${num}名其他角色使用一张【${get.translation(name)}】`,
+										filterTarget: lib.filter.notMe,
+										selectTarget: [num, num + player.countMark("dcsbfenluan")],
+										ai: target => get.effect(target, { name }, get.player(), get.player()),
+									})
+									.forResult()
+							: { bool: true, targets: game.filterPlayer(current => current != player) };
+					if (result?.bool && result.targets?.length) {
+						player.clearMark("dcsbfenluan", false);
+						const card = get.autoViewAs({ name }, "unsure");
+						const targets = result.targets.filter(current => target.canUse(card, current, false, false)).sortBySeat();
+						if (!targets.length) return;
+						const next = target.useCard({ card, targets, addCount: true });
+						target
+							.when({ player: "useCardAfter" })
+							.filter(evt => evt == next)
+							.step(async (event, trigger, player) => {
+								if (!player.hasHistory("sourceDamage", evt => evt.getParent(3) == trigger.getParent())) {
+									await target.damage({ nature: "fire", num: 1 });
+									await target.loseMaxHp();
+								}
+							});
+						await next;
+					}
+				},
+				ai: {
+					order: 10,
+					result: {
+						player(player, target) {
+							if (get.attitude(player, target) > 0) {
+								return 1;
+							}
+							return 0;
+						},
+						target: 0.5,
+					},
+				},
+			},
+		},
+	},
+	dcsbjiwei: {
+		audio: 2,
+		limited: true,
+		skillAnimation: true,
+		animationColor: "fire",
+		manualConfirm: true,
+		enable: "phaseUse",
+		filter(event, player) {
+			return player.maxHp > 1;
+		},
+		async content(event, trigger, player) {
+			player.awakenSkill(event.name);
+			const num = Math.floor(player.maxHp / 2);
+			if (num) {
+				await player.draw(num);
+				player.when({ global: "roundEnd" }).step(async () => {
+					const dam = player.getRoundHistory("sourceDamage").reduce((sum, evt) => sum + evt.num, 0);
+					const losehp = num - dam;
+					if (losehp > 0) {
+						//傻逼购卡把火焰伤害改成失去体力
+						await player.loseHp(losehp);
+					}
+				});
+			}
+		},
+		ai: {
+			order: 13,
+			result: { player: 1 },
+		},
+	},
+	dcsbfenluan: {
+		audio: 2,
+		forced: true,
+		trigger: {
+			global: "useCard",
+			player: "damageEnd",
+		},
+		filter(event, player) {
+			if (event.name == "useCard") {
+				return get.tag(event.card, "fireDamage");
+			}
+			return event.hasNature("fire");
+		},
+		async content(event, trigger, player) {
+			if (trigger.name == "useCard") {
+				trigger.directHit.push(player);
+				game.log(player, "不可响应", trigger.card);
+			} else {
+				player.addMark(event.name, 1, false);
+			}
+		},
+		//棍木效果
+		intro: { content: `下次的〖恶援〗可额外选择#名角色` },
+	},
 	//谋郭图
 	dcsbxianhuo: {
 		audio: 2,

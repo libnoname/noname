@@ -1,4 +1,11 @@
 const characters = {
+	dc_sb_wutugu: {
+		sex: "male",
+		group: "qun",
+		hp: 12,
+		skills: ["dcsbeyuan", "dcsbjiwei", "dcsbfenluan"],
+		names: "null|null",
+	},
 	dc_sb_guotu: {
 		sex: "male",
 		group: "qun",

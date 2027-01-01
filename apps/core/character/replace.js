@@ -465,7 +465,7 @@ window.noname_character_replace = {
 	shen_caopi: ["shen_caopi", "dc_shen_caopi"],
 	xiahoumao: ["xiahoumao", "mb_xiahoumao"],
 	dc_sunchen: ["dc_sunchen", "pot_sunchen", "pe_sunchen", "tw_pot_sunchen"],
-	wutugu: ["wutugu", "mb_wutugu"],
+	wutugu: ["wutugu", "mb_wutugu", "dc_sb_wutugu"],
 	cuimao: ["cuimao", "mb_cuimao"],
 	yanyan: ["yanyan", "re_yanyan"],
 	wangji: ["wangji", "re_wangji"],

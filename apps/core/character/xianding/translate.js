@@ -1,6 +1,14 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	dc_sb_wutugu: "新杀谋兀突骨",
+	dc_sb_wutugu_prefix: "新杀谋",
+	dcsbeyuan: "恶援",
+	dcsbeyuan_info: "每名角色出牌阶段限一次，其可以交给你任意张牌并展示之，然后你选择等量名其他角色，若其中：伤害牌/非伤害牌较多，你视为对这些角色使用一张【杀】/【南蛮入侵】。若你未因此造成伤害，你受到1点火焰伤害并减少1点体力上限。",
+	dcsbjiwei: "岌危",
+	dcsbjiwei_info: "限定技，出牌阶段，你可以摸体力上限数一半的牌（向下取整）。若如此做，本轮结束时，若你本轮造成伤害值小于以此法摸牌数，你失去X点体力（X为摸牌数减伤害值）。",
+	dcsbfenluan: "焚乱",
+	dcsbfenluan_info: `锁定技，你无法响应火焰伤害的牌，每当你受到火焰伤害后，你下次发动${get.poptip("dcsbeyuan")}时，可额外选择一名角色为目标。`,
 	dc_sb_guotu: "新杀谋郭图",
 	dc_sb_guotu_prefix: "新杀谋",
 	dcsbxianhuo: "陷祸",
