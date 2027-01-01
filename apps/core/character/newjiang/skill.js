@@ -276,7 +276,7 @@ const skills = {
 		filter(event, player) {
 			if (!player.hasCards("h", card => !player.getStorage("juzhi_used").includes(get.suit(card, player)))) return false;
 			for (let i = 0; i <= 5; i++) {
-				if (player.hasEquipableSlot(i)) {
+				if (player.hasEmptySlot(i)) {
 					return true;
 				}
 			}
@@ -284,12 +284,12 @@ const skills = {
 		},
 		chooseButton: {
 			dialog(event, player) {
-				return ui.create.dialog("###踞峙###你可将一张手牌置于你的任意装备栏内（可替换原装备牌），然后视为对攻击范围内的一名角色视为使用一张【杀】");
+				return ui.create.dialog("###踞峙###你可将一张手牌置入你的空置装备栏，然后视为对攻击范围内的一名角色使用一张【杀】");
 			},
 			chooseControl(event, player) {
 				const choices = [];
 				for (let i = 0; i <= 5; i++) {
-					if (player.hasEquipableSlot(i)) {
+					if (player.hasEmptySlot(i)) {
 						choices.push(`equip${i}`);
 					}
 				}
@@ -339,7 +339,7 @@ const skills = {
 						if (!targets.length) return;
 						const result = await player
 							.chooseTarget({
-								prompt: "距峙：视为对攻击范围内的一名角色视为使用一张【杀】",
+								prompt: "踞峙：视为对攻击范围内的一名角色使用一张【杀】",
 								filterTarget(card, player, target) {
 									return get.event().targets.includes(target);
 								},

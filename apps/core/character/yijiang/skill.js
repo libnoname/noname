@@ -7192,7 +7192,7 @@ const skills = {
 						return target !== get.event().source;
 					},
 					ai(target) {
-						const att = get.attitude(get.player(), target);
+						let att = get.attitude(get.player(), target);
 						const cards = target.getCards("h");
 						if (cards.length >= 2 && cards.some(card => card.name === "shan")) {
 							att /= 1.5;
