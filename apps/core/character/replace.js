@@ -110,6 +110,7 @@ window.noname_character_replace = {
 	guojia: ["guojia", "re_guojia", "yj_sb_guojia", "sb_guojia", "jsrg_guojia", "ps1059_guojia", "ps2070_guojia", "ol_sb_guojia"],
 	guosi: ["guosi", "ca_guosi"],
 	guotufengji: ["guotufengji", "re_guotufengji"],
+	guotu: ["guotu", "dc_sb_guotu"],
 	guozhao: ["ol_guozhao", "guozhao", "xin_guozhao", "jsrg_guozhao", "std_guozhao", "pe_guozhao"],
 	guyong: ["guyong", "re_guyong", "xin_guyong", "tw_guyong"],
 	yj_hanbing: ["yj_hanbing", "two_yj_hanbing"],

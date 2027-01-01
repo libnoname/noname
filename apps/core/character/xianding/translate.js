@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	dc_sb_guotu: "新杀谋郭图",
+	dc_sb_guotu_prefix: "新杀谋",
+	dcsbxianhuo: "陷祸",
+	dcsbxianhuo_info: "每回合每种花色牌限一次，你的牌进入弃牌堆时若未造成伤害，你可选择一名其他角色，令其随机弃置一张你指定类型的手牌且获得你进入弃牌堆的牌。若如此做，本回合结束时若你手牌数全场最少，你可选择任意名本回合获得过牌的角色，对其各造成1点伤害，然后你将手牌调整至体力上限。",
+	dcsbjueji: "谲计",
+	dcsbjueji_info: "你使用伤害牌指定目标后可选择一项发动：1.弃置其一张牌，若此牌未对其造成伤害，其摸两张牌;2.令其摸一张牌，若此牌对其造成伤害，获得其两张牌。",
 	v_yuanshao: "威袁绍",
 	v_yuanshao_prefix: "威",
 	dczheao: "折傲",

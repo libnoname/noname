@@ -1,4 +1,9 @@
 export default {
+	"#dcsbxianhuo1": "若依我计而为，阿瞒已缚堂中！",
+	"#dcsbxianhuo2": "张郃喜于兵败，主公留之何用？",
+	"#dcsbjueji1": "不过略失乌巢之粮，何妨明公饮马颍水！",
+	"#dcsbjueji2": "明公连河朔以伐曹操，得胜譬如覆手。",
+	"#dc_sb_guotu:die": "我为袁家出过力！我为主公献过谋！",
 	"#dczheao1": "士者弘毅，敢逆天下凶锋！",
 	"#dczheao2": "我执牛耳，当解曳鼎之牢为天下食！",
 	"#dcqingjue1": "按剑临河，观谁敢先渡！",
