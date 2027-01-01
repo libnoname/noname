@@ -1,4 +1,5 @@
 export default {
+	v_yuanshao: "名重天下",
 	dc_baosanniang: "飒沓绯霜",
 	dc_yanghuiyu: "俪皇协运",
 	sunhe: "位废南鲁",

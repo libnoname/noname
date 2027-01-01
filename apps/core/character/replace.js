@@ -393,7 +393,7 @@ window.noname_character_replace = {
 	ol_wenqin: ["ol_wenqin", "mb_wenqin", "pe_wenqin", "lx_wenqin"],
 	re_lidian: ["re_lidian", "old_re_lidian", "junk_lidian", "hefei_lidian"],
 	re_lusu: ["re_lusu", "ol_lusu", "ol_sb_lusu", "dc_sb_lusu", "pot_lusu", "xia_lusu", "jy_lusu", "zc26_lusu", "sxrm_lusu"],
-	re_yuanshao: ["re_yuanshao", "ol_yuanshao", "ol_sb_yuanshao", "star_yuanshao", "xin_yuanshao", "sb_yuanshao", "jsrg_yuanshao", "jd_sb_yuanshao", "yy_yuanshao", "pe_jun_yuanshao"],
+	re_yuanshao: ["re_yuanshao", "ol_yuanshao", "ol_sb_yuanshao", "star_yuanshao", "xin_yuanshao", "sb_yuanshao", "jsrg_yuanshao", "jd_sb_yuanshao", "yy_yuanshao", "pe_jun_yuanshao", "v_yuanshao"],
 	sp_chenzhen: ["sp_chenzhen", "tw_chenzhen"],
 	sp_jiangwan: ["ol_jiangwan", "sp_jiangwan", "std_jiangwan", "star_jiangwan", "dc_jiangwan"],
 	sp_mifuren: ["dc_mifuren", "sp_mifuren"],

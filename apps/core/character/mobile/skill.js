@@ -125,8 +125,7 @@ const skills = {
 							await target.loseHp();
 						}
 					}
-					//保留我的乘势吧，万一正式上线保留乘势了呢
-					/*if (bool1 && bool2 && player.hasCards("hs", card => player.hasUseTarget(card, false, false))) {
+					if (bool1 && bool2 && player.hasCards("hs", card => player.hasUseTarget(card, false, false))) {
 						player.popup("乘势");
 						player.logSkill("rezuilun", [target], null, null, [get.rand(7, 8)]);
 						await player.chooseToUse({
@@ -140,11 +139,11 @@ const skills = {
 							filterTarget: function (card, player, target) {
 								return lib.filter.targetEnabled.apply(this, arguments);
 							},
-							oncard: () => {
+							/*oncard: () => {
 								get.event().directHit.addArray(game.players);
-							},
+							},*/
 						});
-					}*/
+					}
 				},
 			},
 		},

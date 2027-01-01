@@ -1,6 +1,14 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	v_yuanshao: "威袁绍",
+	v_yuanshao_prefix: "威",
+	dczheao: "折傲",
+	dczheao_info: "其他角色的出牌阶段开始时，若：<br>①你的手牌数为全场最多，你选择任意张手牌，其观看你的手牌并弃置其中一张牌，若其未弃置你选择的牌，你摸你选择的牌数张牌（至多摸五张）；<br>②其手牌数为全场最多，你摸一张牌，然后展示一张手牌并视为对其使用此牌。",
+	dcqingjue: "倾决",
+	dcqingjue_info: "出牌阶段每种颜色限一次，你可弃置至多三张同色牌并弃置牌堆顶等量张牌，然后若这些牌均位于弃牌堆，你将这些牌当做【万箭齐发】使用，此牌结算后，未受到此牌伤害的目标角色依次可获得其中至多X张牌（X为未受到此牌伤害的目标角色数），然后你获得其余牌，你以此法获得的牌无次数限制且不计入手牌上限。",
+	dczhilve: "执略",
+	dczhilve_info: `回合开始时，你可令其他群势力角色各弃置一张牌，你获得其中点数最大的牌，并令这些牌的拥有者依次发动一次弃置至多两张牌的${get.poptip("dcqingjue")}。`,
 	dc_baosanniang: "新杀鲍三娘",
 	dc_baosanniang_prefix: "新杀",
 	dcwushuo: "舞槊",
