@@ -1357,11 +1357,7 @@ const skills = {
 			const suit = get.suit(trigger.card);
 			player.addTempSkill(`${event.name}_used`);
 			player.markAuto(`${event.name}_used`, [suit]);
-			let num = 4 + player.countMark(event.name);
-			// 本次达到2花色的+1从下一次观看起生效
-			if (trigger.dcxunxiangBonus) {
-				num--;
-			}
+			const num = 4 + player.countMark(event.name);
 			let cards = get.cards(num, true);
 			await player.viewCards("寻香：牌堆顶的牌", cards);
 			const rest = cards.filter(card => get.suit(card) !== suit);
@@ -1426,7 +1422,6 @@ const skills = {
 					return used.length === 1 && !used.includes(suit);
 				},
 				async content(event, trigger, player) {
-					trigger.dcxunxiangBonus = true;
 					player.addMark("dcxunxiang", 1, false);
 				},
 			},
