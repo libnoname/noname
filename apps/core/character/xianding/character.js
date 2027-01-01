@@ -441,7 +441,7 @@ const characters = {
 	dc_sb_luxun: {
 		sex: "male",
 		group: "wu",
-		hp: 3,
+		hp: 4,
 		skills: ["dcsbjunmou", "dcsbzhanyan"],
 		clans: ["吴郡陆氏"],
 	},

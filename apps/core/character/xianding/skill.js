@@ -17238,147 +17238,157 @@ const skills = {
 		enable: "phaseUse",
 		skillAnimation: true,
 		animationColor: "wood",
-		filter(event, player) {
-			return game.hasPlayer(target => target.isLinked() && target !== player);
-		},
-		filterTarget(card, player, target) {
-			return target.isLinked() && target !== player;
-		},
-		selectTarget: [1, Infinity],
-		multitarget: true,
-		multiline: true,
+		manualConfirm: true,
 		async content(event, trigger, player) {
 			player.awakenSkill(event.name);
 			player.addTempSkill(`${event.name}_draw`);
-			let { targets } = event;
-			await player.recover(targets.length);
-			while (true) {
-				targets = event.targets.filter(target => target.isIn() && target.countCards("h"));
-				if (!targets.length) {
-					break;
-				}
-				const showEvent = player
-					.chooseCardOL(targets, "绽炎：请选择要展示的牌", true)
-					.set("ai", card => {
-						return Math.random();
-					})
-					.set("source", player);
-				showEvent.aiCard = function (target) {
-					const hs = target.getCards("h");
-					return { bool: true, cards: [hs.randomGet()] };
-				};
-				showEvent._args.remove("glow_result");
-				const result = await showEvent.forResult();
-				const cards = [];
-				for (let i = 0; i < targets.length; i++) {
-					cards.push(result[i].cards[0]);
-				}
-				const suits = cards.map(card => get.suit(card)).unique();
-				const next = player
-					.showCards(cards, `${get.translation(player)} 发动了【${get.translation(event.name)}】`, false)
-					.set("multipleShow", true)
-					.set("customButton", button => {
-						const target = get.owner(button.link);
-						if (target) {
-							const div = button.querySelector(".info");
-							div.innerHTML = `<span style = 'font-weight:bold'>${get.translation(get.suit(button.link, target))}${target.getName()}</span>`;
-						}
-					})
-					.set("delay_time", targets.length * 2)
-					.set("closeDialog", false);
-				await next;
-				const id = next.videoId;
-
-				const update = function (id, suits) {
-					const dialog = get.idDialog(id);
-					if (dialog) {
-						const div = dialog.querySelector(".caption");
-						div.innerHTML = `绽炎：你可以弃置任意张花色为<span style = "font-weight:bold;font-size: 150%">${get.translation(suits)}</span>的牌对所选角色造成1点火焰伤害`;
-						ui.update();
-					}
-				};
-				if (player === game.me) {
-					update(id, suits);
-				} else if (player.isOnline()) {
-					player.send(update, id, suits);
-				}
-				const nextx = player.chooseCardTarget({
-					prompt: false,
-					dialog: get.idDialog(id),
-					filterCard(card) {
-						if (!get.event().suits.includes(get.suit(card, get.player()))) {
-							return false;
-						}
-						return lib.filter.cardDiscardable.apply(this, arguments);
-					},
-					selectCard: [1, Infinity],
+			await player.recoverTo(player.maxHp);
+			let targets = game.filterPlayer(current => !current.isLinked() && current.hasAllHistory("sourceDamage", evt => evt.player == player)).sortBySeat();
+			if (targets.length) {
+				player.line(targets);
+				await game.doAsyncInOrder(targets, async target => await target.link());
+			}
+			if (!game.hasPlayer(current => current.isLinked() && current != player)) return;
+			const result = await player
+				.chooseTarget({
+					forced: true,
+					prompt: "绽炎：请选择任意名横置的其他角色",
 					filterTarget(card, player, target) {
-						const selected = ui.selected.cards;
-						if (!selected.length) {
-							return false;
+						return target != player && target.isLinked();
+					},
+					selectTarget: [1, Infinity],
+					ai: target => -get.attitude(get.player(), target),
+				})
+				.forResult();
+			if (result?.bool && result.targets?.length) {
+				targets = result.targets;
+				while (true) {
+					targets = targets.filter(target => target.isIn() && target.hasCards("h"));
+					if (!targets.length) {
+						break;
+					}
+					const showEvent = player
+						.chooseCardOL(targets, "绽炎：请选择要展示的牌", true)
+						.set("ai", card => {
+							return Math.random();
+						})
+						.set("source", player);
+					showEvent.aiCard = target => {
+						const hs = target.getCards("h");
+						return { bool: true, cards: [hs.randomGet()] };
+					};
+					showEvent._args.remove("glow_result");
+					const result = await showEvent.forResult();
+					const cards = [];
+					for (let i = 0; i < targets.length; i++) {
+						cards.push(result[i].cards[0]);
+					}
+					const suits = cards.map(card => get.suit(card)).unique();
+					const next = player
+						.showCards(cards, `${get.translation(player)} 发动了【${get.translation(event.name)}】`, false)
+						.set("multipleShow", true)
+						.set("customButton", button => {
+							const target = get.owner(button.link);
+							if (target) {
+								const div = button.querySelector(".info");
+								div.innerHTML = `<span style = 'font-weight:bold'>${get.translation(get.suit(button.link, target))}${target.getName()}</span>`;
+							}
+						})
+						.set("delay_time", targets.length * 2)
+						.set("closeDialog", false);
+					await next;
+					const id = next.videoId;
+					const update = (id, suits) => {
+						const dialog = get.idDialog(id);
+						if (dialog) {
+							const div = dialog.querySelector(".caption");
+							div.innerHTML = `绽炎：你可以弃置任意张花色为<span style = "font-weight:bold;font-size: 150%">${get.translation(suits)}</span>的牌对所选角色造成1点火焰伤害`;
+							ui.update();
 						}
-						const suits = selected.map(card => get.suit(card, player)).unique();
-						return suits.includes(get.suit(get.event().cards[get.event().targets.indexOf(target)], target));
-					},
-					//complexTarget: true,
-					selectTarget: -1,
-					suits: suits,
-					cards: cards,
-					targets: targets,
-					position: "he",
-					ai1(card) {
-						return 10 - get.value(card);
-					},
-					ai2(target) {
-						return 1;
-					},
-				});
-				nextx.set(
-					"targetprompt2",
-					nextx.targetprompt2.concat([
-						target => {
-							const evt = get.event();
-							if (!target.isIn() || !evt.filterTarget(null, get.player(), target)) {
-								return;
+					};
+					if (player === game.me) {
+						update(id, suits);
+					} else if (player.isOnline()) {
+						player.send(update, id, suits);
+					}
+					const nextx = player.chooseCardTarget({
+						prompt: false,
+						dialog: get.idDialog(id),
+						filterCard(card) {
+							if (!get.event().suits.includes(get.suit(card, get.player()))) {
+								return false;
 							}
-							const card = evt.cards[evt.targets.indexOf(target)];
-							if (!card) {
-								return;
-							}
-							const suit = get.suit(card, target);
-							const color = get.color(card, target);
-							const str = get.translation(suit);
-							return `<span style = "color:${color};font-weight:bold;font-size: 200%">${str}</span>`;
+							return lib.filter.cardDiscardable.apply(this, arguments);
 						},
-					])
-				);
-				const resultx = await nextx.forResult();
-				game.broadcastAll("closeDialog", id);
-				if (resultx?.cards?.length && resultx.targets?.length) {
-					const damage = resultx.targets;
-					await player.discard(resultx.cards);
-					player.line(damage, "fire");
-					const damaged = [];
-					await game.doAsyncInOrder(damage, async target => {
-						const next = target.damage("fire");
-						await next;
-						damaged.addArray(targets.filter(i => i.hasHistory("damage", evt => evt === next || (!evt.notLink() && evt.getTrigger() === next))));
-					});
-					if (damaged.length !== event.targets.length) {
-						targets.forEach(target => {
-							if (!damaged.includes(target)) {
-								target.chat("☝🤓唉，没打着");
-								target.throwEmotion(player, ["egg", "shoe"].randomGet());
+						selectCard: [1, Infinity],
+						filterTarget(card, player, target) {
+							const selected = ui.selected.cards;
+							if (!selected.length) {
+								return false;
 							}
+							const suits = selected.map(card => get.suit(card, player)).unique();
+							return suits.includes(get.suit(get.event().cards[get.event().targets.indexOf(target)], target));
+						},
+						//complexTarget: true,
+						selectTarget: -1,
+						suits,
+						cards,
+						targets,
+						position: "he",
+						ai1(card) {
+							return 10 - get.value(card);
+						},
+						ai2(target) {
+							return 1;
+						},
+					});
+					nextx.set(
+						"targetprompt2",
+						nextx.targetprompt2.concat([
+							target => {
+								const evt = get.event();
+								if (!target.isIn() || !evt.filterTarget(null, get.player(), target)) {
+									return;
+								}
+								const card = evt.cards[evt.targets.indexOf(target)];
+								if (!card) {
+									return;
+								}
+								const suit = get.suit(card, target);
+								const color = get.color(card, target);
+								const str = get.translation(suit);
+								return `<span style = "color:${color};font-weight:bold;font-size: 200%">${str}</span>`;
+							},
+						])
+					);
+					const resultx = await nextx.forResult();
+					game.broadcastAll("closeDialog", id);
+					if (resultx?.cards?.length && resultx.targets?.length) {
+						const damage = resultx.targets;
+						await player.discard(resultx.cards);
+						player.line(damage, "fire");
+						const damaged = [];
+						await game.doAsyncInOrder(damage, async target => {
+							const next = target.damage("fire");
+							await next;
+							damaged.addArray(targets.filter(i => i.hasHistory("damage", evt => evt === next || (!evt.notLink() && evt.getTrigger() === next))));
+						});
+						if (damaged.length !== targets.length) {
+							targets.forEach(target => {
+								if (!damaged.includes(target)) {
+									target.chat("☝🤓唉，没打着");
+									target.throwEmotion(player, ["egg", "shoe"].randomGet());
+								}
+							});
+							break;
+						}
+					} else {
+						targets.forEach(target => {
+							target.chat("☝🤓唉，没打着");
+							target.throwEmotion(player, ["egg", "shoe"].randomGet());
 						});
 						break;
 					}
-				} else {
-					targets.forEach(target => {
-						target.chat("☝🤓唉，没打着");
-						target.throwEmotion(player, ["egg", "shoe"].randomGet());
-					});
-					break;
 				}
 			}
 			player.removeSkill(`${event.name}_draw`);
@@ -17403,7 +17413,12 @@ const skills = {
 		ai: {
 			order: 1,
 			result: {
-				target: -1,
+				player(player) {
+					if (player.getDamagedHp() > 1) {
+						return 1;
+					}
+					return 0;
+				},
 			},
 		},
 	},
