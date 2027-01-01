@@ -1960,9 +1960,7 @@ const skills = {
 					if (!event.starlianzhan_check) {
 						return false;
 					}
-					const history = player.getHistory("sourceDamage", evt => {
-						return event.targets.includes(evt.player) && evt.card == event.card;
-					});
+					const history = player.getHistory("sourceDamage", evt => evt.card === event.card);
 					if (history.length == 2) {
 						return true;
 					}
@@ -1980,9 +1978,7 @@ const skills = {
 				forced: true,
 				popup: false,
 				async content(event, trigger, player) {
-					const history = player.getHistory("sourceDamage", evt => {
-						return trigger.targets.includes(evt.player) && evt.card == trigger.card;
-					});
+					const history = player.getHistory("sourceDamage", evt => evt.card === trigger.card);
 					if (history.length == 0) {
 						const card = new lib.element.VCard({ name: trigger.card.name, isCard: true });
 						for (const target of trigger.targets || []) {
@@ -1996,6 +1992,9 @@ const skills = {
 					} else if (history.length == 2) {
 						const prompt = player.isDamaged() ? "回复1点体力" : "摸两张牌";
 						const result = await player.chooseBool(`连战：是否${prompt}？`).forResult();
+						if (!result.bool) {
+							return;
+						}
 						const next = player.isDamaged() ? player.recover() : player.draw(2);
 						await next;
 					}
