@@ -2129,7 +2129,7 @@ export const Content: Record<string, ContentFuncByAll | ContentFuncsByAll> = {
 				 * @param { ((button: HTMLDivElement) => boolean)? } filter
 				 */
 				const clearSelected = filter => {
-					for (let i = ui.selected.guanxing_buttons.length; i--; ) {
+					for (let i = ui.selected.guanxing_buttons.length - 1; i >= 0; --i) {
 						const button = ui.selected.guanxing_buttons[i];
 
 						if (!filter || filter(button)) {

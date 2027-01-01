@@ -16909,7 +16909,7 @@ const skills = {
 								const card = button.link;
 
 								const targetx = lib.skill.jinhui.getUsableTarget(card, player, target);
-								const effect = get.effect(targetx, card, player, player);
+								let effect = get.effect(targetx, card, player, player);
 								const cards = event.getParent().cards.slice(0);
 								let effect2 = 0;
 								let effect3 = 0;

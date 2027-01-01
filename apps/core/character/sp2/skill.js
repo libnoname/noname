@@ -8390,7 +8390,7 @@ const skills = {
 							await target.discard({ cards: hs.randomGets(get.rand(1, 3)) });
 						}
 					} else if (num === num2) {
-						await target.insertPhase();
+						target.insertPhase();
 						await player.draw(2);
 					} else {
 						await player.draw(3);
