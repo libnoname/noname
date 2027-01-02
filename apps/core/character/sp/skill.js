@@ -35243,12 +35243,12 @@ const skills = {
 	},
 	weijing: {
 		audio: 2,
-		enable: "chooseToUse",
+		enable: ["chooseToUse", "chooseToRespond"],
 		filter(event, player) {
 			if (event.type == "wuxie" || player.hasSkill("weijing_used")) {
 				return false;
 			}
-			for (var name of ["sha", "shan"]) {
+			for (const name of ["sha", "shan"]) {
 				if (event.filterCard({ name: name, isCard: true }, player, event)) {
 					return true;
 				}
@@ -35257,14 +35257,14 @@ const skills = {
 		},
 		chooseButton: {
 			dialog(event, player) {
-				var vcards = [];
-				for (var name of ["sha", "shan"]) {
-					var card = { name: name, isCard: true };
+				const vcards = [];
+				for (const name of ["sha", "shan"]) {
+					const card = { name: name, isCard: true };
 					if (event.filterCard(card, player, event)) {
 						vcards.push(["基本", "", name]);
 					}
 				}
-				var dialog = ui.create.dialog("卫境", [vcards, "vcard"], "hidden");
+				const dialog = ui.create.dialog("卫境", [vcards, "vcard"], "hidden");
 				dialog.direct = true;
 				return dialog;
 			},
@@ -35284,25 +35284,22 @@ const skills = {
 				};
 			},
 			prompt(links, player) {
-				return "卫境：视为使用一张【" + get.translation(links[0][2]) + "】";
+				return "卫境：视为使用或打出一张【" + get.translation(links[0][2]) + "】";
 			},
 		},
 		ai: {
 			order(item, player) {
-				var player = _status.event.player;
-				var event = _status.event;
+				player ??= get.player();
+				const event = get.event();
 				if (event.filterCard({ name: "sha" }, player, event)) {
 					if (
 						!player.hasShan() &&
-						!game.hasPlayer(function (current) {
-							return player.canUse("sha", current) && current.hp == 1 && get.effect(current, { name: "sha" }, player, player) > 0;
-						})
+						!game.hasPlayer( (current) => player.canUse("sha", current) && current.getHp() == 1 && get.effect(current, { name: "sha" }, player, player) > 0)
 					) {
 						return 0;
 					}
 					return 2.95;
 				} else {
-					var player = _status.event.player;
 					if (player.hasSkill("qingzhong_give")) {
 						return 2.95;
 					}
@@ -35312,22 +35309,13 @@ const skills = {
 			respondSha: true,
 			respondShan: true,
 			skillTagFilter(player, tag, arg) {
-				if (arg === "respond" || player.hasSkill("weijing_used")) {
+				if (player.hasSkill("weijing_used")) {
 					return false;
 				}
 			},
-			result: {
-				player: 1,
-			},
+			result: { player: 1 },
 		},
-		subSkill: {
-			used: {
-				mark: true,
-				intro: {
-					content: "本轮已发动",
-				},
-			},
-		},
+		subSkill: { used: { mark: true, intro: { content: "本轮已发动" }, charlotte: true } },
 	},
 	zishu: {
 		audio: 2,
