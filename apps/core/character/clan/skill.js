@@ -4,101 +4,188 @@ import { lib, game, ui, get, ai, _status } from "noname";
 const skills = {
 	//族陆昙
 	clankuanqu: {
-		audio: 2,
-		enable: "phaseUse",
-		usable: 1,
-		locked: false,
-		mod: {
-			cardEnabled(card, player) {
-				if (card?.storage?.clankuanqu) {
-					return true;
+		clankuanquTargetValue(player, target, remaining) {
+			const position = target == player ? "e" : "he";
+			if (!target || !target.hasCards(position)) return -1e9;
+			let value = -get.attitude(player, target);
+			if (remaining.includes("discard")) {
+				value += get.effect(target, { name: "guohe_copy", position: "he" }, player, player);
+			}
+			if (remaining.includes("damage")) {
+				value += get.damageEffect(target, player, player);
+			}
+			if (remaining.includes("recover")) {
+				value += get.recoverEffect(target, player, player);
+			}
+			return value;
+		},
+		// 评估款曲的某一组选项；同时返回为了达成“手牌数等于体力值”应弃置几张手牌。
+		clankuanquPlan(player, actions) {
+			actions = actions || [];
+			const hasDiscard = actions.includes("discard");
+			const hasDamage = actions.includes("damage");
+			const hasRecover = actions.includes("recover");
+			const hp = player.getHp(true);
+			const hand = player.countCards("h");
+			// 1 血时先受到伤害会在回复前进入濒死，AI 不主动选择。
+			if (hasDamage && hp <= 1) return { value: -1e9, discardCount: 0 };
+			const remaining = ["discard", "damage", "recover"].filter(key => !actions.includes(key));
+			const discardable = hasDiscard ? player.getCards("h").filter(card => lib.filter.cardDiscardable(card, player)) : [];
+			const minDiscard = hasDiscard ? 1 : 0;
+			const maxDiscard = hasDiscard ? Math.min(2, discardable.length) : 0;
+			if (maxDiscard < minDiscard) return { value: -1e9, discardCount: 0 };
+			const hpAfter = hp - (hasDamage ? 1 : 0) + (hasRecover ? 1 : 0);
+			let baseValue = 0;
+			if (hasDamage) baseValue += get.damageEffect(player, player, player) || 0;
+			if (hasRecover) baseValue += get.recoverEffect(player, player, player) || 0;
+			let bestValue = -1e9;
+			let bestDiscardCount = 0;
+			for (let d = minDiscard; d <= maxDiscard; d++) {
+				let value = baseValue;
+				if (d > 0) {
+					const cards = discardable
+						.slice()
+						.sort((a, b) => get.value(a, player) - get.value(b, player))
+						.slice(0, d);
+					for (const card of cards) value -= get.value(card, player);
 				}
-			},
+				if (hpAfter > 0 && hand - d === hpAfter) {
+					let bestTarget = -1e9;
+					for (const target of game.filterPlayer()) {
+						const targetValue = lib.skill.clankuanqu.clankuanquTargetValue(player, target, remaining);
+						if (targetValue > bestTarget) bestTarget = targetValue;
+					}
+					if (bestTarget > -1e9) value += bestTarget;
+				}
+				if (value > bestValue) {
+					bestValue = value;
+					bestDiscardCount = d;
+				}
+			}
+			return { value: bestValue, discardCount: bestDiscardCount };
 		},
-		filter(event, player) {
-			return player.countCards("hes") > 1;
-		},
-		chooseButton: {
-			dialog(event, player) {
-				return ui.create.dialog("款曲", [["sha", "tao"], "vcard"], "hidden");
-			},
-			filter(button, player) {
-				return lib.filter.cardEnabled(
-					get.autoViewAs(
-						{
-							name: button.link[2],
-							storage: { clankuanqu: true },
-						},
-						"unsure"
-					),
-					player,
-					"forceEnable"
-				);
-			},
-			check(button) {
-				const card = get.autoViewAs(
-						{
-							name: button.link[2],
-							storage: { clankuanqu: true },
-						},
-						"unsure"
-					),
-					player = get.player();
-				return Math.max.apply(
-					Math,
-					game
-						.filterPlayer(target => {
-							return lib.filter.targetEnabled2(card, player, target) && lib.filter.targetInRange(card, player, target);
-						})
-						.map(target => {
-							return get.effect(target, card, player, player);
-						})
-				);
-			},
-			backup(links, player) {
-				return {
-					viewAs: {
-						name: links[0][2],
-						storage: { clankuanqu: true },
-					},
-					filterCard: true,
-					selectCard: 2,
-					position: "hes",
-					popname: true,
-					filterTarget(card, player, target) {
-						if (!card) {
-							card = get.card();
+		audio: 2,
+		trigger: { player: "phaseUseBegin" },
+		async cost(event, trigger, player) {
+			const result = await player
+				.chooseButton({
+					createDialog: [
+						"款曲：你可执行至多两项",
+						[
+							[
+								["discard", "弃置至多两张牌"],
+								["damage", "受到1点伤害"],
+								["recover", "回复1点体力"],
+							],
+							"textbutton",
+						],
+					],
+					filterButton(button, player) {
+						if (button.link == "recover") {
+							return player.isDamaged();
 						}
-						return lib.filter.targetEnabled2(card, player, target) && lib.filter.targetInRange(card, player, target);
+						return button.link != "discard" || player.hasCards("he");
 					},
-					selectTarget: 1,
-					ignoreMod: true,
-					filterOk: () => true,
-					log: false,
-					async precontent(event, trigger, player) {
-						player.logSkill("clankuanqu");
-						const target = event.result.targets[0];
-						player
-							.when({ global: "useCardAfter" })
-							.filter(evt => evt.getParent() == event.getParent())
-							.step(async (event, trigger, player) => {
-								const pos = player == target ? "e" : "he";
-								if (target?.isIn() && [player, target].some(current => current.getHp() == current.countCards("h")) && target.hasCards(pos)) {
-									await player.gainPlayerCard({ forced: true, target, position: "he" });
-								}
-							});
+					selectButton: [1, 2],
+					ai(button) {
+						const { player } = get.event();
+						const selected = Array.from(ui.selected.buttons || [])
+							.map(current => current.link)
+							.filter(Boolean);
+						if (selected.includes(button.link)) return 0;
+						const available = ["discard", "damage", "recover"].filter(key => {
+							if (key === "recover") return player.isDamaged();
+							if (key === "discard") return player.hasCards("he");
+							return true;
+						});
+						if (!selected.length) {
+							let best = lib.skill.clankuanqu.clankuanquPlan(player, [button.link]).value;
+							for (const other of available) {
+								if (other === button.link) continue;
+								const plan = lib.skill.clankuanqu.clankuanquPlan(player, [button.link, other]);
+								if (plan.value > best) best = plan.value;
+							}
+							return best;
+						}
+						const next = lib.skill.clankuanqu.clankuanquPlan(player, selected.concat(button.link)).value;
+						const current = lib.skill.clankuanqu.clankuanquPlan(player, selected).value;
+						if (next <= -1e8) return next;
+						if (current <= -1e8) return next;
+						return next - current;
 					},
+				})
+				.forResult();
+			if (result?.bool && result.links?.length) {
+				event.result = {
+					bool: true,
+					cost_data: result.links,
 				};
-			},
-			prompt(links, player) {
-				return "将两张牌当做【" + get.translation(links[0][2]) + "】使用";
-			},
+			}
 		},
-		ai: {
-			order: 5,
-			result: {
-				player: 1,
-			},
+		async content(event, trigger, player) {
+			const { cost_data: links } = event;
+			const func = async (player, list) => {
+				if (list.includes("discard") && player.hasCards("he")) {
+					await player.chooseToDiscard({
+						forced: true,
+						prompt: "款曲：请弃置至多两张牌",
+						position: "he",
+						selectCard: [1, 2],
+						ai(card) {
+							const { player, list } = get.event();
+							const plan = lib.skill.clankuanqu.clankuanquPlan(player, list || []);
+							const want = plan.discardCount || 1;
+							const selected = ui.selected.cards || [];
+							if (selected.length >= want) return -1;
+							const wantHand = player.countCards("h") >= want;
+							if (wantHand && !player.getCards("h").includes(card)) return -1;
+							return 7 - get.value(card, player);
+						},
+						list,
+					});
+				}
+				if (list.includes("damage")) {
+					await player.damage();
+				}
+				if (list.includes("recover")) {
+					await player.recover();
+				}
+			};
+			await func(player, links);
+			if (player.countCards("h") == player.getHp(true) && game.hasPlayer(current => current.hasCards(current == player ? "e" : "he"))) {
+				const list = ["discard", "damage", "recover"].removeArray(links);
+				const result = await player
+					.chooseTarget({
+						prompt: "款曲：获得一名角色一张牌并令其执行剩余项",
+						forced: true,
+						filterTarget(card, player, target) {
+							return target.hasCards(target == player ? "e" : "he");
+						},
+						ai(target) {
+							return lib.skill.clankuanqu.clankuanquTargetValue(get.player(), target, list);
+						},
+					})
+					.forResult();
+				if (result?.bool && result.targets?.length) {
+					const target = result.targets[0];
+					player.line(target);
+					const position = target == player ? "e" : "he";
+					if (target.hasCards(position)) {
+						await player.gainPlayerCard({
+							forced: true,
+							position,
+							target,
+							ai(button) {
+								const owner = get.owner(button.link);
+								const value = get.buttonValue(button);
+								if (owner == player || get.attitude(player, owner) > 0) return -value;
+								return value;
+							},
+						});
+					}
+					await func(target, list);
+				}
+			}
 		},
 	},
 	clananliu: {
