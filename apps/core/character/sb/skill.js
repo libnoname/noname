@@ -9657,18 +9657,14 @@ const skills = {
 			player.addTempSkill("sbyingzi_limit");
 			player.addMark("sbyingzi_limit", num, false);
 		},
-		ai: {
-			threaten: 2,
-		},
+		ai: { threaten: 2 },
 		subSkill: {
 			limit: {
 				charlotte: true,
 				forced: true,
 				onremove: true,
-				marktext: "英",
-				intro: {
-					content: "本回合手牌上限+#",
-				},
+				markimage: "image/card/handcard.png",
+				intro: { content: "本回合手牌上限+#" },
 				mod: {
 					maxHandcard(player, num) {
 						return num + player.countMark("sbyingzi_limit");
@@ -9680,12 +9676,11 @@ const skills = {
 	sbfanjian: {
 		audio: 2,
 		enable: "phaseUse",
+		usable: 1,
 		filter(event, player) {
-			return !player.storage.sbfanjian_used?.locked && player.countCards("h") > 0 && game.hasPlayer(target => get.info("sbfanjian").filterTarget(null, player, target));
+			return player.hasCards("h") && game.hasPlayer(target => get.info("sbfanjian").filterTarget(null, player, target));
 		},
-		filterTarget(card, player, target) {
-			return target !== player && !player.storage.sbfanjian_used?.targets.includes(target);
-		},
+		filterTarget: lib.filter.notMe,
 		position: "h",
 		filterCard: true,
 		selectCard: [1, Infinity],
@@ -9702,16 +9697,6 @@ const skills = {
 		},
 		async content(event, trigger, player) {
 			const { cards, target } = event;
-			// 先开始计数，目标濒死时使用刚收回的【桃】也计入本次进度。
-			player.addTempSkill("sbfanjian_used", "phaseUseAfter");
-			player.storage.sbfanjian_used ??= { targets: [] };
-			const state = player.storage.sbfanjian_used;
-			state.targets.add(target);
-			state.locked = true;
-			state.used = 0;
-			state.need = cards.length;
-			player.addTip("sbfanjian_used", `反间 0/${state.need}`);
-
 			const suits = cards.map(card => get.suit(card, player)).toUniqued();
 			await player.addToExpansion({
 				cards,
@@ -9727,7 +9712,7 @@ const skills = {
 						choiceList: ["展示手牌并弃置所有与扣置牌花色相同的牌", "失去1点体力"],
 						ai(event, target) {
 							const loseHp = get.effect(target, { name: "losehp" }, event.player, target);
-							if (target.hp <= 1 && loseHp < 0) {
+							if (target.getHp() <= 1 && loseHp < 0) {
 								return 0;
 							}
 							const cards = target.getCards("he", card => lib.filter.cardDiscardable(card, target, "sbfanjian"));
@@ -9738,16 +9723,13 @@ const skills = {
 						},
 					})
 					.forResult();
-				index = result.index;
+				if (typeof result?.index == "number") {
+					index = result.index;
+				}
 			}
-
 			const expansions = player.getExpansions("sbfanjian").filter(card => cards.includes(card));
 			if (expansions.length) {
-				await player.showCards(expansions, `${get.translation(player)}亮出了〖反间〗扣置的牌`);
-				const gainCards = player.getExpansions("sbfanjian").filter(card => expansions.includes(card));
-				if (gainCards.length) {
-					await player.gain({ cards: gainCards, animate: "gain2" });
-				}
+				await player.showCards(expansions, `${get.translation(player)}亮出了〖反间〗扣置的牌`, true);
 			}
 			if (index === 0) {
 				if (target.hasCards("h")) {
@@ -9761,37 +9743,12 @@ const skills = {
 				await target.loseHp();
 			}
 		},
-		subSkill: {
-			used: {
-				charlotte: true,
-				trigger: { player: "useCard1" },
-				forced: true,
-				popup: false,
-				filter(event, player) {
-					return player.storage.sbfanjian_used?.locked && event.isPhaseUsing(player);
-				},
-				async content(event, trigger, player) {
-					const state = player.storage.sbfanjian_used;
-					state.used++;
-					if (state.used >= state.need) {
-						state.locked = false;
-						player.removeTip("sbfanjian_used");
-					} else {
-						player.addTip("sbfanjian_used", `反间 ${state.used}/${state.need}`);
-					}
-				},
-				onremove(player, skill) {
-					delete player.storage[skill];
-					player.removeTip(skill);
-				},
-			},
-		},
 		ai: {
 			order: 10,
 			result: {
 				target(player, target) {
 					const loseHp = get.effect(target, { name: "losehp" }, player, target);
-					return target.countCards("h") ? Math.max(loseHp, -target.countCards("he")) : loseHp;
+					return target.hasCards("h") ? Math.max(loseHp, -target.countCards("he")) : loseHp;
 				},
 			},
 		},
