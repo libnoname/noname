@@ -300,6 +300,19 @@ const skills = {
 					await player.chooseUseTarget(card, true, false);
 				}
 			}
+			if (player.hasCards("he", card => player.canRecast(card))) {
+				const result = await player
+					.chooseCard({
+						forced: true,
+						position: "he",
+						prompt: "扶摇：请重铸一张牌",
+						filterCard: lib.filter.cardRecastable,
+						ai: card => 7 - get.value(card),
+					}).forResult();
+				if (result?.bool && result.cards?.length) {
+					await player.recast(result.cards);
+				}
+			}
 		},
 		ai: {
 			order(item, player) {
@@ -335,10 +348,7 @@ const skills = {
 			player.removeSkill(`${skill}_shown`);
 		},
 		subSkill: {
-			use: {
-				charlotte: true,
-				onremove: true,
-			},
+			use: { charlotte: true, onremove: true },
 			shown: {
 				charlotte: true,
 				trigger: { player: "showCardsEnd" },
