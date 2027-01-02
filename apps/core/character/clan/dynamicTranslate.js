@@ -63,7 +63,7 @@ const dynamicTranslates = {
 			yang = `<span class='firetext'>${yang}</span>`;
 		}
 		let start = "转换技，出牌阶段限一次，",
-			end = "，然后你可以使用其中的一张牌。";
+			end = "。然后你可以使用其中的一张牌。";
 		return `${start}阳：${yang}；阴：${yin}${end}`;
 	},
 	clanjiexuan(player) {
