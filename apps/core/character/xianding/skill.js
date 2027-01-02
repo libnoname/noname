@@ -3972,7 +3972,7 @@ const skills = {
 								if (["wuxie", "shan", "tao"].includes(get.name(i, player))) {
 									return false;
 								}
-								let val = 5 - get.value(i, player);
+								let val = 8 - get.value(i, player);
 								if (player.getStorage("dcsbfangong")) {
 									val += 1;
 								}
@@ -3981,7 +3981,7 @@ const skills = {
 						) {
 							return "弃置牌";
 						}
-						if (list.includes("失去体力") && player.hp >= 3) {
+						if (list.includes("失去体力") && player.getHp() >= 3) {
 							return "失去体力";
 						}
 						return "cancel2";
@@ -3989,11 +3989,13 @@ const skills = {
 				})
 				.set("list", choiceList)
 				.forResult();
-			event.result = {
-				bool: result?.control !== "cancel2",
-				cost_data: result?.control,
-				targets: [trigger.player],
-			};
+			if (typeof result?.control != "string" && result.control != "cancel2") {
+				event.result = {
+					bool: true,
+					cost_data: result.control,
+					targets: [trigger.player],
+				};
+			}
 		},
 		async content(event, trigger, player) {
 			const user = event.targets[0];
@@ -4049,7 +4051,7 @@ const skills = {
 						prompt: "选择失去的体力值",
 						ai: () => {
 							const player = get.player();
-							return String(Math.min(4, Math.max(1, player.hp - 2)));
+							return String(Math.min(4, Math.max(1, player.getHp() - 2)));
 						},
 					})
 					.forResult();
