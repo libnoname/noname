@@ -1,4 +1,9 @@
 export default {
+	"#rejijun1": "黄巾覆首，联方而击。",
+	"#rejijun2": "天下皆苦，奉天集军。",
+	"#refangtong1": "分天下九州，定宇内方数。",
+	"#refangtong2": "天道一甲子，三循统数方。",
+	"#xin_zhangliang:die": "黄天不死，黄天不死！",
 	"#regongao1": "百战余生者，唯我大魏虎贲！",
 	"#regongao2": "大魏凭武立国，当以骨血为饲！",
 	"#rejuyi1": "举义旗，兴王师，伐不臣！",

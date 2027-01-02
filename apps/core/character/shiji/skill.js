@@ -9313,11 +9313,11 @@ const skills = {
 		audio: 2,
 		trigger: { global: "damageBegin4" },
 		filter(event, player) {
-			return player !== event.player && event.player.hp < player.hp && player.countCards("he") >= Math.max(1, player.hp);
+			return player !== event.player && event.player.getHp(true) <= player.getHp(true) && player.countCards("he") >= Math.max(1, player.getHp());
 		},
 		round: 1,
 		async cost(event, trigger, player) {
-			const num = Math.max(1, player.hp);
+			const num = Math.max(1, player.getHp());
 			const { player: target } = trigger;
 			event.result = await player
 				.chooseCard("he", get.prompt(event.skill, target), `交给其至少${get.cnNumber(num)}张牌，防止即将受到的伤害（${trigger.num}点）`, [num, player.countCards("he")], "allowChooseAll")
@@ -9362,32 +9362,41 @@ const skills = {
 		audio: 2,
 		trigger: { player: "phaseJieshuBegin" },
 		forced: true,
-		filter(event, player) {
-			let list = [];
-			player.getHistory("useCard", evt => {
-				list.add(get.type2(evt.card, false));
-			});
-			for (const card of ui.cardPile.childNodes) {
-				if (!list.includes(get.type2(card, false))) {
-					return true;
-				}
-			}
-			return false;
-		},
 		async content(event, trigger, player) {
-			const list = [];
+			const types = [];
 			const cards = [];
-			player.getHistory("useCard", evt => {
-				list.add(get.type2(evt.card, false));
-			});
-			for (const card of ui.cardPile.childNodes) {
-				let type = get.type2(card, false);
-				if (!list.includes(type)) {
-					list.push(type);
+			player.getHistory("useCard", evt => types.add(get.type2(evt.card, false)));
+			for(const type of ["basic", "trick", "equip"]) {
+				const card = get.cardPile(card => get.type2(card) == type, void 0, "random");
+				if (card) {
 					cards.push(card);
 				}
 			}
-			player.gain(cards, "gain2");
+			if (cards.length) {
+				await player.gain({ cards, animate: "gain2" });
+			}
+			if (types.length && player.hasCards("he")) {
+				await player.chooseToDiscard({forced: true, position: "he", selectCard: types.length});
+			}
+		},
+		group: "tianyin_lose",
+		subSkill: {
+			lose: {
+				audio: "tianyin",
+				forced: true,
+				trigger: {
+					player: "loseAfter",
+					global: ["loseAsyncAfter", "addJudgeAfter", "equipAfter", "gainAfter", "addToExpansionAfter"],
+				},
+				filter(event, player) {
+					const evt = event.getl?.(player);
+					const types = (evt?.cards2 || []).map(card => get.type2(card));
+					return types?.length >= 2;
+				},
+				async content(event, trigger, player) {
+					await player.draw();
+				},
+			},
 		},
 	},
 	//王甫赵累

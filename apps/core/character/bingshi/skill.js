@@ -3,6 +3,427 @@ import { lib, game, ui, get, ai, _status } from "noname";
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
 	//potential--潜在, 潜力, 可能, 电位, 潜能, 势
+	//势黄崇
+	potcujun: {
+		audio: 4,
+		logAudio: index => (typeof index == "number" ? `potcujun${index}.mp3` : 2),
+		trigger: { player: "phaseDiscardEnd" },
+		async cost(event, trigger, player) {
+			event.result = await player
+				.chooseTarget({
+					prompt: get.prompt2(event.skill),
+					ai: target => get.attitude(get.player(), target),
+				})
+				.forResult();
+		},
+		async content(event, trigger, player) {
+			const {
+				targets: [target],
+			} = event;
+			const targets = game.filterPlayer(current => current.inRangeOf(target)).sortBySeat();
+			if (!targets.length) return;
+			const map = await game.chooseAnyOL(targets, get.info(event.name).chooseToGive, [target]).forResult();
+			if (!map.size) {
+				return;
+			}
+			const cards = [];
+			for (const targetx of Array.from(map.keys())) {
+				const result = map.get(targetx);
+				if (result?.bool && result.cards?.length) {
+					cards.addArray(result.cards);
+				} else {
+					target.when("phaseUseBegin").step(async () => {
+						target.addTempSkill("potcujun_sha", "phaseAnyAfter");
+						target.addMark("potcujun_sha", 1, false);
+					});
+				}
+			}
+			if (cards.length) {
+				await target.gain(cards, "giveAuto");
+			}
+			if (target.countCards("h") < player.countCards("h")) {
+				const cards = [];
+				player.getHistory("lose", evt => {
+					if (evt.type != "discard" || evt.getParent("phaseDiscard") != trigger) {
+						return;
+					}
+					cards.addArray(evt.cards.filterInD("d").filter(card => get.is.damageCard(card)));
+				});
+				if (cards.length) {
+					await target.gain({ cards, animate: "gain2" });
+				}
+			}
+		},
+		chooseToGive(target, player) {
+			const next = target.chooseCard(`促军：是否交给${get.translation(player)}一张牌，否则其下个出牌阶段使用【杀】次数+1`, "he");
+			next.set("sourcex", player);
+			next.set("att", get.attitude(target, player));
+			next.set("ai", card => {
+				const { player, att, sourcex } = get.event();
+				if ((att > 0 && sourcex != _status.currentPhase) || !sourcex.needsToDiscard()) {
+					return 15 - get.value(card);
+				}
+				return 0;
+			});
+			return next;
+		},
+		subSkill: {
+			sha: {
+				intro: { content: "本阶段使用【杀】次数+#" },
+				onremove: true,
+				mod: {
+					cardUsable(card, player, num) {
+						if (card.name == "sha") return num + player.countMark("potcujun_sha");
+					},
+				},
+			},
+		},
+	},
+	potsili: {
+		audio: 4,
+		logAudio: () => 2,
+		trigger: { player: "changeHpAfter" },
+		filter(event, player) {
+			if (event.changedHp == 0) {
+				return false;
+			}
+			const evts = game.getGlobalHistory("changeHp", evt => evt.player == player && evt.changedHp != 0);
+			return evts.indexOf(event) == 0;
+		},
+		async cost(event, trigger, player) {
+			const result = await player
+				.chooseControl({
+					controls: ["选项一", "选项二", "背水！", "cancel2"],
+					prompt: "死励：你可选择一项",
+					choiceList: ["随机获得一张【杀】，你使用此牌不能被响应", "下个摸牌阶段摸牌数+1", "执行以上所有选择，然后你下回合开始时失去1点体力（不可叠加）"],
+					ai() {
+						const player = get.player();
+						if (player.getHp() > 1 || player.hasSkill("potsili_losehp")) return "背水！";
+						return player.countCards("hs", "sha") > 1 ? "选项二" : "选项一";
+					},
+				})
+				.forResult();
+			if (typeof result?.control == "string" && result.control != "cancel2") {
+				event.result = {
+					bool: true,
+					cost_data: result.control,
+				};
+			}
+		},
+		async content(event, trigger, player) {
+			const { cost_data: link } = event;
+			if (["选项一", "背水！"].includes(link)) {
+				const card = get.cardPile(card => card.name == "sha", void 0, "random");
+				if (card) {
+					player.addSkill("potsili_hit");
+					await player.gain({ cards: [card], animate: "gain2", gaintag: ["potsili_hit"] });
+				}
+			}
+			if (["选项二", "背水！"].includes(link)) {
+				player.addSkill("potsili_draw");
+				player.addMark("potsili_draw", 1, false);
+			}
+			if (link == "背水！") {
+				player.addSkill("potsili_losehp");
+			}
+		},
+		subSkill: {
+			hit: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.removeGaintag(skill);
+				},
+				silent: true,
+				trigger: { player: "useCard1" },
+				filter(event, player) {
+					return player.hasHistory("lose", evt => {
+						return (evt.relatedEvent || evt.getParent()) === event && evt.hs.length && Object.values(evt.gaintag_map).flat().includes("potsili_hit");
+					});
+				},
+				async content(event, trigger, player) {
+					trigger.directHit.addArray(game.players);
+					game.log(trigger.card, "不可被响应");
+				},
+			},
+			draw: {
+				intro: { content: "摸牌阶段摸牌数+#" },
+				forced: true,
+				charlotte: true,
+				trigger: { player: "phaseDrawBegin2" },
+				onremove: true,
+				filter(event, player) {
+					return !event.numFixed && player.hasMark("potsili_draw");
+				},
+				async content(event, trigger, player) {
+					trigger.num += player.countMark(event.name);
+					player.removeSkill(event.name);
+				},
+			},
+			losehp: {
+				charlotte: true,
+				forced: true,
+				mark: true,
+				intro: { content: "回合开始时，失去1点体力" },
+				audio: ["potsili3.mp3", "potsili4.mp3"],
+				trigger: { player: "phaseBegin" },
+				async content(event, trigger, player) {
+					player.removeSkill(event.name);
+					await player.loseHp();
+				},
+			},
+		},
+	},
+	//势黄权
+	potcuixian: {
+		audio: 6,
+		logAudio: index => (typeof index == "number" ? `potcuixian${index}.mp3` : 2),
+		trigger: { player: "useCardToPlayered" },
+		filter(event, player) {
+			if (!player.hasCards("he") && !event.target.hasCards("he")) return false;
+			return !get.is.virtualCard(event.card) && player != event.target && get.is.damageCard(event.card) && event.targets?.length == 1;
+		},
+		logTarget: "target",
+		usable: 2,
+		check(event, player) {
+			return get.attitude(player, event.target) < 0;
+		},
+		async content(event, trigger, player) {
+			const target = trigger.target;
+			let result;
+			if (player.hasCards("he")) {
+				result = await player
+					.chooseCard({
+						prompt: "催先：将一张牌置于武将上",
+						forced: true,
+						position: "he",
+						ai: card => 7 - get.value(card),
+					})
+					.forResult();
+				if (result?.bool && result.cards?.length) {
+					await player.addToExpansion({ cards: result.cards, gaintag: [event.name], source: player, animate: "give" });
+				}
+			}
+			if (target.hasCards("he")) {
+				result = await player
+					.choosePlayerCard({
+						prompt: `催先：将${get.translation(target)}一张牌置于其武将牌上`,
+						forced: true,
+						position: "he",
+						target,
+					})
+					.forResult();
+				if (result?.bool && result.links?.length) {
+					await target.addToExpansion({ cards: result.links, gaintag: [event.name], source: player, animate: "give" });
+				}
+			}
+			player
+				.when({ source: "damageSource" })
+				.filter(evt => evt.getParent(3) == trigger.getParent(2))
+				.step(async (event, trigger) => {
+					const target = trigger.player;
+					if (target?.isIn() && target.hasExpansions("potcuixian")) {
+						player.logSkill("potcuixian", [target], null, null, [get.rand(3, 4)]);
+						const cards = target.getExpansions("potcuixian"),
+							num = Math.ceil(cards.length / 2);
+						const result =
+							cards.length > 1
+								? await player
+										.chooseButton({
+											createDialog: [`催先：获得${num}张“催先”牌`, cards],
+											selectButton: num,
+											forced: true,
+											ai: button => get.buttonValue(button),
+										})
+										.forResult()
+								: { bool: true, links: cards };
+						if (result?.bool && result.links?.length) {
+							await player.gain({ cards: result.links, animate: "gain2" });
+						}
+					}
+				});
+		},
+		marktext: "催先",
+		intro: {
+			content: "expansion",
+			markcount: "expansion",
+		},
+		onremove(player, skill) {
+			const cards = player.getExpansions(skill);
+			if (cards.length) {
+				player.loseToDiscardpile(cards);
+			}
+		},
+		group: "potcuixian_effect",
+		subSkill: {
+			effect: {
+				audio: ["potcuixian5.mp3", "potcuixian6.mp3"],
+				trigger: { global: "phaseBegin" },
+				filter(event, player) {
+					return event.player.hasExpansions("potcuixian");
+				},
+				logTarget: "player",
+				forced: true,
+				locked: false,
+				async content(event, trigger, player) {
+					const target = trigger.player;
+					const cards = target.getExpansions("potcuixian"),
+						dam = cards.filter(card => get.is.damageCard(card)),
+						nodam = cards.removeArray(dam);
+					const controls = [],
+						choiceList = [];
+					const card = get.autoViewAs({ name: "juedou", isCard: true }, "susure");
+					if (nodam.length) {
+						controls.push("选项一");
+						choiceList.push(`获得${get.translation(nodam)}`);
+					}
+					if (dam.length || player.canUse(card, target)) {
+						controls.push("选项二");
+						choiceList.push(`${dam.length ? `令${get.translation(target)}获得${get.translation(dam)}，` : ""}你视为对其使用一张【决斗】`);
+					}
+					const result =
+						controls.length > 1
+							? await player
+									.chooseControl({
+										controls,
+										choiceList,
+										prompt: "催先：请选择一项",
+										ai() {
+											const { player, target } = get.event();
+											if (get.attitude(player, target) > 0) {
+												return "选项一";
+											}
+											return "选项二";
+										},
+										target,
+									})
+									.forResult()
+							: { control: controls[0] };
+					if (typeof result?.control == "string") {
+						if (result.control == "选项一") {
+							await player.gain({ cards: nodam, animate: "gain2" });
+						} else {
+							if (dam.length) {
+								await target.gain({ cards: dam, animate: "gain2" });
+							}
+							if (player.canUse(card, target)) {
+								await player.useCard({ card, targets: [target] });
+							}
+						}
+					}
+				},
+			},
+		},
+	},
+	potgushi: {
+		audio: 2,
+		forced: true,
+		trigger: {
+			player: "loseAfter",
+			global: ["equipAfter", "addJudgeAfter", "gainAfter", "loseAsyncAfter", "addToExpansionAfter"],
+		},
+		filter(event, player) {
+			return event.getl?.(player)?.cards2?.length;
+		},
+		getIndex(event, player) {
+			const evt = event.getl?.(player);
+			if (!evt) return [];
+			return ["h", "e", "j"].removeArray(player.getStorage("potgushi_used")).filter(pos => (evt[pos + "s"] || []).length > 0 && !player.hasCards(pos));
+		},
+		async content(event, trigger, player) {
+			const pos = event.indexedData;
+			player.addTempSkill(event.name + "_used");
+			player.markAuto(event.name + "_used", [pos]);
+			const bool = game.hasPlayer(current => current.getExpansions("potcuixian").some(card => get.is.damageCard(card))) && player.hasCards("he");
+			let result = bool
+				? await player
+						.chooseTarget({
+							prompt: "固势：用任意张牌替换一名角色“摧先”牌中的等量张伤害牌或点“取消”随机获得一张伤害牌，你使用此牌无次数限制",
+							filterTarget(card, player, target) {
+								return target.getExpansions("potcuixian").some(card => get.is.damageCard(card));
+							},
+							ai(target) {
+								const player = get.player();
+								const cards = target.getExpansions("potcuixian").filter(card => get.is.damageCard(card));
+								const own = player.getCards("he");
+								if (!cards.length || !own.length) return 0;
+								const gain = Math.max(...cards.map(card => get.value(card, player)));
+								const cost = Math.min(...own.map(card => get.value(card, player)));
+								return gain - cost + (get.attitude(player, target) < 0 ? 1 : 0);
+							},
+						})
+						.forResult()
+				: { bool: false, targets: [] };
+			if (result?.bool && result.targets?.length) {
+				const target = result.targets[0];
+				const cards = target.getExpansions("potcuixian").filter(card => get.is.damageCard(card));
+				if (!cards.length || !player.hasCards("he")) return;
+				player.line(target);
+				result = await player
+					.chooseToMove_new({
+						prompt: "固势：用任意手牌交换等量伤害牌",
+						list: [
+							["“催先”的伤害牌", cards],
+							["你的牌", player.getCards("he")],
+						],
+						filterMove(from, to) {
+							return typeof to != "number";
+						},
+						cards,
+						filterOk(moved) {
+							const { player, cards } = get.event();
+							return moved[0].length == cards.length && moved[1].length == player.getCards("he").length && moved[0].some(card => !cards.includes(card));
+						},
+						processAI(list) {
+							const player = get.player();
+							const cards = list[0][1].slice();
+							const own = list[1][1].slice();
+							if (!cards.length || !own.length) return [cards, own];
+							const take = cards.sort((a, b) => get.value(b, player) - get.value(a, player))[0];
+							const give = own.sort((a, b) => get.value(a, player) - get.value(b, player))[0];
+							return [cards.filter(card => card !== take).concat([give]), own.filter(card => card !== give).concat([take])];
+						},
+					})
+					.forResult();
+				if (result?.bool && result.moved?.length) {
+					const cuixian = result.moved[0].removeArray(cards),
+						hs = result.moved[1].removeArray(player.getCards("he"));
+					if (cuixian.length) {
+						await target.addToExpansion({ cards: cuixian, source: player, animate: "give", gaintag: ["potcuixian"] });
+					}
+					if (hs.length) {
+						await player.gain({ cards: hs, animate: "gain2" });
+					}
+				}
+			} else {
+				const card = get.cardPile(card => get.is.damageCard(card), void 0, "random");
+				if (card) {
+					await player.gain({ cards: [card], animate: "gain2", gaintag: ["potgushi"] });
+				}
+			}
+		},
+		subSkill: { used: { charlotte: true, onremove: true } },
+		mod: {
+			cardUsable(card) {
+				if (get.number(card) === "unsure" || card.cards?.some(card2 => card2.hasGaintag("potgushi"))) {
+					return Infinity;
+				}
+			},
+			//因为没有不计入次数所以要尽量后用这张牌
+			aiOrder(player, card, num) {
+				if (get.itemtype(card) === "card" && card.hasGaintag("potgushi")) {
+					return num - 0.1;
+				}
+			},
+			aiValue(player, card, num) {
+				if (get.itemtype(card) === "card" && card.hasGaintag("potgushi")) {
+					return num + 0.5;
+				}
+			},
+			aiUseful() {
+				return lib.skill.potgushi.mod.aiValue.apply(this, arguments);
+			},
+		},
+	},
 	//势赵云
 	potwuyi: {
 		audio: 6,

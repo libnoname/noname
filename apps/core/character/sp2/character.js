@@ -1,4 +1,11 @@
 const characters = {
+	star_wangyun: {
+		sex: "male",
+		group: "qun",
+		hp: 4,
+		skills: ["starshili"],
+		clans: ["太原王氏"],
+	},
 	star_zhugejin: {
 		sex: "male",
 		group: "wu",

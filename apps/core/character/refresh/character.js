@@ -22,7 +22,7 @@ const characters = {
 	xin_zhangliang: {
 		sex: "male",
 		group: "qun",
-		hp: 4,
+		hp: 5,
 		skills: ["rejijun", "refangtong"],
 	},
 	re_simalang: {

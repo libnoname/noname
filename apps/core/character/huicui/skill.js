@@ -2250,20 +2250,12 @@ const skills = {
 	dcmuzhen: {
 		audio: 2,
 		enable: "phaseUse",
-		onChooseToUse(event) {
-			if (game.online) {
-				return;
-			}
-			const count = event.player.getHistory("useSkill", evt => evt.skill == "dcmuzhen" && evt.event.getParent("phaseUse") === event.getParent()).length + 1;
-			event.set("dcmuzhen_count", count);
-		},
 		filter(event, player) {
 			const types = player
 					.getCards("he")
 					.map(card => get.type2(card))
-					.unique(),
-				count = event.dcmuzhen_count;
-			return types.length > 0 && types.some(type => !player.getStorage("dcmuzhen_used").includes(type) && player.countCards("he", card => get.type2(card, player) == type) >= count);
+					.unique();
+			return types.length > 0 && types.some(type => !player.getStorage("dcmuzhen_used").includes(type) && player.hasCards("he", card => get.type2(card, player) == type));
 		},
 		filterTarget: lib.filter.notMe,
 		filterCard(card, player) {
@@ -2275,10 +2267,7 @@ const skills = {
 			}
 			return get.type2(selected[0], player) == type && bool;
 		},
-		selectCard() {
-			const count = get.event().dcmuzhen_count;
-			return count;
-		},
+		selectCard: [1, 3],
 		position: "he",
 		complexCard: true,
 		lose: false,
@@ -2293,9 +2282,9 @@ const skills = {
 			player.addTempSkill(event.name + "_used", ["phaseChange", "phaseAfter"]);
 			player.markAuto(event.name + "_used", type);
 			await player.give(cards, target);
-			const list = [`令${str}弃置等量其他类型的牌`, `获得${str}场上等量的牌`, `令${str}展示牌堆顶等量的牌，并获得其中类型相同的牌`],
+			const list = [`令${str}弃置等量其他类型的牌`, `获得${str}场上等量的牌`, `令${str}展示牌堆顶等量的牌，并获得其中类型相同的牌，然后你获得其余牌`],
 				controls = [1, 2, 3].map(num => "选项" + (num == 2 ? "二" : get.cnNumber(num)));
-			if (!target.countGainableCards(player, "ej")) {
+			if (!target.hasGainableCards(player, "ej")) {
 				list[1] = `<span style="opacity:0.5; ">${list[1]}</span>`;
 				controls.remove(controls[1]);
 			}
@@ -2326,7 +2315,11 @@ const skills = {
 				await target.showCards(cardsx);
 				const gain = cardsx.filter(card => get.type(card, false) === type);
 				if (gain.length) {
-					await target.gain(gain, "gain2");
+					cardsx.removeArray(gain);
+					await target.gain({ cards: gain, animate: "gain2" });
+				}
+				if (cardsx.length) {
+					await player.gain({ cards: cardsx, animate: "gain2" });
 				}
 			}
 		},
@@ -2334,9 +2327,7 @@ const skills = {
 			used: {
 				onremove: true,
 				charlotte: true,
-				intro: {
-					content: "已交出过<span class=thundertext>$</span>",
-				},
+				intro: { content: "已交出过<span class=thundertext>$</span>" },
 			},
 		},
 	},

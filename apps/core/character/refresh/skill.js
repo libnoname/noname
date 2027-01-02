@@ -271,7 +271,7 @@ const skills = {
 		audio: 2,
 		trigger: { player: "useCardAfter" },
 		filter(event, player) {
-			return event.targets && event.targets.includes(player);
+			return event.targets?.includes(player);
 		},
 		frequent: true,
 		async content(event, trigger, player) {
@@ -285,18 +285,39 @@ const skills = {
 		},
 		async callback(event, trigger, player) {
 			const { card } = event;
-			if (typeof card?.number == "number") {
-				const next = player.addToExpansion(card, "gain2");
-				next.gaintag.add("rejijun");
-				await next;
+			const result = await player
+				.chooseControl({
+					controls: [`获得${get.translation(card)}`, `将${get.translation(card)}置入“方中”`],
+					prompt: "集军：请选择一项",
+					ai() {
+						const { card } = get.event();
+						if (!player.hasSkill("refangtong", null, false, false)) {
+							return `获得${get.translation(card)}`;
+						}
+						const num = player.getExpansions("rejijun").reduce((num, card) => {
+							const number = get.number(card, false);
+							return num + (typeof number === "number" ? number : 0);
+						}, 0);
+						if (num < 36) {
+							return `将${get.translation(card)}置入“方中”`;
+						}
+						return `获得${get.translation(card)}`;
+					},
+					card,
+				})
+				.forResult();
+			if (typeof result?.index == "number") {
+				if (result.index == 0) {
+					await player.gain({ cards: [card], animate: "gain2" });
+				} else {
+					await player.addToExpansion({ cards: [card], animate: "gain2", gaintag: ["rejijun"] });
+				}
 			}
 		},
 		onremove(player, skill) {
 			const cards = player.getExpansions(skill);
 			if (cards.length) {
-				player.loseToDiscardpile({
-					cards,
-				});
+				player.loseToDiscardpile({ cards });
 			}
 		},
 		intro: {
@@ -304,13 +325,12 @@ const skills = {
 			markcount: "expansion",
 		},
 		marktext: "方",
-		ai: { combo: "refangtong" },
 	},
 	refangtong: {
 		audio: 2,
 		trigger: { player: "phaseJieshuBegin" },
 		filter(event, player) {
-			return player.countCards("h") > 0;
+			return player.hasCards("he");
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -319,17 +339,18 @@ const skills = {
 					filterCard(card) {
 						return typeof card.number === "number";
 					},
+					position: "he",
 				})
 				.set("ai", card => {
-					var player = _status.event.player;
+					const player = get.player();
 					if (!game.hasPlayer(target => target != player && get.damageEffect(target, player, player, "thunder") > 0)) {
 						return 0;
 					}
 					if (
-						player.getExpansions("rejijun").reduce(function (num, card) {
+						player.getExpansions("rejijun").reduce((num, card) => {
 							const number = get.number(card, false);
 							return num + (typeof number === "number" ? number : 0);
-						}, 0) > 36
+						}, 0) >= 36
 					) {
 						return 1 / (get.value(card) || 0.5);
 					} else {
@@ -342,26 +363,21 @@ const skills = {
 				.forResult();
 		},
 		async content(event, trigger, player) {
-			const cards = event.cards;
-			await player.addToExpansion({
-				cards,
-				source: player,
-				animate: "give",
-				gaintag: ["rejijun"],
-			});
+			const { cards } = event;
+			await player.addToExpansion({ cards, source: player, animate: "give", gaintag: ["rejijun"] });
 			const result = await player
 				.chooseButton({
 					selectButton: [1, player.getExpansions("rejijun").length],
-					createDialog: ["###是否移去任意张“方”，对一名其他角色造成1点雷属性伤害？###若你移去的“方”的点数和大于36，则改为造成3点雷属性伤害", player.getExpansions("rejijun")],
+					createDialog: ["###是否移去任意张“方”，对一名其他角色造成1点雷属性伤害？###若你移去的“方”的点数和不小于36，则改为造成3点雷属性伤害", player.getExpansions("rejijun")],
 					allowChooseAll: true,
 					ai(button) {
-						var player = _status.event.player;
-						var cards = player.getExpansions("rejijun");
+						const player = get.player();
+						const cards = player.getExpansions("rejijun");
 						if (
 							cards.reduce((num, card) => {
 								const number = get.number(card, false);
 								return num + (typeof number === "number" ? number : 0);
-							}, 0) <= 36
+							}, 0) < 36
 						) {
 							if (!ui.selected.buttons.length) {
 								const number = get.number(button.link, false);
@@ -372,12 +388,11 @@ const skills = {
 							}
 							return 0;
 						} else {
-							var num = 0,
+							let num = 0,
 								list = [];
 							cards.sort((a, b) => {
 								const numberA = get.number(a, false);
 								const numberB = get.number(b, false);
-
 								if (typeof numberA !== "number") {
 									return 1;
 								}
@@ -393,7 +408,7 @@ const skills = {
 									continue;
 								}
 								num += number;
-								if (num > 36) {
+								if (num >= 36) {
 									break;
 								}
 							}
@@ -407,10 +422,11 @@ const skills = {
 					result.links.reduce((num, card) => {
 						const number = get.number(card, false);
 						return num + (typeof number === "number" ? number : 0);
-					}, 0) > 36;
+					}, 0) >= 36;
 				await player.loseToDiscardpile({ cards: result.links });
 				const result2 = await player
 					.chooseTarget({
+						forced: true,
 						prompt: "请选择一名其他角色",
 						prompt2: `对其造成${bool ? 3 : 1}点雷属性伤害`,
 						filterTarget: lib.filter.notMe,
@@ -422,10 +438,7 @@ const skills = {
 				if (result2?.bool && result2.targets?.length) {
 					const target = result2.targets[0];
 					player.line(target, "thunder");
-					await target.damage({
-						num: bool ? 3 : 1,
-						nature: "thunder",
-					});
+					await target.damage({ num: bool ? 3 : 1, nature: "thunder" });
 				}
 			}
 		},
@@ -433,23 +446,17 @@ const skills = {
 			let cards = player.getExpansions("rejijun"),
 				num = 0;
 			cards.push(card);
-			if (
-				cards.reduce(function (num, card) {
-					return num + get.number(card, false);
-				}, 0) <= 36
-			) {
+			if (cards.reduce((num, card) => num + get.number(card, false), 0) < 36) {
 				return false;
 			}
-			// @ts-ignore
 			cards.sort((a, b) => get.number(b, false) - get.number(a, false));
 			let bool = false;
 			for (let i = 0; i < cards.length; i++) {
 				if (cards[i] == card) {
 					bool = true;
 				}
-				// @ts-ignore
 				num += get.number(cards[i], false);
-				if (num > 36) {
+				if (num >= 36) {
 					break;
 				}
 			}

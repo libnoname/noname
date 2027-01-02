@@ -579,12 +579,14 @@ const skills = {
 					[`${get.translation(target)}的手牌`, cards],
 					[["弃置"], ["置于牌堆顶"]],
 				])
-				.set("filterOk", moved => (
-					moved[1]
-						.slice()
-						.concat(moved[2])
-						.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
-				))
+				.set(
+					"filterOk",
+					moved =>
+						moved[1]
+							.slice()
+							.concat(moved[2])
+							.filter(card => get.suit(card) === get.info("wxdl_huamao").getSuit(get.player(), "huamao_gongxin")).length === 1
+				)
 				.set("filterMove", (from, to, moved) => {
 					if (moved[0].includes(from.link) && moved[1].length + moved[2].length >= 1 && [1, 2].includes(to)) {
 						return false;
@@ -627,9 +629,7 @@ const skills = {
 		onremove: true,
 		trigger: { player: "damageBegin4" },
 		filter(event, player) {
-			return (
-				player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0
-			);
+			return player.countCards("h", card => _status.connectMode || get.suit(card, player) === get.info("wxdl_huamao").getSuit(player, "huamao_tianxiang")) > 0 && event.num > 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1050,9 +1050,7 @@ const skills = {
 							return [1, 1];
 						}
 						let pos = player.hasSkillTag("viewHandcard", null, target, true) ? "hes" : "e";
-						if (
-							target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)
-						) {
+						if (target.hasCard(cardx => get.suit(cardx) === get.info("wxdl_huamao").getSuit(player, "huamao_leiji"), pos)) {
 							return [1, 4];
 						}
 						if (pos === "e") {
@@ -1071,14 +1069,7 @@ const skills = {
 			if (event.getParent().triggeredTargets3.length > 1) {
 				return false;
 			}
-			return (
-				get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") &&
-				_status.currentPhase === event.player &&
-				event.targets &&
-				event.targets.length &&
-				event.player !== player &&
-				game.countPlayer2(current => current.getHistory("damage").length > 0) === 0
-			);
+			return get.suit(event.card) === get.info("wxdl_huamao").getSuit(player, "huamao_zuoding") && _status.currentPhase === event.player && event.targets && event.targets.length && event.player !== player && game.countPlayer2(current => current.getHistory("damage").length > 0) === 0;
 		},
 		async cost(event, trigger, player) {
 			event.result = await player
@@ -1128,13 +1119,16 @@ const skills = {
 				.when("useCardAfter")
 				.filter(evt => evt.getParent() === event.getParent())
 				.step(async (event, trigger, player) => {
-					const targets = game.filterPlayer(current => current.getHistory("lose", evt => {
-						const cards = evt.cards2;
-						if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
-							return false;
-						}
-						return evt.visible;
-					}).length);
+					const targets = game.filterPlayer(
+						current =>
+							current.getHistory("lose", evt => {
+								const cards = evt.cards2;
+								if (!evt.getParent(evt => evt === trigger, true, true) || !cards.some(card => get.suit(card) === get.info("wxdl_huamao").getSuit(player, "huamao_miehai"))) {
+									return false;
+								}
+								return evt.visible;
+							}).length
+					);
 					if (!targets?.length) {
 						return;
 					}
@@ -1616,25 +1610,27 @@ const skills = {
 					}
 				};
 				await Promise.any(
-					humans.map(current => new Promise((resolve, reject) => {
-							if (current.isOnline()) {
-								current.send(send, current, player, eventId);
-								current.wait(solve(resolve, reject));
-							} else {
-								const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
-								const solver = solve(resolve, reject);
-								if (_status.connectMode) {
-									game.me.wait(solver);
-								}
-								return next.forResult().then(result => {
-									if (_status.connectMode && !answer_ok) {
-										game.me.unwait(result, current);
-									} else {
-										solver(result, current);
+					humans.map(
+						current =>
+							new Promise((resolve, reject) => {
+								if (current.isOnline()) {
+									current.send(send, current, player, eventId);
+									current.wait(solve(resolve, reject));
+								} else {
+									const next = lib.skill.wxdl_kejie.chooseBool(current, player, eventId);
+									const solver = solve(resolve, reject);
+									if (_status.connectMode) {
+										game.me.wait(solver);
 									}
-								});
-							}
-						})
+									return next.forResult().then(result => {
+										if (_status.connectMode && !answer_ok) {
+											game.me.unwait(result, current);
+										} else {
+											solver(result, current);
+										}
+									});
+								}
+							})
 					)
 				).catch(() => {});
 				game.broadcastAll("cancel", eventId);
@@ -1744,6 +1740,251 @@ const skills = {
 				game.filterPlayer(() => true),
 				func
 			);
+		},
+	},
+	//蔡文姬
+	wxdljiayin: {
+		audio: 2,
+		forced: true,
+		trigger: {
+			global: "phaseBefore",
+			player: "enterGame",
+		},
+		filter(event, player) {
+			return event.name != "phase" || game.phaseNumber == 0;
+		},
+		async content(event, trigger, player) {
+			await player.drawTo(18);
+			const targets = game.filterPlayer();
+			while (player.hasCards("he") && targets.length) {
+				const result = await player
+					.chooseCardTarget({
+						prompt: "笳音：将一张牌置于一名角色的武将牌上称为“音”",
+						filterTarget(card, player, target) {
+							return get.event().targets.includes(target);
+						},
+						forced: true,
+						targets,
+						ai1(card) {
+							return -get.value(card);
+						},
+					})
+					.forResult();
+				if (result?.bool && result.cards?.length && result.targets?.length) {
+					const {
+						cards,
+						targets: [target],
+					} = result;
+					player.line(target);
+					targets.remove(target);
+					player.$give(cards, target, false);
+					await target.addToExpansion({ cards, source: player, gaintag: [event.name] });
+				}
+			}
+		},
+		marktext: "音",
+		intro: {
+			content: "expansion",
+			markcount: "expansion",
+		},
+		onremove(player, skill) {
+			const cards = player.getExpansions(skill);
+			if (cards.length) {
+				player.loseToDiscardpile(cards);
+			}
+		},
+	},
+	wxdlaishi: {
+		audio: 2,
+		trigger: { global: "damageEnd" },
+		filter(event, player) {
+			return event.card?.name == "sha" && lib.suit.includes(get.suit(event.card));
+		},
+		derivation: "beige",
+		async content(event, trigger, player) {
+			const cards = [],
+				targets = [];
+			for (const target of [trigger.player, trigger.source]) {
+				if (target?.isIn() && target.hasExpansions("wxdljiayin")) {
+					cards.addArray(target.getExpansions("wxdljiayin"));
+					targets.push(target);
+				}
+			}
+			if (cards.length) {
+				player.line(targets);
+				await player.gain({ cards, animate: "gain2" });
+			}
+			const suit = get.suit(trigger.card);
+			let prompt2 = "你可以令",
+				func,
+				target;
+			switch (suit) {
+				case "heart":
+					if (trigger.player?.isIn() && trigger.player.isDamaged()) {
+						target = trigger.player;
+						prompt2 += `${get.translation(trigger.player)}回复1点体力`;
+						func = async player => await player.recover();
+					}
+					break;
+				case "diamond":
+					if (trigger.player?.isIn()) {
+						target = trigger.player;
+						prompt2 += `${get.translation(trigger.player)}摸两张牌`;
+						func = async player => await player.draw(2);
+					}
+					break;
+				case "spade":
+					if (trigger.source?.isIn()) {
+						target = trigger.source;
+						prompt2 += `${get.translation(trigger.source)}翻面`;
+						func = async player => await player.turnOver();
+					}
+					break;
+				default:
+					if (trigger.source?.isIn() && trigger.source.hasCards("he")) {
+						target = trigger.source;
+						prompt2 += `${get.translation(trigger.source)}弃置两张牌`;
+						func = async player => await player.chooseToDiscard({ forced: true, position: "he", selectCard: 2 });
+					}
+					break;
+			}
+			if (!target?.isIn()) return;
+			const result = await player
+				.chooseBool({
+					prompt: get.prompt("beige", target),
+					prompt2,
+					ai() {
+						const { player, target, suit } = get.event();
+						if (get.attitude(player, target) > 0) {
+							return ["heart", "diamond"].includes(suit);
+						}
+						return suit == "clab" || !target.isTurnedOver();
+					},
+					target,
+					suit,
+				})
+				.forResult();
+			if (result?.bool) {
+				player.logSkill("beige", target);
+				await func(target);
+			}
+		},
+	},
+	wxdlwenxing: {
+		audio: 2,
+		forced: true,
+		trigger: { player: "phaseDiscardBefore" },
+		async content(event, trigger, player) {
+			trigger.cancel();
+			const num = lib.suit.slice().removeArray(player.getHistory("useCard").flatMap(evt => get.suit(evt.card))).length;
+			if (player.countCards("he") >= num && num > 0) {
+				const list = get.inpileVCardList(info => {
+					if (info[0] != "trick") return false;
+					const card = get.autoViewAs({ name: info[2], nature: info[2] }, "unsure");
+					return player.hasUseTarget(card);
+				});
+				if (!list.length) return;
+				let result,
+					num2 = 0;
+				while (num2 < 3) {
+					//防止一些特殊情况无限了
+					num2++;
+					result = await player
+						.chooseButton({
+							createDialog: [`文幸：请选择一张普通锦囊牌`, [list, "vcard"]],
+							forced: true,
+							filterButton(button, player) {
+								const card = get.autoViewAs({ name: button.link[2], nature: button.link[2] }, "unsure");
+								return player.hasUseTarget(card);
+							},
+							ai(button) {
+								const player = get.player();
+								const card = get.autoViewAs({ name: button.link[2], nature: button.link[2] }, "unsure");
+								return player.getUseValue(card);
+							},
+						})
+						.forResult();
+					if (result?.bool && result.links?.length) {
+						const card = get.autoViewAs({ name: result.links[0][2], nature: result.links[0][3] });
+						if (player.hasUseTarget(card)) {
+							const name = `${event.name}_backup`;
+							game.broadcastAll(
+								(name, card) => {
+									lib.skill[name].viewAs = card;
+								},
+								name,
+								card
+							);
+							const next = player.chooseToUse();
+							next.set("openskilldialog", `文幸：将${num}张牌当${get.translation(card)}使用`);
+							next.set("selectCard", num);
+							next.set("norestore", true);
+							next.set("_backupevent", name);
+							next.set("custom", {
+								add: {},
+								replace: { window() {} },
+							});
+							next.backup(name);
+							result = await next.forResult();
+							if (result?.bool) {
+								return;
+							}
+						}
+					}
+				}
+			}
+		},
+		mod: {
+			cardEnabled(card, player) {
+				if (!player.isPhaseUsing()) return;
+				if (player.getStorage("wxdlwenxing_mark").includes(get.suit(card))) return false;
+			},
+		},
+		init(player, skill) {
+			player.addSkill(skill + "_mark");
+		},
+		onremove(player, skill) {
+			player.removeSkill(skill + "_mark");
+		},
+		subSkill: {
+			backup: {
+				filterCard(card) {
+					return get.itemtype(card) == "card";
+				},
+				position: "hes",
+				popname: true,
+				log: false,
+			},
+			mark: {
+				charlotte: true,
+				init(player, skill) {
+					if (player.isPhaseUsing()) {
+						const evtx = get.event().getParent("phaseUse");
+						const suits = player
+							.getHistory("useCard", evt => lib.suit.includes(get.suit(evt.card)) && evt.getParent("phaseUse") == evtx)
+							.flatMap(evt => get.suit(evt.card))
+							.unique()
+							.sort((a, b) => lib.suit.indexOf(b) - lib.suit.indexOf(a));
+						if (suits.length) {
+							player.setStorage(skill, suits, true);
+							player.addTip(skill, `文幸 ${suits.map(suit => get.translation(suit)).join("")}`);
+						}
+					}
+				},
+				onremove(player, skill) {
+					player.removeTip(skill);
+					player.removeStorage(skill, true);
+				},
+				intro: { content: "本阶段已使用花色：$" },
+				silent: true,
+				trigger: { player: ["useCard", "phaseUseAfter"] },
+				filter(event, player) {
+					return player.isPhaseUsing();
+				},
+				async content(event, trigger, player) {
+					get.info(event.name)[trigger.name == "useCard" ? "init" : "onremove"](player, event.name);
+				},
+			},
 		},
 	},
 };

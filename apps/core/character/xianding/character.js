@@ -1,4 +1,23 @@
 const characters = {
+	dc_sb_wutugu: {
+		sex: "male",
+		group: "qun",
+		hp: 12,
+		skills: ["dcsbeyuan", "dcsbjiwei", "dcsbfenluan"],
+		names: "null|null",
+	},
+	dc_sb_guotu: {
+		sex: "male",
+		group: "qun",
+		hp: 4,
+		skills: ["dcsbxianhuo", "dcsbjueji"],
+	},
+	v_yuanshao: {
+		sex: "male",
+		group: "qun",
+		hp: 5,
+		skills: ["dczheao", "dcqingjue", "dczhilve"],
+	},
 	dc_baosanniang: {
 		sex: "female",
 		group: "shu",
@@ -435,7 +454,7 @@ const characters = {
 	dc_sb_luxun: {
 		sex: "male",
 		group: "wu",
-		hp: 3,
+		hp: 4,
 		skills: ["dcsbjunmou", "dcsbzhanyan"],
 		clans: ["吴郡陆氏"],
 	},

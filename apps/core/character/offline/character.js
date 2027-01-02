@@ -138,6 +138,12 @@ const characters = {
 		hp: 3,
 		skills: ["psguixin", "psshenzun", "psfeiying"],
 	},
+	wxdl_caiwenji: {
+		sex: "female",
+		group: "qun",
+		hp: 3,
+		skills: ["wxdljiayin", "wxdlaishi", "wxdlwenxing"],
+	},
 	wxdl_caopi: {
 		sex: "male",
 		group: "wei",

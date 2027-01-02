@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	star_wangyun: "星王允",
+	star_wangyun_prefix: "星",
+	starshili: "仕厉",
+	starshili_info: `每轮开始时，你可以将武将牌翻面。若你的武将牌背面向上：<br>1.你成为其他角色使用【杀】的目标后可视为对其使用一张【杀】，若你的【杀】造成伤害，你摸一张牌且该角色的【杀】无效；<br>2.当你进入濒死状态时，你可复原武将牌并将体力值回复至1点。<br>你的武将牌翻回正面时，你获得${get.poptip("starmouji")}}，然后本轮结束时，你失去${get.poptip("starmouji")}}并获得一个额外回合。`,
+	starmouji: "谋济",
+	starmouji_info: "每个回合结束时，你摸两张牌。你使用以此法获得的锦囊牌不限距离且不能被响应。",
 	star_zhugejin: "星诸葛瑾",
 	star_zhugejin_prefix: "星",
 	starzunjian: "尊谏",
