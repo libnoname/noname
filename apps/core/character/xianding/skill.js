@@ -82,7 +82,7 @@ const skills = {
 							: { bool: true, targets: game.filterPlayer(current => current != player) };
 					if (result?.bool && result.targets?.length) {
 						player.clearMark("dcsbfenluan", false);
-						const card = get.autoViewAs({ name }, "unsure");
+						const card = get.autoViewAs({ name, isCard: true }, "unsure");
 						const targets = result.targets.filter(current => target.canUse(card, current, false, false)).sortBySeat();
 						if (!targets.length) return;
 						const next = target.useCard({ card, targets, addCount: true });
