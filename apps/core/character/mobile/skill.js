@@ -29154,20 +29154,29 @@ const skills = {
 			return typeof player.storage.fengji == "number" && player.countCards("h") >= player.storage.fengji;
 		},
 		async content(event, trigger, player) {
-			await player.draw(3);
+			await player.draw(2);
 			player.addTempSkill("fengji_effect");
 		},
 		group: "fengji_mark",
 		intro: { content: "上回合结束时的手牌数：#" },
 		subSkill: {
 			mark: {
+				audio: "fengji",
 				trigger: { player: "phaseEnd" },
-				silent: true,
+				forced: true,
+				locked: false,
+				init(player, skill) {
+					player.storage.fengji ??= 0;
+					player.markSkill("fengji");
+					player.addTip(skill, `${get.translation(skill)}, ${player.storage.fengji}`);
+				},
+				onremove(player, skill) {
+					player.removeTip(skill);
+				},
 				async content(event, trigger, player) {
 					player.storage.fengji = player.countCards("h");
-					if (player.hasSkill("fengji")) {
-						player.markSkill("fengji");
-					}
+					player.markSkill("fengji");
+					player.addTip(event.name, `${get.translation(event.name)}, ${player.storage.fengji}`);
 				},
 			},
 			effect: {
@@ -29194,11 +29203,6 @@ const skills = {
 			}
 			return target != player;
 		},
-		// filterCard: lib.filter.cardDiscardable,
-		// position: "he",
-		// check(card) {
-		// 	return 6 - get.value(card);
-		// },
 		async content(event, trigger, player) {
 			const { target } = event;
 			const list = lib.inpile
