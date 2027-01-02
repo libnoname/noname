@@ -18561,9 +18561,7 @@ const skills = {
 	//曹羲
 	olgangshu: {
 		audio: 2,
-		trigger: {
-			player: "useCardAfter",
-		},
+		trigger: { player: "useCardAfter" },
 		filter(event, player) {
 			return get.type2(event.card, false) != "basic";
 		},
@@ -18573,43 +18571,31 @@ const skills = {
 			}
 			return player.storage.olgangshu_buff;
 		},
-		direct: true,
 		group: "olgangshu_reset",
-		async content(event, trigger, player) {
+		async cost(event, trigger, player) {
 			const info = lib.skill.olgangshu.getInfo(player);
 			const result = await player
 				.chooseControl("攻击范围(" + info[0] + ")", "摸牌数(" + info[1] + ")", "使用杀的上限(" + info[2] + ")", "cancel2")
-				.set("prompt", get.prompt("olgangshu"))
-				.set("prompt2", '<div class="text center">令以下一个数值+1（每项至多+5）：<br>1.攻击范围；<br>2.下个摸牌阶段的摸牌数；<br>3.使用【杀】的次数上限。</div>')
+				.set("prompt", get.prompt(event.skill))
+				.set("prompt2", `<div class="text center">令以下一个数值+1（每项至多+5）：<br>1.攻击范围；<br>2.下个摸牌阶段的摸牌数；<br>3.使用【杀】的次数上限。</div>`)
 				.set("ai", () => {
-					return _status.event.choice;
+					return get.event().choice;
 				})
 				.set(
 					"choice",
 					(function () {
-						var info = lib.skill.olgangshu.getInfo(player);
+						const info = lib.skill.olgangshu.getInfo(player);
 						if (info[1] == 0) {
 							return 1;
 						}
-						if (
-							info[2] < 5 &&
-							player.hasCard(card => {
-								return get.name(card) == "sha" && player.hasValueTarget(card);
-							}, "hs") &&
-							!player.getCardUsable("sha")
-						) {
+						if (info[2] < 5 && player.hasCards("hs", card => get.name(card) == "sha" && player.hasValueTarget(card)) && !player.getCardUsable("sha")) {
 							return 2;
 						}
-						if (
-							info[0] < 5 &&
-							!game.hasPlayer(current => {
-								return player.inRange(current) && get.effect(current, { name: "sha" }, player, player) > 0;
-							})
-						) {
+						if (info[0] < 5 && !game.hasPlayer(current => player.inRange(current) && get.effect(current, { name: "sha" }, player, player) > 0)) {
 							return 0;
 						}
-						var rand = Math.random();
-						var list = [0, 1, 2].filter(i => info[i] < 5);
+						const rand = Math.random();
+						const list = [0, 1, 2].filter(i => info[i] < 5);
 						if (!list.length) {
 							return "cancel2";
 						}
@@ -18626,18 +18612,28 @@ const skills = {
 					})()
 				)
 				.forResult();
-			if (result.control != "cancel2") {
-				player.logSkill("olgangshu");
-				player.addSkill("olgangshu_buff");
-				info[result.index] = Math.min(5, info[result.index] + 1);
-				game.log(player, "的", result.control.slice(0, result.control.indexOf("(")), "#y+1");
-				player.markSkill("olgangshu_buff");
-				lib.skill.olgangshu.subSkill.buff.init(player);
+			if (typeof result?.index == "number" && result.control != "cancel2") {
+				event.result = {
+					bool: true,
+					cost_data: {
+						control: result.control,
+						index: result.index,
+					},
+				};
 			}
 		},
-		ai: {
-			threaten: 3,
+		async content(event, trigger, player) {
+			const {
+				cost_data: { control, index },
+			} = event;
+			const info = lib.skill.olgangshu.getInfo(player);
+			player.addSkill("olgangshu_buff");
+			info[index] = Math.min(5, info[index] + 1);
+			game.log(player, "的", control.slice(0, control.indexOf("(")), "#y+1");
+			player.markSkill("olgangshu_buff");
+			lib.skill.olgangshu.subSkill.buff.init(player);
 		},
+		ai: { threaten: 3 },
 		subSkill: {
 			buff: {
 				audio: "olgangshu",
@@ -18708,9 +18704,7 @@ const skills = {
 			},
 			reset: {
 				audio: "olgangshu",
-				trigger: {
-					global: ["shaMiss", "eventNeutralized"],
-				},
+				trigger: { global: ["shaMiss", "eventNeutralized"] },
 				filter(event, player) {
 					if (event.type != "card") {
 						return false;
@@ -18734,11 +18728,8 @@ const skills = {
 	},
 	oljianxuan: {
 		audio: 2,
-		trigger: {
-			player: "damageEnd",
-		},
-		direct: true,
-		async content(event, trigger, player) {
+		trigger: { player: "damageEnd" },
+		async cost(event, trigger, player) {
 			const info = lib.skill.olgangshu.getInfo(player);
 			const list = [];
 			list.add(player.getAttackRange());
@@ -18746,18 +18737,19 @@ const skills = {
 			list.add(player.getCardUsable("sha", true));
 			list.sort();
 			const str = list.join("、").replace(/(.*)、/, "$1或");
-			event.list = list;
-			const result = await player
-				.chooseTarget(get.prompt("oljianxuan"), "令一名角色摸一张牌，然后若其手牌数为" + str + "，其重复此流程")
+			event.result = await player
+				.chooseTarget(get.prompt(event.skill), `令一名角色摸一张牌${player.hasSkill("olgangshu", null, false, false) ? `，然后若其手牌数为${str}，其重复此流程` : ""}`)
 				.set("ai", target => {
-					var list = _status.event.list;
-					var player = _status.event.player;
-					var att = get.attitude(player, target);
+					const { list, player } = get.event();
+					const att = get.attitude(player, target);
 					if (att <= 0) {
 						return 0;
 					}
-					var num = target.countCards("h") + 1;
-					var value = 1;
+					if (!player.hasSkill("olgangshu", null, false, false)) {
+						return att;
+					}
+					let num = target.countCards("h") + 1;
+					let value = 1;
 					while (true) {
 						if (list.includes(num)) {
 							value++;
@@ -18770,20 +18762,22 @@ const skills = {
 				})
 				.set("list", list)
 				.forResult();
-			if (result.bool) {
-				const target = result.targets[0];
-				event.target = target;
-				player.logSkill("oljianxuan", target);
-				if (player != target) {
-					player.addExpose(0.15);
-				}
-			} else {
-				event.finish();
-				return;
+		},
+		async content(event, trigger, player) {
+			const info = lib.skill.olgangshu.getInfo(player);
+			const list = [];
+			list.add(player.getAttackRange());
+			list.add(2 + info[1]);
+			list.add(player.getCardUsable("sha", true));
+			list.sort();
+			const str = list.join("、").replace(/(.*)、/, "$1或");
+			const target = event.targets[0];
+			if (player != target) {
+				player.addExpose(0.15);
 			}
 			while (true) {
-				await event.target.draw();
-				if (!event.list.includes(event.target.countCards("h"))) {
+				await target.draw();
+				if (!list.includes(target.countCards("h")) || !player.hasSkill("olgangshu", null, false, false)) {
 					break;
 				}
 			}
