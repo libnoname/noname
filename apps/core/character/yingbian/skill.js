@@ -2014,6 +2014,11 @@ const skills = {
 					list.push(characterName);
 				}
 			}
+			game.countPlayer2(current => {
+				list.remove(current.name);
+				list.remove(current.name1);
+				list.remove(current.name2);
+			});
 			for (const characterName of list) {
 				if (characterName.indexOf("gz_jun") === 0) {
 					continue;
