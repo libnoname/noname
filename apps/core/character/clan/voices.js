@@ -1,4 +1,9 @@
 export default {
+	"#clanfuyao1": "日精炼魂，枯骸生津。十转八难，功登飞天。",
+	"#clanfuyao2": "今得上仙，飞升虚空。体今无形，常与道同。",
+	"#clanfenshi_clan_zhugeguo1": "仙人者，不得持威势以凌世间。",
+	"#clanfenshi_clan_zhugeguo2": "夫欲修道，当轻鄙荣贵，不孜孜于仕禄。",
+	"#clan_zhugeguo:die": "凝思邪气至，八景合飞空。",
 	"#clankuanqu1": "敬我几分薄面，还你一个人情。",
 	"#clankuanqu2": "谅你拳拳款曲，留你一个全尸。",
 	"#clananliu1": "两帜旌旗明眼，暗里无数刀锋。",
