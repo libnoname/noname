@@ -12424,8 +12424,7 @@ const skills = {
 			}
 			const result = await player
 				.chooseButtonTarget({
-					createDialog: ["博鉴：请选择一张牌交给一名角色", cards],
-					forced: true,
+					createDialog: ["博鉴：你可以将一张牌交给一名角色", cards],
 					filterTarget: true,
 					ai1(button) {
 						return get.value(button.link);
@@ -12436,13 +12435,10 @@ const skills = {
 					},
 				})
 				.forResult();
-			if (result.bool) {
+			if (result?.bool && result.links?.length && result.targets?.length) {
 				const target = result.targets[0];
 				player.line(target, "green");
-				await target.gain({
-					cards: result.links,
-					animate: "gain2",
-				});
+				await target.gain({ cards: result.links, animate: "gain2" });
 			}
 		},
 	},
@@ -12468,125 +12464,92 @@ const skills = {
 			if (player.countCards("h") < game.countPlayer()) {
 				return;
 			}
-			const descriptions = {
-				ban: "本轮〖济危〗失效",
-				loseHp: "失去1点体力",
-				black: "分配任意张黑色手牌",
-				red: "分配任意张红色手牌",
-			};
-			const used = player.getStorage("mbjiwei_round");
-			const canGive = game.hasPlayer(current => current !== player);
-			const choices = Object.keys(descriptions).filter(key => {
-				if (used.includes(key)) {
-					return false;
+			const controls = ["技能失效", "分配牌"].removeArray(player.getStorage(event.name + "_used"));
+			if (player.countCards("h") < 2) controls.remove("分配牌");
+			if (!controls.length) return;
+			const result =
+				controls.length > 1
+					? await player
+							.chooseControl({
+								controls,
+								choiceList: ["此技能本轮失效", "分配给其他角色至少两张手牌"],
+								prompt: "济危：请选择一项",
+								ai() {
+									const player = get.player();
+									if (game.hasPlayer(current => get.attitude(player, current) > 0)) {
+										return "分配牌";
+									}
+									return "技能失效";
+								},
+							})
+							.forResult()
+					: { control: controls[0] };
+			if (typeof result?.control == "string") {
+				player.addTempSkill(event.name + "_used", "roundStart");
+				player.markAuto(event.name + "_used", [result.control]);
+				if (result.control == "技能失效") {
+					player.tempBanSkill(event.name, "roundStart");
+					return;
 				}
-				return key === "ban" || key === "loseHp" || (canGive && player.hasCard(card => get.color(card) === key, "h"));
-			});
-			if (!choices.length) {
-				return;
-			}
-			let choice = choices[0];
-			if (choices.length > 1) {
-				const { index } = await player
-					.chooseControl({
-						prompt: "济危：请选择一项",
-						choiceList: choices.map(key => descriptions[key]),
-						ai() {
-							const { player, choices } = get.event();
-							const hasFriend = game.hasPlayer(current => current !== player && get.attitude(player, current) > 0);
-							const scores = choices.map(key => {
-								if (key === "ban") {
-									return 0;
-								}
-								if (key === "loseHp") {
-									return player.hp > 2 || get.effect(player, { name: "losehp" }, player, player) > 0 ? 1 : -1;
-								}
-								if (!hasFriend) {
-									return -2;
-								}
-								const cards = player.getCards("h", card => get.color(card) === key);
-								return 7 - Math.min(...cards.map(card => get.value(card, player)));
-							});
-							return scores.indexOf(Math.max(...scores));
-						},
-					})
-					.set("choices", choices)
-					.forResult();
-				choice = choices[index];
-			}
-			player.addTempSkill("mbjiwei_round", "roundStart");
-			player.markAuto("mbjiwei_round", [choice]);
-			if (choice === "ban") {
-				player.tempBanSkill("mbjiwei", "roundStart");
-				return;
-			}
-			if (choice === "loseHp") {
-				await player.loseHp();
-				return;
-			}
-			if (_status.connectMode) {
-				game.broadcastAll(() => {
-					_status.noclearcountdown = true;
-				});
-			}
-			const given = new Map();
-			while (player.hasCard(card => get.color(card) === choice && !card.hasGaintag("mbjiwei_given"), "h")) {
-				const result = await player
-					.chooseCardTarget({
-						prompt: `济危：请选择要分配的${get.translation(choice)}手牌和目标${given.size ? "（取消结束分配）" : ""}`,
-						forced: !given.size,
-						position: "h",
-						selectCard: [1, Infinity],
-						allowChooseAll: true,
-						filterCard(card) {
-							return get.color(card) === get.event().color && !card.hasGaintag("mbjiwei_given");
-						},
-						filterTarget: lib.filter.notMe,
-						ai1(card) {
-							return get.event().forced && !ui.selected.cards.length ? 8 - get.value(card) : 0;
-						},
-						ai2(target) {
-							return get.value(ui.selected.cards[0], target) * get.attitude(get.player(), target);
-						},
-					})
-					.set("color", choice)
-					.forResult();
-				if (!result.bool) {
-					break;
+				if (player.countCards("h") < 2) return;
+				if (_status.connectMode) {
+					game.broadcastAll(() => _status.noclearcountdown = true);
 				}
-				const { cards, targets } = result;
-				const target = targets[0];
-				if (!given.has(target)) {
-					given.set(target, []);
+				const given = new Map();
+				let num = 0;
+				while (player.hasCards("h", card => !card.hasGaintag("mbjiwei_given"))) {
+					const result = await player
+						.chooseCardTarget({
+							prompt: `济危：请选择要分配的手牌和目标${num < 2 ? "（取消结束分配）" : ""}`,
+							forced: num < 2,
+							position: "h",
+							selectCard: [1, Infinity],
+							allowChooseAll: true,
+							filterCard(card) {
+								return !card.hasGaintag("mbjiwei_given");
+							},
+							filterTarget: lib.filter.notMe,
+							ai1(card) {
+								return get.event().forced && !ui.selected.cards.length ? 8 - get.value(card) : 0;
+							},
+							ai2(target) {
+								return get.value(ui.selected.cards[0], target) * get.attitude(get.player(), target);
+							},
+						})
+						.forResult();
+					if (!result?.bool) {
+						break;
+					}
+					const { cards, targets } = result;
+					num += cards.length;
+					const target = targets[0];
+					if (!given.has(target)) {
+						given.set(target, []);
+					}
+					given.get(target).push(...cards);
+					player.addGaintag(cards, "mbjiwei_given");
 				}
-				given.get(target).push(...cards);
-				player.addGaintag(cards, "mbjiwei_given");
-			}
-			if (_status.connectMode) {
-				game.broadcastAll(() => {
-					delete _status.noclearcountdown;
-					game.stopCountChoose();
-				});
-			}
-			if (given.size) {
-				player.removeGaintag("mbjiwei_given");
-				await game
-					.loseAsync({
-						gain_list: Array.from(given),
-						player,
-						cards: Array.from(given.values()).flat(),
-						giver: player,
-						animate: "giveAuto",
-					})
-					.setContent("gaincardMultiple");
+				if (_status.connectMode) {
+					game.broadcastAll(() => {
+						delete _status.noclearcountdown;
+						game.stopCountChoose();
+					});
+				}
+				if (given.size) {
+					player.removeGaintag("mbjiwei_given");
+					await game
+						.loseAsync({
+							gain_list: Array.from(given),
+							player,
+							cards: Array.from(given.values()).flat(),
+							giver: player,
+							animate: "giveAuto",
+						})
+						.setContent("gaincardMultiple");
+				}
 			}
 		},
-		subSkill: {
-			round: {
-				charlotte: true,
-				onremove: true,
-			},
-		},
+		subSkill: { used: { charlotte: true, onremove: true } },
 	},
 	//张奋
 	mbquchong: {
