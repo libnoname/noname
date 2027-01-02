@@ -1,4 +1,6 @@
 export default {
+	clan_zhugeguo: "冯虚御风",
+	//clan_zhugezhan: "",
 	clan_lutan: "江潮暗涌",
 	clan_xunguan: "如鹘翩然",
 	clan_lujing: "烈泽吴土",
