@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	pot_huangchong: "势黄崇",
+	pot_huangchong_prefix: "势",
+	potcujun: "促军",
+	potcujun_info: "弃牌阶段结束时，你可选择一名角色，令其攻击范围内的角色同时选择一项：1.交给其一张牌；2.令其下个出牌阶段出【杀】次数+1。然后若其手牌数小于你，其获得你弃牌阶段弃置的伤害牌。",
+	potsili: "死励",
+	potsili_info: "你每回合首次体力变化后，可选择一项：1.随机获得一张【杀】，你使用此牌不能被响应；2.下个摸牌阶段摸牌数+1；背水：下个回合开始时，你失去1点体力（不可叠加）。",
 	pot_huangquan: "势黄权",
 	pot_huangquan_prefix: "势",
 	potcuixian: "催先",

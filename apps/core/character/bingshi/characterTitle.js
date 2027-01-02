@@ -1,4 +1,5 @@
 export default {
+	pot_huangchong: "谏血泣军",
 	pot_huangquan: "道绝途殊",
 	pot_zhaoyun: "毅志弥奋",
 	pot_heqi: "青銮云耸",
