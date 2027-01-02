@@ -11954,7 +11954,16 @@ const skills = {
 					.when({ player: "damageEnd" })
 					.filter(evt => evt.getParent(4) == event && evt.cards.someInD())
 					.step(async (event, trigger, player) => {
-						await player.gain(trigger.cards.filterInD(), "gain2");
+						const cards = trigger.cards.filterInD();
+						const result = await player
+							.chooseBool({
+								prompt: `逐北：是否获得${get.translation(cards)}`,
+								ai: () => true,
+							})
+							.forResult();
+						if (result?.bool) {
+							await player.gain({ cards, animate: "gain2" });
+						}
 					});
 				player
 					.when({ global: "useCardAfter" })
@@ -11962,11 +11971,11 @@ const skills = {
 					.step(async () => {
 						await player.recover();
 						if (target.isIn() && [player, target].some(current => current.countCards("h"))) {
-							const { bool } = await player
+							const result = await player
 								.chooseBool(`逐北`, `与${get.translation(target)}交换手牌？`)
 								.set("choice", get.attitude(player, target) > 0 || player.countCards("h") < target.countCards("h"))
 								.forResult();
-							if (bool) {
+							if (result?.bool) {
 								await player.swapHandcards(target);
 							}
 						}
@@ -11975,11 +11984,11 @@ const skills = {
 			} else {
 				await player.recover();
 				if (target.isIn() && [player, target].some(current => current.countCards("h"))) {
-					const { bool } = await player
+					const result = await player
 						.chooseBool(`逐北`, `与${get.translation(target)}交换手牌？`)
 						.set("choice", get.attitude(player, target) > 0 || player.countCards("h") < target.countCards("h"))
 						.forResult();
-					if (bool) {
+					if (result?.bool) {
 						await player.swapHandcards(target);
 					}
 				}
@@ -12000,10 +12009,7 @@ const skills = {
 			},
 		},
 		subSkill: {
-			used: {
-				charlotte: true,
-				onremove: true,
-			},
+			used: { charlotte: true, onremove: true },
 			backup: {
 				filterCard(card, player) {
 					return get.itemtype(card) == "card";
