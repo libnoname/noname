@@ -3459,17 +3459,15 @@ const skills = {
 		audio: 2,
 		forced: true,
 		locked: false,
-		trigger: {
-			player: "useCardAfter",
-		},
+		trigger: { player: "useCardAfter" },
 		filter(event, player) {
 			const type = get.type2(event.card);
 			return player.getRoundHistory("useCard", evt => get.type2(evt.card) == type).indexOf(event) == 0;
 		},
 		async content(event, trigger, player) {
-			player.addTempSkill(`${event.name}_effect`, "roundStart");
+			player.addSkill(`${event.name}_effect`);
 			player.addMark(`${event.name}_effect`, 1, false);
-			if (!get.info("clanmuyin").isMax(player) && game.hasPlayer(target => target.isDamaged())) {
+			if (get.info("clanmuyin").isMax(player) && game.hasPlayer(target => target.isDamaged())) {
 				const result = await player
 					.chooseTarget({
 						prompt: "才识：你可以令一名角色回复1点体力，然后此技能本回合失效",
@@ -3496,9 +3494,7 @@ const skills = {
 				charlotte: true,
 				onremove: true,
 				markimage: "image/card/handcard.png",
-				intro: {
-					content: "手牌上限+#",
-				},
+				intro: { content: "手牌上限+#" },
 				mod: {
 					maxHandcard(player, num) {
 						return num + player.countMark("olcaishi_effect");
