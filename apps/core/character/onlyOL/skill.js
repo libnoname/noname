@@ -397,9 +397,7 @@ const skills = {
 		limited: true,
 		animationColor: "metal",
 		skillAnimation: true,
-		trigger: {
-			player: "phaseZhunbeiBegin",
-		},
+		trigger: { player: "phaseZhunbeiBegin" },
 		filter(event, player) {
 			const check = card => get.subtype(card) == "equip1";
 			return game.hasPlayer(target => (target == player ? target.hasCards("he", check) : target.hasCards("e", check)));
@@ -447,7 +445,10 @@ const skills = {
 				cards: [card],
 				targets: [target],
 			} = event;
-			const skills = get.skillsFromEquips([card]);
+			const skills = get.skillsFromEquips([card]).filter(skill => {
+				const info = get.info(skill);
+				return info && !info.charlotte;
+			});
 			const num = target.getEquipRange([card]);
 			card.destroyed = true;
 			await target.lose({ cards: [card], position: ui.special }).set("notrigger", true);
