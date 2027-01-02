@@ -3965,29 +3965,28 @@ const skills = {
 					controls: controlList,
 					choiceList,
 					ai: () => {
-						const { player, list } = get.event();
+						const { player, controls } = get.event();
 						if (
-							list.includes("弃置牌") &&
-							player.hasCards("he", i => {
+							controls.includes("弃置牌") &&
+							player.hasDiscardableCards(player, "he", i => {
 								if (["wuxie", "shan", "tao"].includes(get.name(i, player))) {
 									return false;
 								}
-								let val = 8 - get.value(i, player);
+								let val = 5 - get.value(i, player);
 								if (player.getStorage("dcsbfangong")) {
 									val += 1;
 								}
-								return val >= 3;
+								return val >= 0;
 							})
 						) {
 							return "弃置牌";
 						}
-						if (list.includes("失去体力") && player.getHp() >= 3) {
+						if (controls.includes("失去体力") && player.getHp() >= 3) {
 							return "失去体力";
 						}
 						return "cancel2";
 					},
 				})
-				.set("list", choiceList)
 				.forResult();
 			if (typeof result?.control != "string" && result.control != "cancel2") {
 				event.result = {
