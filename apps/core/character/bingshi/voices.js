@@ -1,4 +1,13 @@
 export default {
+	"#potcuixian1": "臣自请为前驱，为陛下当寇雪仇！",
+	"#potcuixian2": "臣即率军出白帝，请陛下为臣后镇！",
+	"#potcuixian3": "以臣事主，当尽吾谋！",
+	"#potcuixian4": "臣有陛下为援，何为孤军耶？",
+	"#potcuixian5": "陛下当再思兵计，臣自拜别以督江北。",
+	"#potcuixian6": "据江则进易退难，臣恐再无归期。",
+	"#potgushi1": "夷陵火起，不知陛下安否？",
+	"#potgushi2": "臣当镇北拒曹，不负汉皇之恩！",
+	"#pot_huangquan:die": "吾感先主之恩，然终亦不能负魏主也！",
 	"#potwuyi1": "年少自仗心胆，扬名岂须待时？",
 	"#potwuyi2": "百战征袍不染，枪破万军无还！",
 	"#potwuyi3": "海角终有尽，天涯必可及！",

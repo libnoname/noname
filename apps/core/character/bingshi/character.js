@@ -1,4 +1,10 @@
 const characters = {
+	pot_huangquan: {
+		sex: "male",
+		group: "shu",
+		hp: 4,
+		skills: ["potcuixian", "potgushi"],
+	},
 	pot_zhaoyun: {
 		sex: "male",
 		group: "shu",

@@ -408,7 +408,7 @@ window.noname_character_replace = {
 	tw_zhangji: ["mb_tw_zhangji", "tw_zhangji", "ol_tw_zhangji"],
 	tw_zhangnan: ["tw_zhangnan", "ty_zhangnan"],
 	tw_zhangzhao: ["star_zhangzhao", "tw_zhangzhao", "jy_zhangzhao", "sxrm_zhangzhao"],
-	xf_huangquan: ["xf_huangquan", "dc_huangquan", "dc_sb_huangquan"],
+	xf_huangquan: ["xf_huangquan", "dc_huangquan", "dc_sb_huangquan", "pot_huangquan"],
 	yj_jushou: ["yj_jushou", "ol_sb_jushou", "re_jushou", "dc_sb_jushou", "xin_jushou", "std_jushou", "tw_jushou"],
 	yj_sufei: ["xf_sufei", "yj_sufei", "sp_sufei"],
 	yl_luzhi: ["yl_luzhi", "ol_sb_yl_luzhi", "sb_yl_luzhi", "tw_yl_luzhi", "jsrg_yl_luzhi", "tw_sb_yl_luzhi"],

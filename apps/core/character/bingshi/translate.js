@@ -1,6 +1,12 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 
 const translates = {
+	pot_huangquan: "势黄权",
+	pot_huangquan_prefix: "势",
+	potcuixian: "催先",
+	potcuixian_info: "每回合限两次，你使用实体伤害牌指定其他角色为唯一目标后，可将你与其各一张牌置于其武将牌上称为“摧先”牌。若此牌造成伤害，你获得其一半数量的“摧先”牌（向上取整）。有“摧先”牌的角色的回合开始时，你选择一项：1.获得其“摧先”牌中的非伤害牌；2.其获得“摧先”牌中的伤害牌，你视为对其使用【决斗】。",
+	potgushi: "固势",
+	potgushi_info: "锁定技，每回合每区域限一次，你失去一个区域里的最后的牌后，选择一项：1.随机获得一张伤害牌，你使用此牌无次数限制；2.用任意张牌替换一名角色“摧先”牌中的等量张伤害牌。",
 	pot_zhaoyun: "势赵云",
 	pot_zhaoyun_prefix: "势",
 	potwuyi: "武翊",
