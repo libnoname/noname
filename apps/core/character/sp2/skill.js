@@ -2,6 +2,146 @@ import { lib, game, ui, get, ai, _status } from "noname";
 
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+	//星王允
+	starshili: {
+		audio: 2,
+		derivation: "starmouji",
+		trigger: {
+			global: "roundStart",
+			player: "turnOverEnd",
+		},
+		filter(event, player) {
+			return event.name == "phase" || !player.isTurnedOver();
+		},
+		async cost(event, trigger, player) {
+			event.result =
+				trigger.name == "phase"
+					? await player
+							.chooseBool({
+								prompt: get.prompt(event.skill),
+								prompt2: "将武将牌翻面？",
+								ai: () => true,
+							})
+							.forResult()
+					: { bool: true };
+		},
+		async content(event, trigger, player) {
+			if (trigger.name == "phase") {
+				await player.turnOver();
+			} else {
+				player.addSkills("starmouji");
+				player.when({ global: "roundEnd" }).step(async () => {
+					await player.removeSkills("starmouji");
+					player.insertPhase();
+				});
+			}
+		},
+		group: "starshili_effect",
+		subSkill: {
+			effect: {
+				audio: "starshili",
+				trigger: {
+					player: "dying",
+					target: "useCardToTargeted",
+				},
+				filter(event, player) {
+					if (!player.isTurnedOver()) return false;
+					if (event.name == "dying") {
+						return player.isTurnedOver() || player.isLinked() || player.getHp() < 1;
+					}
+					const sha = get.autoViewAs({ name: "sha", isCard: true }, "unsure");
+					return event.card.name == "sha" && player != event.player && player.canUse(sha, event.player, false, false);
+				},
+				logTarget(event, player) {
+					return event.name == "dying" ? player : event.player;
+				},
+				async cost(event, trigger, player) {
+					const target = trigger.player;
+					const prompt2 = trigger.name == "dying" ? "复原武将牌并将体力回复至1点" : `视为对${get.translation(target)}使用一张【杀】`;
+					event.result = await player
+						.chooseBool({
+							prompt: get.prompt(event.skill),
+							prompt2,
+							ai() {
+								const { player, target, name } = get.event();
+								const sha = get.autoViewAs({ name: "sha", isCard: true }, "unsure");
+								return name == "dying" || get.effect(target, sha, player, player) > 0;
+							},
+							target,
+							name: trigger.name,
+						})
+						.forResult();
+				},
+				async content(event, trigger, player) {
+					const target = trigger.player;
+					if (trigger.name == "dying") {
+						await player.turnOver(false);
+						await player.link(false);
+						await player.recoverTo(1);
+					} else {
+						const card = get.autoViewAs({ name: "sha", isCard: true }, "unsure");
+						if (player.canUse(card, target, false, false)) {
+							const next = player.useCard({ card, targets: [target], addCount: false });
+							player
+								.when({ player: "useCardAfter" })
+								.filter(evt => evt == next)
+								.step(async () => {
+									if (player.hasHistory("sourceDamage", evt => evt.getParent(2) == next)) {
+										await player.draw();
+										trigger.excluded.addArray(game.players);
+									}
+								});
+							await next;
+						}
+					}
+				},
+			},
+		},
+	},
+	starmouji: {
+		audio: 2,
+		forced: true,
+		locked: false,
+		onremove(player, skill) {
+			player.removeSkill(skill + "_tag");
+		},
+		trigger: { global: "phaseEnd" },
+		async content(event, trigger, player) {
+			player.addSkill(event.name + "_tag");
+			await player.draw({ num: 2, gaintag: [event.name + "_tag"] });
+		},
+		subSkill: {
+			tag: {
+				charlotte: true,
+				onremove(player, skill) {
+					player.removeGaintag(skill);
+				},
+				mod: {
+					targetInRange(card) {
+						if (get.type2(card) != "trick") return;
+						if (get.number(card) === "unsure" || card.cards?.some(card => card.hasGaintag("starmouji_tag"))) {
+							return true;
+						}
+					},
+				},
+				silent: true,
+				trigger: { player: "useCard1" },
+				filter(event, player) {
+					return (
+						event.addCount !== false &&
+						get.type2(event.card) == "trick" &&
+						player.hasHistory("lose", evt => {
+							return (evt.relatedEvent || evt.getParent()) === event && evt.hs.length && Object.values(evt.gaintag_map).flat().includes("starmouji_tag");
+						})
+					);
+				},
+				async content(event, trigger, player) {
+					trigger.directHit.addArray(game.players);
+					game.log(trigger.card, "不可被响应");
+				},
+			},
+		},
+	},
 	//星诸葛瑾
 	starzunjian: {
 		audio: 2,

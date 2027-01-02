@@ -1,4 +1,9 @@
 export default {
+	"#starshili1": "定风波者我，除国贼者我，扶社稷者亦我！",
+	"#starshili2": "身负国之重寄，行止关乎社稷，何不可代天子肃朝！",
+	"#starmouji1": "寄仲尼忧鲁之思，苟利宗庙，何惜此躯。",
+	"#starmouji2": "宵衣思国难，殚心保汉宗。",
+	"#star_wangyun:die": "允可死，汉不可亡！",
 	"#starzunjian1": "为长者讳，不亦不愠不知之士乎？",
 	"#starzunjian2": "为尊者谏，不亦远朋来谒之乐乎？",
 	"#starhongya1": "以德化人者，德立而人心归。",
