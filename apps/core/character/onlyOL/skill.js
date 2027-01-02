@@ -1645,67 +1645,102 @@ const skills = {
 			globalFrom(from, to, distance) {
 				return distance - from.getDamagedHp();
 			},
-			cardUsable(card, player, num) {
-				if (card.name == "sha" && !game.hasPlayer(target => target != player && !player.inRange(target))) {
-					return num + 1;
+		},
+		forced: true,
+		trigger: { player: "phaseUseBegin" },
+		filter(event, player) {
+			return !game.hasPlayer(target => target != player && !player.inRange(target));
+		},
+		async content(event, trigger, player) {
+			player.addTempSkill(event.name + "_sha");
+			player.addMark(event.name + "_sha", 1, false);
+			const num = player.getDamagedHp();
+			if (num > 0) {
+				const card = get.cardPile(card => {
+					if (get.subtype(card) != "equip1") {
+						return false;
+					}
+					const info = get.info(card, false);
+					if (!info) {
+						return false;
+					}
+					if (!info.distance || typeof info.distance.attackFrom != "number") {
+						return num == 1 && !player.getStorage("olqianju").includes(1);
+					}
+					return 1 - info.distance.attackFrom == num && !player.getStorage("olqianju").includes(num);
+				});
+				if (card) {
+					await player.gain({ cards: [card], animate: "gain2" });
+					player.markAuto(event.name, [num]);
 				}
+			}
+		},
+		subSkill: {
+			sha: {
+				intro: { content: "本回合使用【杀】次数+#" },
+				onremove: true,
+				mod: {
+					cardUsable(card, player, num) {
+						if (card.name == "sha") return num + player.countMark("olqianju_sha");
+					},
+				},
 			},
 		},
 	},
 	olqingxi: {
 		audio: 2,
-		trigger: {
-			source: "damageBegin1",
-		},
+		trigger: { player: "useCard" },
 		filter(event, player) {
-			return event.card?.name == "sha" && event.getParent(evt => evt.name == "useCard" && evt.card == event.card, true)?.targets?.includes(event.player);
+			return event.card.name == "sha";
 		},
-		logTarget: "player",
-		check(event, player) {
-			return get.damageEffect(event.player, player, player) > 0;
+		async cost(event, trigger, player) {
+			const num = player.getAttackRange(),
+				targets = trigger.targets;
+			const result = !player.getEquips(1).length
+				? await player
+						.chooseControl({
+							prompt: "倾袭：你可选择一项",
+							controls: ["选项一", "选项二", "cancel2"],
+							choiceList: [`令${get.translation(targets)}弃置${num}张牌`, "令此【杀】伤害+1"],
+							targets,
+							card: trigger.card,
+							ai() {
+								const { player, targets, card } = get.event();
+								const num1 = targets.reduce((sum, target) => sum + get.effect(target, { name: "guohe_copy2" }, player, player), 0),
+									num2 = targets.reduce((sum, target) => sum + get.effect(target, card, player, player), 0);
+								if (num1 > num2 && num1 > 0) return "选项一";
+								if (num2 > num1 && num2 > 0) return "选项二";
+								return "cancel2";
+							},
+						})
+						.forResult()
+				: { control: "背水！" };
+			if (typeof result?.control == "string" && result.control != "cancel2") {
+				event.result = {
+					bool: true,
+					cost_data: result.control,
+				};
+			}
 		},
+		logTarget: "targets",
 		async content(event, trigger, player) {
-			const {
-				targets: [target],
-			} = event;
-			let result;
-			if (player.getEquips(1).length > 0) {
-				result = { index: 2 };
-			} else if (!target.hasDiscardableCards(target, "he") || !player.getAttackRange()) {
-				result = { index: 1 };
-			} else {
-				result = await target
-					.chooseControl({
-						choiceList: [`弃置${get.cnNumber(player.getAttackRange())}张牌`, `此次伤害+1`],
-						choice: (() => {
-							if (target.hp == 1) {
-								return 0;
-							}
-							if (player.getAttackRange() > 2) {
-								return 1;
-							}
-							return 0;
-						})(),
-						prompt: `${get.translation(player)}对你发动了【倾袭】，请选择一项`,
-					})
-					.forResult();
+			const { targets, cost_data: link } = event;
+			if (["选项一", "背水！"].includes(link)) {
+				await game.doAsyncInOrder(targets, async target => {
+					if (target.hasCards("he")) {
+						await target.chooseToDiscard({
+							forced: true,
+							position: "he",
+							selectCard: player.getAttackRange(),
+						});
+					}
+				});
 			}
-			if (typeof result.index !== "number") {
-				return;
+			if (["选项二", "背水！"].includes(link)) {
+				trigger.baseDamage ??= 1;
+				trigger.baseDamage++;
 			}
-			if (result.index % 2 == 0) {
-				await target
-					.chooseToDiscard({
-						forced: true,
-						position: "he",
-						selectCard: player.getAttackRange(),
-					})
-					.forResult();
-			}
-			if (result.index > 0) {
-				trigger.num++;
-			}
-			if (result.index == 2) {
+			if (link == "背水！") {
 				await player.modedDiscard({ cards: player.getEquips(1) });
 			}
 		},
